@@ -7,10 +7,11 @@
 [![macOS](https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml)
 
 > [!NOTE]
-> This is a maintained continuation of [uni-algo/uni-algo](https://github.com/uni-algo/uni-algo),
-> which has not been updated since January 2024. The API, the `una::` namespace and the license stay the same,
-> so it works as a drop-in replacement. Bug reports, questions and pull requests are welcome in
-> [this repository's issues](https://github.com/jhtrace/uni-algo/issues).
+> This is an actively maintained fork of [uni-algo/uni-algo](https://github.com/uni-algo/uni-algo),
+> which has not been updated since January 2024. It keeps the same API, the `una::` namespace and the license,
+> and adds support for newer Unicode versions. If the original project becomes active again,
+> the changes here are meant to go back upstream.
+> Bug reports, questions and pull requests are welcome in [this repository's issues](https://github.com/jhtrace/uni-algo/issues).
 > All credit for the original design and implementation goes to the original author and contributors.
 
 ## Table of Contents
