@@ -2,9 +2,16 @@
 [![Unicode](https://img.shields.io/badge/Unicode-17.0.0-blue)](https://www.unicode.org/versions/Unicode17.0.0/)
 [![Language](https://img.shields.io/badge/C%2B%2B-17/20/23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
 [![License](https://img.shields.io/badge/License-Unlicense/MIT-darkorchid.svg)](https://opensource.org/licenses/MIT)
-[![Linux](https://github.com/uni-algo/uni-algo/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/uni-algo/uni-algo/actions/workflows/linux.yml)
-[![Windows](https://github.com/uni-algo/uni-algo/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/uni-algo/uni-algo/actions/workflows/windows.yml)
-[![macOS](https://github.com/uni-algo/uni-algo/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/uni-algo/uni-algo/actions/workflows/macos.yml)
+[![Linux](https://github.com/jhtrace/uni-algo/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/linux.yml)
+[![Windows](https://github.com/jhtrace/uni-algo/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/windows.yml)
+[![macOS](https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml)
+
+> [!NOTE]
+> This is a maintained continuation of [uni-algo/uni-algo](https://github.com/uni-algo/uni-algo),
+> which has not been updated since January 2024. The API, the `una::` namespace and the license stay the same,
+> so it works as a drop-in replacement. Bug reports, questions and pull requests are welcome in
+> [this repository's issues](https://github.com/jhtrace/uni-algo/issues).
+> All credit for the original design and implementation goes to the original author and contributors.
 
 ## Table of Contents
 
@@ -96,9 +103,15 @@ and things related to it because most of that stuff is broken
 
 See this repository: https://github.com/uni-algo/uni-algo-single-include
 
+Note: that repository is part of the original project and still contains version 1.2.0 (Unicode 15.1.0).
+
 </p></details>
 
 <details><summary><b>vcpkg</b></summary><p>
+
+Note: the vcpkg port currently installs the original version 1.2.0 (Unicode 15.1.0).
+To get the latest version, use CMake FetchContent with `GIT_REPOSITORY https://github.com/jhtrace/uni-algo.git`
+or add the source to your project directly.
 
 In vcpkg classic mode you can install the library with `vcpkg install uni-algo` and then handle it the way you prefer.
 
