@@ -220,6 +220,16 @@ test_constexpr bool test_case_upper_lower_fold()
 
     TESTX(una::cases::to_uppercase_utf16(u"\x1F80") == u"\x1F08\x0399");
     TESTX(una::cases::to_uppercase_utf16(u"\x1F88") == u"\x1F08\x0399");
+
+    // U+1DF95 LATIN SMALL LIGATURE LONG S WITH DESCENDER S is the first code point
+    // above U+FFFF with full case mapping (Unicode 18.0.0)
+    TESTX(una::cases::to_uppercase_utf8("a\xF0\x9D\xBE\x95" "b") == "ASSB");
+    TESTX(una::cases::to_casefold_utf8("a\xF0\x9D\xBE\x95" "b") == "assb");
+    TESTX(una::cases::to_lowercase_utf8("A\xF0\x9D\xBE\x95" "B") == "a\xF0\x9D\xBE\x95" "b");
+    TESTX(una::cases::to_uppercase_utf16(u"a\xD837\xDF95" u"b") == u"ASSB");
+    TESTX(una::cases::to_casefold_utf16(u"a\xD837\xDF95" u"b") == u"assb");
+    TESTX(una::cases::to_lowercase_utf16(u"A\xD837\xDF95" u"B") == u"a\xD837\xDF95" u"b");
+    TESTX(una::caseless::compare_utf8("\xF0\x9D\xBE\x95", "SS") == 0);
 #endif // UNI_ALGO_DISABLE_FULL_CASE
 
     return true;
