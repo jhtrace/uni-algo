@@ -15,7 +15,7 @@
 // This header will be added to all generated files
 const std::string gen_header =
         "// GENERATED. DO NOT EDIT.\n\n"
-        "// Unicode 17.0.0\n\n";
+        "// Unicode 18.0.0\n\n";
 
 // How to use: just copy paste this file into your Hello World or whatever and download Unicode data files.
 // Check generator() function at the end of the file for a list of the files that are needed for the generator.
@@ -66,6 +66,11 @@ const std::string gen_header =
 // The format is unreadable and for tests or when comparing 2 data files are needed the format can be disabled.
 // Note that it affects only the size of the generated files but does not affect the size of the data.
 const bool COMPACT = true;
+
+// Full case mapping and case folding tables (SpecialCasing.txt and F status in CaseFolding.txt)
+// cover code points up to this value. It was 0xFFFF before Unicode 18.0.0 that added U+1DF95.
+// Must be the same as impl_special_casing_max in impl_case.h
+const uint32_t SPECIAL_CASING_MAX = 0x1FFFF;
 
 static void new_generator_output(const std::string& file1, const std::string& file2,
                                  int stage1_bits, int stage2_bits, bool with_null,
@@ -366,22 +371,27 @@ static void new_generator_casefolding_full(const std::string& file1, const std::
     std::string line;
     while (std::getline(input, line))
     {
-        // There should not be cases where code point > 0xFFFF and full (F) case folding
-        ASSERTX(!(line.size() > 15 && line[5] == ';' && line[7] == 'F'));
+        // Since Unicode 18.0.0 there is a code point > 0xFFFF with full (F) case folding
+        // so the code point can be 4 or 5 hex digits
+        const std::size_t semicolon = line.find(';');
 
-        if (line.size() > 15 && line[4] == ';' && line[6] == 'F')
+        if (line.size() > 15 && line[0] != '#' && (semicolon == 4 || semicolon == 5) && line[semicolon + 2] == 'F')
         {
             uint32_t c = (uint32_t)strtoul(line.c_str(), 0, 16);
 
+            // The tables for full case mapping cover only this range, see SPECIAL_CASING_MAX
+            ASSERTX(c <= SPECIAL_CASING_MAX);
+
             uint32_t special[3];
             uint32_t number = 0;
-            for (size_t i = 8; i < line.size(); ++i)
+            for (size_t i = semicolon + 4; i < line.size(); ++i)
             {
                 if (line[i] == ';')
                     break;
                 else if (line[i] == ' ')
                 {
                     uint32_t n = (uint32_t)strtoul(line.c_str()+i+1, 0, 16);
+                    ASSERTX(n <= 0xFFFF); // The data uses 16-bit values for the result
                     ASSERTX(number < 3); // Max is 3
                     special[number++] = n;
                 }
@@ -394,7 +404,7 @@ static void new_generator_casefolding_full(const std::string& file1, const std::
         }
     }
 
-    new_generator_output(file1, file2, 8, 8, true, map, 0xFFFF);
+    new_generator_output(file1, file2, 8, 8, true, map, SPECIAL_CASING_MAX);
     new_generator_output1(file3, vec);
 }
 
@@ -414,14 +424,16 @@ static void new_generator_special_casing(const std::string& file1, const std::st
     std::string line;
     while (std::getline(input, line))
     {
-        if (line.size() > 15 && line[4] == ';')
+        // Since Unicode 18.0.0 there is a code point > 0xFFFF with special casing
+        // so the code point can be 4 or 5 hex digits
+        if (line.size() > 15 && line[0] != '#' && (line.find(';') == 4 || line.find(';') == 5))
         {
             std::string codepoint = line.substr(0, line.find(';'));
 
             uint32_t c = (uint32_t)strtoul(codepoint.c_str(), 0, 16);
 
-            // There should not be cases where code point > 0xFFFF
-            ASSERTX(codepoint.size() == 4 && c <= 0xFFFF);
+            // The tables for full case mapping cover only this range, see SPECIAL_CASING_MAX
+            ASSERTX(c <= SPECIAL_CASING_MAX);
 
 #ifdef GENERATOR_CASEMAP_ESZETT_TAILORED_CASING
             if (c == 0x00DF)
@@ -446,7 +458,7 @@ static void new_generator_special_casing(const std::string& file1, const std::st
             ASSERTX(!result.empty() || condidional);
 
             // Skip conditional and 1 to 1 mapping (this is already in UnicodeData.txt)
-            if (!condidional && result.size() != 4)
+            if (!condidional && result.find(' ') != std::string::npos)
             {
                 uint32_t special[3];
                 uint32_t number = 0;
@@ -455,7 +467,7 @@ static void new_generator_special_casing(const std::string& file1, const std::st
                     if (i == 0 || result[i] == ' ')
                     {
                         uint32_t n = (uint32_t)strtoul(result.c_str()+i, 0, 16);
-                        ASSERTX(n <= 0xFFFF); // There should not be cases where code point > 0xFFFF
+                        ASSERTX(n <= 0xFFFF); // The data uses 16-bit values for the result
                         ASSERTX(number < 3); // Max is 3
                         special[number++] = n;
                     }
@@ -474,7 +486,7 @@ static void new_generator_special_casing(const std::string& file1, const std::st
     // but probably it will never change.
     ASSERTX(!(column == 1 && (vec.size() / 4 - 1) != 1));
 
-    new_generator_output(file1, file2, 8, 8, true, map, 0xFFFF);
+    new_generator_output(file1, file2, 8, 8, true, map, SPECIAL_CASING_MAX);
     new_generator_output1(file3, vec);
 }
 
@@ -1961,7 +1973,7 @@ void new_generator_script(const std::string& file1, const std::string& file2, co
     // Unicode version + 3 special scripts: Unknown (Zzzz), Common (Zyyy), Inherited (Zinh)
     // For example for Unicode 15.0.0 it's 164 (161 scripts + 3 special scripts)
 
-    new_generator_output(file1, file2, 8, 8, true, map); // stage1/2
+    new_generator_output(file1, file2, 16, 8, true, map); // stage1/2
     new_generator_output2(file3, vec, 32); // stage3
 }
 
