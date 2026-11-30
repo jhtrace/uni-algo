@@ -2,6 +2,8 @@
  * License: Public Domain or MIT - choose whatever you want.
  * See LICENSE.md */
 
+#ifndef TEST_NO_CHAR_TRAITS_ULL
+
 test_constexpr bool test_overflow()
 {
     // Even though this usage is incorrect all overflows must be consistent
@@ -98,3 +100,5 @@ test_constexpr bool test_alter_value()
 
     return true;
 }
+
+#endif // TEST_NO_CHAR_TRAITS_ULL
