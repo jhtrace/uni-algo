@@ -908,8 +908,9 @@ test_constexpr bool test_norm_composition_chain()
     for (std::size_t i = 1; i <= 10; ++i)
     {
         // 1611E x 2i + 1611F = 16121 x (i - 1) + 16126
-        str = std::u32string(i * 2, 0x1611E) + U"\U0001611F";
-        NFC = std::u32string(i - 1, 0x16121) + U"\U00016126";
+        // NOTE: Use append instead of operator+ here and below to dodge GCC 12 -Wrestrict false positive
+        str.assign(i * 2, 0x1611E).append(1, 0x1611F);
+        NFC.assign(i - 1, 0x16121).append(1, 0x16126);
 
         TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
         TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
@@ -917,8 +918,8 @@ test_constexpr bool test_norm_composition_chain()
         TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
 
         // 1611E x (2i + 1) + 1611F = 16121 x i + 16123
-        str = std::u32string(i * 2 + 1, 0x1611E) + U"\U0001611F";
-        NFC = std::u32string(i, 0x16121) + U"\U00016123";
+        str.assign(i * 2 + 1, 0x1611E).append(1, 0x1611F);
+        NFC.assign(i, 0x16121).append(1, 0x16123);
 
         TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
         TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
@@ -926,8 +927,8 @@ test_constexpr bool test_norm_composition_chain()
         TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
 
         // 16D63 + 16D67 x (2i + 2) = 16D6A + 16D68 x i
-        str = U"\U00016D63" + std::u32string(i * 2 + 2, 0x16D67);
-        NFC = U"\U00016D6A" + std::u32string(i, 0x16D68);
+        str.assign(1, 0x16D63).append(i * 2 + 2, 0x16D67);
+        NFC.assign(1, 0x16D6A).append(i, 0x16D68);
 
         TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
         TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));

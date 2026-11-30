@@ -50,6 +50,7 @@ test_constexpr bool test_conv_and_iter_conv()
         }
     }
 
+#ifndef TEST_NO_CHAR_TRAITS_ULL
     // The same but all types are long long
 
     using type = long long;
@@ -97,6 +98,7 @@ test_constexpr bool test_conv_and_iter_conv()
             TESTX((str32 == std::basic_string<type>{0xFFFD}));
         }
     }
+#endif // TEST_NO_CHAR_TRAITS_ULL
 
     return true;
 }
@@ -206,6 +208,7 @@ test_constexpr bool test_conv_and_iter_iter()
         }
     }
 
+#ifndef TEST_NO_CHAR_TRAITS_ULL
     // The same but all types are long long
 
     using type = long long;
@@ -253,6 +256,7 @@ test_constexpr bool test_conv_and_iter_iter()
             TESTX((str32 == std::basic_string<type>{0xFFFD}));
         }
     }
+#endif // TEST_NO_CHAR_TRAITS_ULL
 
     return true;
 }

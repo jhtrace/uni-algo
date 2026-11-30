@@ -85,6 +85,13 @@
 // and then include it into one .cpp file: test/main.cpp
 // to make the compilation of the tests as fast as possible.
 
+// Some tests use std::basic_string with integer types (long long, unsigned long long)
+// that needs std::char_traits for these types. It's not required by the standard
+// and libc++ deprecated it in version 18 and removed it in version 19.
+#if defined(_LIBCPP_VERSION) && _LIBCPP_VERSION >= 180000
+#define TEST_NO_CHAR_TRAITS_ULL
+#endif
+
 #include "test_version.h"
 
 #include "test_lenient.h"
@@ -215,8 +222,12 @@ int main7()
     STATIC_TESTX(test_fast_ascii_utf8to16());
     STATIC_TESTX(test_fast_ascii_utf8to32());
 
+#ifndef TEST_NO_CHAR_TRAITS_ULL
     STATIC_TESTX(test_overflow());
     STATIC_TESTX(test_alter_value());
+#else
+    std::cout << "SKIP: Overflow tests (no std::char_traits<unsigned long long> in libc++)" << '\n';
+#endif
 
     std::cout << "DONE: Conversion Functions" << '\n';
 
