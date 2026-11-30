@@ -1,24 +1,27 @@
 name: Linux
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
   pull_request:
     paths-ignore:
       - '**/doc/**'
       - '**.md'
 
 jobs:
-  Linux-Ubuntu-22:
-    name: Linux Ubuntu 22
-    runs-on: ubuntu-22.04
+  Linux-Ubuntu-24:
+    name: Linux Ubuntu 24
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        cxx: [g++-12, clang++-15, clang++-14]
+        cxx: [g++-14, g++-13, clang++-18, clang++-16]
     env:
         CXX: ${{matrix.cxx}}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: CMake
         run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release"
       - name: Build
@@ -28,20 +31,71 @@ jobs:
           cd build
           ctest --verbose --output-on-failure
 
-  Linux-Ubuntu-20:
-    name: Linux Ubuntu 20
-    runs-on: ubuntu-20.04
+  Linux-Ubuntu-22:
+    name: Linux Ubuntu 22
+    runs-on: ubuntu-22.04
     strategy:
+      fail-fast: false
       matrix:
-        cxx: [g++-10, g++-9, clang++-10]
+        cxx: [g++-12, g++-10, g++-9, clang++-14, clang++-13]
     env:
         CXX: ${{matrix.cxx}}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: CMake
         run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release"
+      - name: Build
+        run: cmake --build build
+      - name: Run tests
+        run: |
+          cd build
+          ctest --verbose --output-on-failure
+
+  # Run the official Unicode conformance tests (NormalizationTest.txt,
+  # GraphemeBreakTest.txt, WordBreakTest.txt) in different library configurations
+  Linux-Unicode-Test-Files:
+    name: Linux Unicode test files (${{matrix.name}})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default
+            flags: ""
+          - name: header-only
+            flags: "-DTEST_HEADER_ONLY=ON"
+          - name: C++17
+            flags: "-DCMAKE_CXX_STANDARD=17"
+          - name: shared library
+            flags: "-DBUILD_UNI_ALGO=ON -DBUILD_SHARED_LIBS=ON"
+    env:
+        CXX: g++-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: CMake
+        run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release" -DDOWNLOAD_UNICODE_TEST_FILES=ON ${{matrix.flags}}
+      - name: Build
+        run: cmake --build build
+      - name: Run tests
+        run: |
+          cd build
+          ctest --verbose --output-on-failure
+
+  Linux-Constexpr:
+    name: Linux constexpr
+    runs-on: ubuntu-24.04
+    env:
+        CXX: g++-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: CMake
+        run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release" -DTEST_CONSTEXPR=ON -DTEST_HEADER_ONLY=ON
       - name: Build
         run: cmake --build build
       - name: Run tests
