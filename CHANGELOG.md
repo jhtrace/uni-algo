@@ -3,6 +3,8 @@ Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
 ## v1.X.X (TBD)
+- Updated to Unicode 17.0.0
+- Fixed NFC/NFKC normalization of long sequences of starters that compose with each other (Gurung Khema and Kirat Rai vowel signs, added in Unicode 16.0.0)
 - Fixed broken compilation in ranges in some cases ([#37](https://github.com/uni-algo/uni-algo/issues/37)). Thanks [@unixod](https://github.com/unixod).
 
 ## [v1.2.0](https://github.com/uni-algo/uni-algo/tree/v1.2.0) (2023-12-11)

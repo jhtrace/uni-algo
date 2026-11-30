@@ -2,6 +2,8 @@
  * License: Public Domain or MIT - choose whatever you want.
  * See notice at the end of this file. */
 
+#include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -13,7 +15,7 @@
 // This header will be added to all generated files
 const std::string gen_header =
         "// GENERATED. DO NOT EDIT.\n\n"
-        "// Unicode 15.1.0\n\n";
+        "// Unicode 17.0.0\n\n";
 
 // How to use: just copy paste this file into your Hello World or whatever and download Unicode data files.
 // Check generator() function at the end of the file for a list of the files that are needed for the generator.
@@ -1720,7 +1722,7 @@ static void new_generator_prop(const std::string& file1, const std::string& file
         }
     }
 
-    new_generator_output(file1, file2, 8, 8, true, map);
+    new_generator_output(file1, file2, 16, 8, true, map);
 }
 
 static void new_generator_case_locale(const std::string& file1, const std::string& file2)

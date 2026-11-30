@@ -23,7 +23,7 @@ bool test_segment_grapheme()
 
         std::u32string string_without_breaks, string_with_breaks;
 
-        for (size_t i = 0; i < line.size(); i++)
+        for (size_t i = 0; i < line32.size(); i++)
         {
             if (i == 0 || line32[i] == 0x00D7 || line32[i] == 0x00F7 || line32[i] == '#')
             {
@@ -38,9 +38,13 @@ bool test_segment_grapheme()
                 if (line32[i] == 0x00D7 || line32[i] == 0x00F7)
                     i++;
 
-                uint32_t c = (uint32_t)strtoul(una::utf32to8(line32.c_str()+i).c_str(), 0, 16);
+                // Note that U+0000 is a valid code point in the test files so check
+                // that a number was parsed instead of checking the result for 0
+                const std::string str = una::utf32to8(line32.c_str()+i);
+                char* end = nullptr;
+                uint32_t c = (uint32_t)strtoul(str.c_str(), &end, 16);
 
-                if (c != 0)
+                if (end != str.c_str())
                 {
                     string_without_breaks += std::u32string{c};
                     string_with_breaks += std::u32string{c};
@@ -165,7 +169,7 @@ bool test_segment_word()
 
         std::u32string string_without_breaks, string_with_breaks;
 
-        for (size_t i = 0; i < line.size(); i++)
+        for (size_t i = 0; i < line32.size(); i++)
         {
             if (i == 0 || line32[i] == 0x00D7 || line32[i] == 0x00F7 || line32[i] == '#')
             {
@@ -180,9 +184,13 @@ bool test_segment_word()
                 if (line32[i] == 0x00D7 || line32[i] == 0x00F7)
                     i++;
 
-                uint32_t c = (uint32_t)strtoul(una::utf32to8(line32.c_str()+i).c_str(), 0, 16);
+                // Note that U+0000 is a valid code point in the test files so check
+                // that a number was parsed instead of checking the result for 0
+                const std::string str = una::utf32to8(line32.c_str()+i);
+                char* end = nullptr;
+                uint32_t c = (uint32_t)strtoul(str.c_str(), &end, 16);
 
-                if (c != 0)
+                if (end != str.c_str())
                 {
                     string_without_breaks += std::u32string{c};
                     string_with_breaks += std::u32string{c};
