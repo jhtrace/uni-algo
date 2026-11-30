@@ -45,8 +45,6 @@ uaix_const int state_segment_grapheme_RI       = 2;
 uaix_const int state_segment_grapheme_RI_RI    = 3;
 uaix_const int state_segment_grapheme_EP       = 4;
 uaix_const int state_segment_grapheme_EP_ZWJ   = 5;
-uaix_const int state_segment_grapheme_InCB_C   = 6;
-uaix_const int state_segment_grapheme_InCB_CL  = 7;
 
 uaix_always_inline
 uaix_static type_codept stages_segment_grapheme_prop(type_codept c)
@@ -74,6 +72,11 @@ struct impl_segment_grapheme_state
     type_codept prev_cp_prop;
 
     int state;
+
+    // GB9c needs its own state because since Unicode 18.0.0 the rule doesn't start
+    // with a consonant and InCB=Linker can be in the middle of a GB11 sequence (it's Extend too)
+    // true if the last code points are: ConjunctLinker ConjunctExtender*
+    bool InCB_Linker;
 };
 
 uaix_always_inline
@@ -83,6 +86,7 @@ uaix_static void impl_segment_grapheme_state_reset(struct impl_segment_grapheme_
     state->prev_cp_prop = 0;
 
     state->state = state_segment_grapheme_begin;
+    state->InCB_Linker = false;
 }
 /*
 // TODO: see TODO below.
@@ -126,7 +130,7 @@ uaix_static bool segment_grapheme(struct impl_segment_grapheme_state* const stat
     bool result = false; // tag_can_be_uninitialized
 
     // https://www.unicode.org/reports/tr29/#Grapheme_Cluster_Boundary_Rules
-    // Unicode 15.1 rules
+    // Unicode 18.0 rules
 
     if (state->state == state_segment_grapheme_begin)
         state->state = state_segment_grapheme_continue;
@@ -148,7 +152,7 @@ uaix_static bool segment_grapheme(struct impl_segment_grapheme_state* const stat
         result = false; // NOLINT
     else if (p_prop == prop_GB_Prepend) // GB9b
         result = false; // NOLINT
-    else if (state->state == state_segment_grapheme_InCB_CL && c_inCB == prop_GB_InCB_Consonant) // GB9c
+    else if (state->InCB_Linker && c_inCB == prop_GB_InCB_Consonant) // GB9c
         result = false; // NOLINT
     else if (state->state == state_segment_grapheme_EP_ZWJ && c_prop == prop_GB_Extended_Pictographic) // GB11
         result = false; // NOLINT
@@ -172,18 +176,15 @@ uaix_static bool segment_grapheme(struct impl_segment_grapheme_state* const stat
         state->state = state_segment_grapheme_EP; // NOLINT
     else if (state->state == state_segment_grapheme_EP && c_prop == prop_GB_ZWJ)
         state->state = state_segment_grapheme_EP_ZWJ;
-    // GB9c
-    else if (c_inCB == prop_GB_InCB_Consonant)
-        state->state = state_segment_grapheme_InCB_C; // NOLINT
-    else if (state->state == state_segment_grapheme_InCB_C && c_inCB == prop_GB_InCB_Linker)
-        state->state = state_segment_grapheme_InCB_CL; // NOLINT
-    else if (state->state == state_segment_grapheme_InCB_C && (c_inCB == prop_GB_InCB_Extend || c_inCB == prop_GB_InCB_Linker))
-        state->state = state_segment_grapheme_InCB_C; // NOLINT
-    else if (state->state == state_segment_grapheme_InCB_CL && (c_inCB == prop_GB_InCB_Extend || c_inCB == prop_GB_InCB_Linker))
-        state->state = state_segment_grapheme_InCB_CL; // NOLINT
     // Otherwise state continue
     else
         state->state = state_segment_grapheme_continue;
+
+    // GB9c: ConjunctLinker ConjunctExtender* x LinkingConsonant
+    if (c_inCB == prop_GB_InCB_Linker)
+        state->InCB_Linker = true;
+    else if (c_inCB != prop_GB_InCB_Extend)
+        state->InCB_Linker = false;
 
     state->prev_cp = c;
     state->prev_cp_prop = raw_prop;
@@ -256,8 +257,11 @@ uaix_static bool segment_grapheme_rev_RI_utf8(it_in_utf8 first, it_in_utf8 last)
 #ifdef __cplusplus
 template<typename it_in_utf8>
 #endif
-uaix_static bool segment_grapheme_rev_inCB_utf8(it_in_utf8 first, it_in_utf8 last, bool inCB_Linker)
+uaix_static bool segment_grapheme_rev_inCB_utf8(it_in_utf8 first, it_in_utf8 last)
 {
+    // GB9c: ConjunctLinker ConjunctExtender* x LinkingConsonant
+    // We are here after ConjunctExtender so skip ConjunctExtender* and check for ConjunctLinker
+
     it_in_utf8 src = last;
     type_codept c = 0; // tag_can_be_uninitialized
 
@@ -267,14 +271,8 @@ uaix_static bool segment_grapheme_rev_inCB_utf8(it_in_utf8 first, it_in_utf8 las
 
         const type_codept inCB = segment_grapheme_prop_inCB(stages_segment_grapheme_prop(c));
 
-        if (inCB == prop_GB_InCB_Consonant && inCB_Linker)
-            return false;
-
         if (inCB == prop_GB_InCB_Linker)
-        {
-            inCB_Linker = true;
-            continue;
-        }
+            return false;
         if (inCB == prop_GB_InCB_Extend)
             continue;
 
@@ -300,7 +298,7 @@ uaix_static bool segment_grapheme_rev_utf8(struct impl_segment_grapheme_state* c
     bool result = false; // tag_can_be_uninitialized
 
     // https://www.unicode.org/reports/tr29/#Grapheme_Cluster_Boundary_Rules
-    // Unicode 15.1 rules
+    // Unicode 18.0 rules
 
     if (state->state == state_segment_grapheme_begin)
         state->state = state_segment_grapheme_continue;
@@ -322,9 +320,12 @@ uaix_static bool segment_grapheme_rev_utf8(struct impl_segment_grapheme_state* c
         result = false; // NOLINT
     else if (c_prop == prop_GB_Prepend) // GB9b
         result = false; // NOLINT
-    else if ((c_inCB == prop_GB_InCB_Linker || c_inCB == prop_GB_InCB_Extend) &&
+    else if (c_inCB == prop_GB_InCB_Linker &&
              segment_grapheme_prop_inCB(state->prev_cp_prop) == prop_GB_InCB_Consonant) // GB9c
-        result = segment_grapheme_rev_inCB_utf8(first, last, c_inCB == prop_GB_InCB_Linker);
+        result = false; // NOLINT
+    else if (c_inCB == prop_GB_InCB_Extend &&
+             segment_grapheme_prop_inCB(state->prev_cp_prop) == prop_GB_InCB_Consonant) // GB9c
+        result = segment_grapheme_rev_inCB_utf8(first, last);
     else if (c_prop == prop_GB_ZWJ && p_prop == prop_GB_Extended_Pictographic) // GB11
         result = segment_grapheme_rev_EP_utf8(first, last);
     else if (c_prop == prop_GB_Regional_Indicator && p_prop == prop_GB_Regional_Indicator) // GB12/GB13
@@ -410,8 +411,11 @@ uaix_static bool segment_grapheme_rev_RI_utf16(it_in_utf16 first, it_in_utf16 la
 #ifdef __cplusplus
 template<typename it_in_utf16>
 #endif
-uaix_static bool segment_grapheme_rev_inCB_utf16(it_in_utf16 first, it_in_utf16 last, bool inCB_Linker)
+uaix_static bool segment_grapheme_rev_inCB_utf16(it_in_utf16 first, it_in_utf16 last)
 {
+    // GB9c: ConjunctLinker ConjunctExtender* x LinkingConsonant
+    // We are here after ConjunctExtender so skip ConjunctExtender* and check for ConjunctLinker
+
     it_in_utf16 src = last;
     type_codept c = 0; // tag_can_be_uninitialized
 
@@ -421,14 +425,8 @@ uaix_static bool segment_grapheme_rev_inCB_utf16(it_in_utf16 first, it_in_utf16 
 
         const type_codept inCB = segment_grapheme_prop_inCB(stages_segment_grapheme_prop(c));
 
-        if (inCB == prop_GB_InCB_Consonant && inCB_Linker)
-            return false;
-
         if (inCB == prop_GB_InCB_Linker)
-        {
-            inCB_Linker = true;
-            continue;
-        }
+            return false;
         if (inCB == prop_GB_InCB_Extend)
             continue;
 
@@ -454,7 +452,7 @@ uaix_static bool segment_grapheme_rev_utf16(struct impl_segment_grapheme_state* 
     bool result = false; // tag_can_be_uninitialized
 
     // https://www.unicode.org/reports/tr29/#Grapheme_Cluster_Boundary_Rules
-    // Unicode 15.1 rules
+    // Unicode 18.0 rules
 
     if (state->state == state_segment_grapheme_begin)
         state->state = state_segment_grapheme_continue;
@@ -476,9 +474,12 @@ uaix_static bool segment_grapheme_rev_utf16(struct impl_segment_grapheme_state* 
         result = false; // NOLINT
     else if (c_prop == prop_GB_Prepend) // GB9b
         result = false; // NOLINT
-    else if ((c_inCB == prop_GB_InCB_Linker || c_inCB == prop_GB_InCB_Extend) &&
+    else if (c_inCB == prop_GB_InCB_Linker &&
              segment_grapheme_prop_inCB(state->prev_cp_prop) == prop_GB_InCB_Consonant) // GB9c
-        result = segment_grapheme_rev_inCB_utf16(first, last, c_inCB == prop_GB_InCB_Linker);
+        result = false; // NOLINT
+    else if (c_inCB == prop_GB_InCB_Extend &&
+             segment_grapheme_prop_inCB(state->prev_cp_prop) == prop_GB_InCB_Consonant) // GB9c
+        result = segment_grapheme_rev_inCB_utf16(first, last);
     else if (c_prop == prop_GB_ZWJ && p_prop == prop_GB_Extended_Pictographic) // GB11
         result = segment_grapheme_rev_EP_utf16(first, last);
     else if (c_prop == prop_GB_Regional_Indicator && p_prop == prop_GB_Regional_Indicator) // GB12/GB13

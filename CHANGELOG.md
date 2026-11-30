@@ -3,7 +3,9 @@ Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
 ## v1.X.X (TBD)
-- Updated to Unicode 17.0.0
+- Updated to Unicode 18.0.0 (from 15.1.0, so this includes the changes of Unicode 16.0.0 and 17.0.0)
+- Updated grapheme cluster rule GB9c to Unicode 18.0.0 (a conjunct no longer has to start with a consonant)
+- Full case mapping and case folding now work for code points above U+FFFF (U+1DF95 is the first one, added in Unicode 18.0.0)
 - Fixed NFC/NFKC normalization of long sequences of starters that compose with each other (Gurung Khema and Kirat Rai vowel signs, added in Unicode 16.0.0)
 - Fixed broken compilation in ranges in some cases ([#37](https://github.com/uni-algo/uni-algo/issues/37)). Thanks [@unixod](https://github.com/unixod).
 

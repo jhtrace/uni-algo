@@ -903,6 +903,15 @@ test_constexpr bool test_norm_composition_chain()
     TESTX(una::utf32to8(NFC) == to_nfc_utf8(una::utf32to8(str)));
     TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
 
+    // 16126 decomposes to 3 starters so 7 of them is 21 starters in the buffer
+
+    str.assign(7, 0x16126);
+
+    TESTX(una::utf32to8(str) == una::norm::to_nfc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to16u(str) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
+    TESTX(una::utf32to8(str) == to_nfc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to16u(str) == to_nfc_utf16(una::utf32to16u(str)));
+
     // Long sequences
 
     for (std::size_t i = 1; i <= 10; ++i)
