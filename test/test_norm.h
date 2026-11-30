@@ -869,6 +869,75 @@ test_constexpr bool test_norm_stream_safe()
     return true;
 }
 
+test_constexpr bool test_norm_composition_chain()
+{
+    // Since Unicode 16.0.0 a starter can compose with the previous starter and the result
+    // can compose with the next starter again (Gurung Khema and Kirat Rai vowel signs)
+    // so a sequence of such starters can be of any length, test that the buffer handles it.
+
+    std::u32string str, NFC, NFD;
+
+    // 1611E 1611E = 16121, 16121 1611F = 16126
+
+    str = U"\U0001611E\U00016121\U00016123";
+    NFC = U"\U00016121\U00016126";
+    NFD = U"\U0001611E\U0001611E\U0001611E\U0001611E\U0001611F";
+
+    TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to8(NFC) == una::norm::to_nfkc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to8(NFD) == una::norm::to_nfd_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
+    TESTX(una::utf32to16u(NFC) == una::norm::to_nfkc_utf16(una::utf32to16u(str)));
+    TESTX(una::utf32to8(NFC) == to_nfc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to8(NFC) == to_nfkc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
+    TESTX(una::utf32to16u(NFC) == to_nfkc_utf16(una::utf32to16u(str)));
+
+    // 16D67 16D67 = 16D68, 16D63 16D67 = 16D69, 16D69 16D67 = 16D6A
+
+    str = U"\U00016D69\U00016D68\U00016D67";
+    NFC = U"\U00016D6A\U00016D68";
+
+    TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
+    TESTX(una::utf32to8(NFC) == to_nfc_utf8(una::utf32to8(str)));
+    TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
+
+    // Long sequences
+
+    for (std::size_t i = 1; i <= 10; ++i)
+    {
+        // 1611E x 2i + 1611F = 16121 x (i - 1) + 16126
+        str = std::u32string(i * 2, 0x1611E) + U"\U0001611F";
+        NFC = std::u32string(i - 1, 0x16121) + U"\U00016126";
+
+        TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
+        TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
+        TESTX(una::utf32to8(NFC) == to_nfc_utf8(una::utf32to8(str)));
+        TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
+
+        // 1611E x (2i + 1) + 1611F = 16121 x i + 16123
+        str = std::u32string(i * 2 + 1, 0x1611E) + U"\U0001611F";
+        NFC = std::u32string(i, 0x16121) + U"\U00016123";
+
+        TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
+        TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
+        TESTX(una::utf32to8(NFC) == to_nfc_utf8(una::utf32to8(str)));
+        TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
+
+        // 16D63 + 16D67 x (2i + 2) = 16D6A + 16D68 x i
+        str = U"\U00016D63" + std::u32string(i * 2 + 2, 0x16D67);
+        NFC = U"\U00016D6A" + std::u32string(i, 0x16D68);
+
+        TESTX(una::utf32to8(NFC) == una::norm::to_nfc_utf8(una::utf32to8(str)));
+        TESTX(una::utf32to16u(NFC) == una::norm::to_nfc_utf16(una::utf32to16u(str)));
+        TESTX(una::utf32to8(NFC) == to_nfc_utf8(una::utf32to8(str)));
+        TESTX(una::utf32to16u(NFC) == to_nfc_utf16(una::utf32to16u(str)));
+    }
+
+    return true;
+}
+
 test_constexpr std::string to_nfc_utf8(std::string_view str)
 {
     return str | una::views::utf8 | una::views::norm::nfc | una::ranges::to_utf8<std::string>();
