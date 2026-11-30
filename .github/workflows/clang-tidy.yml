@@ -7,12 +7,12 @@ on:
       - '**.md'
 
 jobs:
-  Clang-Tidy-14:
-    name: Clang-Tidy 14
+  Clang-Tidy-15:
+    name: Clang-Tidy 15
     runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Run Clang-Tidy
         run: clang-tidy-15 test/clang-tidy/main.cpp -warnings-as-errors=* -header-filter=.* -extra-arg=-std=c++20 --
