@@ -339,6 +339,8 @@ int main7()
     std::cout << "DONE: Detecting Normalization Forms" << '\n';
     STATIC_TESTX(test_norm_stream_safe());
     std::cout << "DONE: Normalization Stream-Safe Text Format" << '\n';
+    STATIC_TESTX(test_norm_composition_chain());
+    std::cout << "DONE: Normalization Composition Chains" << '\n';
     STATIC_TESTX(test_norm_unaccent());
 
     std::cout << "DONE: Normalization" << '\n';

@@ -500,6 +500,53 @@ uaix_static bool norm_decomp_return(struct norm_buffer* const buffer, struct nor
 }
 
 uaix_always_inline
+uaix_static bool norm_decomp_return_comp(struct norm_buffer* const buffer, struct norm_multi* const m)
+{
+    // UNUSED: m->count_ns
+
+    // The same as norm_decomp_return but for NFC/NFKC.
+    // Since Unicode 16.0.0 there are starters that compose with the previous starter
+    // and the result can be composed with the next starter again, for example Gurung Khema
+    // and Kirat Rai vowel signs, so the length of such sequences is not limited anymore.
+    // It means the buffer cannot be flushed by the last CCC=0 boundary as is, because
+    // the last starter can still be composed with the starters that we are about to flush.
+    // So compose the buffer first and then flush everything before the last starter,
+    // the last starter stays in the buffer so it can be composed with the next code points.
+    // Note that composing the composed data again in norm_comp does not change it.
+
+    if (m->last_qc == 0 && m->size > impl_max_norm_decomp_canon && buffer->ccc[m->size - 1] == 0)
+    {
+        size_t size = 0;
+        size_t last_starter = 0;
+
+        norm_order(buffer, m->size);
+        norm_comp(buffer, m->size);
+
+        for (size_t i = 0; i < m->size; ++i)
+        {
+            if (buffer->ccc[i] != 255)
+            {
+                buffer->cps[size] = buffer->cps[i];
+                buffer->ccc[size] = buffer->ccc[i];
+                if (buffer->ccc[size] == 0)
+                    last_starter = size;
+                ++size;
+            }
+        }
+
+        m->size = size;
+
+        if (last_starter > 0)
+        {
+            m->last_qc = last_starter;
+            return true;
+        }
+    }
+
+    return norm_decomp_return(buffer, m);
+}
+
+uaix_always_inline
 uaix_static void norm_decomp_count_ns(struct norm_buffer* const buffer, struct norm_multi* const m)
 {
     // Insert U+034F COMBINING GRAPHEME JOINER (CGJ) if there is more than 30 non-starters
@@ -575,7 +622,7 @@ uaix_static bool norm_decomp_nfc(type_codept c, struct norm_buffer* const buffer
         }
     }
 
-    return norm_decomp_return(buffer, m);
+    return norm_decomp_return_comp(buffer, m);
 }
 
 uaix_always_inline
@@ -675,7 +722,7 @@ uaix_static bool norm_decomp_nfkc(type_codept c, struct norm_buffer* const buffe
         }
     }
 
-    return norm_decomp_return(buffer, m);
+    return norm_decomp_return_comp(buffer, m);
 }
 
 uaix_always_inline
@@ -759,7 +806,7 @@ uaix_static bool norm_decomp_unaccent(type_codept c, struct norm_buffer* const b
         }
     }
 
-    return norm_decomp_return(buffer, m);
+    return norm_decomp_return_comp(buffer, m);
 }
 
 #endif // UNI_ALGO_DISABLE_PROP
