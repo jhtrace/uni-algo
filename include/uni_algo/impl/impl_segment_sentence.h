@@ -194,12 +194,6 @@ uaix_static bool segment_sentence_utf8(struct impl_segment_sentence_state* const
     else if ((p2_prop == prop_SB_Upper || p2_prop == prop_SB_Lower) &&
              p1_prop == prop_SB_ATerm && c_prop == prop_SB_Upper) // SB7
         result = false; // NOLINT
-    else if ((seq == seq_segment_sentence_A_close || seq == seq_segment_sentence_A_sp) &&
-             (c_prop == prop_SB_Lower ||
-              (c_prop != prop_SB_OLetter && c_prop != prop_SB_Upper && !segment_sentence_is_parasep(c_prop) &&
-               c_prop != prop_SB_ATerm && c_prop != prop_SB_STerm &&
-               segment_sentence_skip_lower_utf8(first, last)))) // SB8
-        result = false; // NOLINT
     else if (seq != seq_segment_sentence_none &&
              (c_prop == prop_SB_SContinue || c_prop == prop_SB_ATerm || c_prop == prop_SB_STerm)) // SB8a
         result = false; // NOLINT
@@ -208,6 +202,14 @@ uaix_static bool segment_sentence_utf8(struct impl_segment_sentence_state* const
         result = false; // NOLINT
     else if (seq != seq_segment_sentence_none &&
              (c_prop == prop_SB_Sp || segment_sentence_is_parasep(c_prop))) // SB10
+        result = false; // NOLINT
+    // SB8 goes after SB8a - SB10 because they also never break, and that way the lookahead runs
+    // only once at the end of SATerm Close* Sp* instead of from every Close and Sp in it
+    else if ((seq == seq_segment_sentence_A_close || seq == seq_segment_sentence_A_sp) &&
+             (c_prop == prop_SB_Lower ||
+              (c_prop != prop_SB_OLetter && c_prop != prop_SB_Upper && !segment_sentence_is_parasep(c_prop) &&
+               c_prop != prop_SB_ATerm && c_prop != prop_SB_STerm &&
+               segment_sentence_skip_lower_utf8(first, last)))) // SB8
         result = false; // NOLINT
     else if (seq != seq_segment_sentence_none) // SB11
         result = true; // NOLINT
@@ -425,12 +427,6 @@ uaix_static bool segment_sentence_utf16(struct impl_segment_sentence_state* cons
     else if ((p2_prop == prop_SB_Upper || p2_prop == prop_SB_Lower) &&
              p1_prop == prop_SB_ATerm && c_prop == prop_SB_Upper) // SB7
         result = false; // NOLINT
-    else if ((seq == seq_segment_sentence_A_close || seq == seq_segment_sentence_A_sp) &&
-             (c_prop == prop_SB_Lower ||
-              (c_prop != prop_SB_OLetter && c_prop != prop_SB_Upper && !segment_sentence_is_parasep(c_prop) &&
-               c_prop != prop_SB_ATerm && c_prop != prop_SB_STerm &&
-               segment_sentence_skip_lower_utf16(first, last)))) // SB8
-        result = false; // NOLINT
     else if (seq != seq_segment_sentence_none &&
              (c_prop == prop_SB_SContinue || c_prop == prop_SB_ATerm || c_prop == prop_SB_STerm)) // SB8a
         result = false; // NOLINT
@@ -439,6 +435,14 @@ uaix_static bool segment_sentence_utf16(struct impl_segment_sentence_state* cons
         result = false; // NOLINT
     else if (seq != seq_segment_sentence_none &&
              (c_prop == prop_SB_Sp || segment_sentence_is_parasep(c_prop))) // SB10
+        result = false; // NOLINT
+    // SB8 goes after SB8a - SB10 because they also never break, and that way the lookahead runs
+    // only once at the end of SATerm Close* Sp* instead of from every Close and Sp in it
+    else if ((seq == seq_segment_sentence_A_close || seq == seq_segment_sentence_A_sp) &&
+             (c_prop == prop_SB_Lower ||
+              (c_prop != prop_SB_OLetter && c_prop != prop_SB_Upper && !segment_sentence_is_parasep(c_prop) &&
+               c_prop != prop_SB_ATerm && c_prop != prop_SB_STerm &&
+               segment_sentence_skip_lower_utf16(first, last)))) // SB8
         result = false; // NOLINT
     else if (seq != seq_segment_sentence_none) // SB11
         result = true; // NOLINT
