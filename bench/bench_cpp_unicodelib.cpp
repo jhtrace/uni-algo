@@ -65,4 +65,10 @@ int main(int argc, char** argv)
         while (i < u.size()) { i += unicode::word_length(u.data() + i, u.size() - i); ++n; }
         return n;
     });
+    b.run("sentence boundaries", input::nfc, [](const std::string& s) {
+        auto u = decode(s);
+        std::size_t n = 0, i = 0;
+        while (i < u.size()) { i += unicode::sentence_length(u.data() + i, u.size() - i); ++n; }
+        return n;
+    });
 }

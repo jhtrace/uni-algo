@@ -28,7 +28,10 @@ Where uni-algo is faster:
   (8x or more on English and German, where most of the text is ASCII).
 - **Segmentation**: about 4.6x faster than ICU at counting grapheme clusters and about 4.2x
   at word boundaries (2.8x on English, French and German; ICU does more work for Thai, Chinese and Japanese,
-  see the notes below).
+  see the notes below). Sentence boundaries are about 1.24x faster than ICU and 5.3x faster than
+  cpp-unicodelib, which finds the same boundaries on every text.
+- **Display width**: about 6.3x faster than libunicode and slightly faster than utf8proc, which
+  sums code point widths without looking at grapheme clusters.
 - Among the small libraries (utf8proc, cpp-unicodelib, libunicode) it was the fastest in
   every operation measured, with the largest margins in NFC normalization (11x or more).
 - **Size**: the smallest program for NFC plus grapheme counting, 196 KB of code and data,
@@ -75,6 +78,8 @@ contains three code points that are not in NFC; the others already are.)
 | uppercase | full uppercase mapping, UTF-8 to UTF-8 |
 | grapheme count | count extended grapheme clusters (UAX #29) |
 | word boundaries | iterate over word boundaries (UAX #29) |
+| sentence boundaries | iterate over sentence boundaries (UAX #29) |
+| display width | columns a string takes in a terminal (grapheme clusters, East Asian Width, emoji) |
 
 Speed is reported as MB/s of input: each function is called repeatedly for at
 least 0.1 s, five times, and the best of the five is kept. The summary is the
@@ -91,6 +96,8 @@ geometric mean over the twelve texts.
 - ICU's word break iterator uses dictionaries for Thai, Chinese and Japanese to find
   words without spaces. That is more work than the UAX #29 rules the other libraries
   implement, so ICU's word numbers for those three texts are not a like-for-like comparison.
+- ICU 74 has Unicode 15.1 data, where `;` does not have the SContinue sentence break property it has
+  in Unicode 18.0, so its sentence counts differ slightly from uni-algo and cpp-unicodelib.
 - ICU case mapping writes into a buffer sized for the worst case (3x the input), so it
   needs one call instead of two.
 - simdutf picks the best SIMD kernel for the CPU at run time (AVX-512 on the machine used
