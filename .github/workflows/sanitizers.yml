@@ -1,0 +1,81 @@
+name: Sanitizers
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1' # Weekly longer fuzzing
+
+jobs:
+  # All tests (conformance files, data tables, random text) with AddressSanitizer
+  # and UndefinedBehaviorSanitizer, any error stops the test
+  Sanitizers:
+    name: ASan + UBSan (${{matrix.cxx}})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [clang++-18, g++-14]
+    env:
+        CXX: ${{matrix.cxx}}
+        UNI_ALGO_TEST_RANDOM_COUNT: 20000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: CMake
+        run: >
+          cmake -S test -B build -DCMAKE_BUILD_TYPE="Debug" -DDOWNLOAD_UNICODE_TEST_FILES=ON -DTEST_HEADER_ONLY=ON
+          -DCMAKE_CXX_FLAGS="-O1 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      - name: Build
+        run: cmake --build build
+      - name: Run tests
+        run: |
+          cd build
+          ctest --verbose --output-on-failure
+
+  # libFuzzer with ASan and UBSan on UTF-8 and UTF-16 input, see test/fuzz
+  Fuzz:
+    name: Fuzz (${{matrix.target}})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [fuzz_utf8, fuzz_utf16]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install libFuzzer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-rt-18-dev
+      - name: Restore corpus
+        uses: actions/cache/restore@v4
+        with:
+          path: corpus
+          key: fuzz-corpus-${{matrix.target}}-${{github.run_id}}
+          restore-keys: fuzz-corpus-${{matrix.target}}-
+      - name: Build
+        run: |
+          CXX=clang++-18 cmake -S test/fuzz -B build-fuzz
+          cmake --build build-fuzz
+      - name: Fuzz
+        run: |
+          mkdir -p corpus artifacts
+          # 2 minutes on every change, 30 minutes on the weekly run
+          if [ "${{github.event_name}}" = "schedule" ]; then time=1800; else time=120; fi
+          ./build-fuzz/${{matrix.target}} corpus -max_total_time=$time -max_len=512 -artifact_prefix=artifacts/
+      - name: Save corpus
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: corpus
+          key: fuzz-corpus-${{matrix.target}}-${{github.run_id}}
+      - name: Upload crash
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{matrix.target}}-crash
+          path: artifacts

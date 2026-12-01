@@ -4,9 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths-ignore:
-      - '**/doc/**'
-      - '**.md'
 
 jobs:
   Linux-Ubuntu-24:
@@ -53,8 +50,10 @@ jobs:
           cd build
           ctest --verbose --output-on-failure
 
-  # Run the official Unicode conformance tests (NormalizationTest.txt,
-  # GraphemeBreakTest.txt, WordBreakTest.txt) in different library configurations
+  # Run the official Unicode conformance tests (NormalizationTest.txt, GraphemeBreakTest.txt,
+  # WordBreakTest.txt, SentenceBreakTest.txt, LineBreakTest.txt), check the data tables against
+  # the Unicode Character Database for every code point and run the random text tests
+  # in different library configurations
   Linux-Unicode-Test-Files:
     name: Linux Unicode test files (${{matrix.name}})
     runs-on: ubuntu-24.04
@@ -70,8 +69,17 @@ jobs:
             flags: "-DCMAKE_CXX_STANDARD=17"
           - name: shared library
             flags: "-DBUILD_UNI_ALGO=ON -DBUILD_SHARED_LIBS=ON"
+          - name: static library
+            flags: "-DBUILD_UNI_ALGO=ON"
+          - name: C++23
+            flags: "-DCMAKE_CXX_STANDARD=23"
+          - name: Clang
+            flags: ""
+            cxx: clang++-18
+          - name: standalone includes
+            flags: "-DTEST_STANDALONE=ON"
     env:
-        CXX: g++-14
+        CXX: ${{matrix.cxx || 'g++-14'}}
 
     steps:
       - name: Checkout
@@ -102,3 +110,42 @@ jobs:
         run: |
           cd build
           ctest --verbose --output-on-failure
+
+  # Build with each module disabled (UNI_ALGO_DISABLE_*) and check that the rest works
+  Linux-Disabled-Modules:
+    name: Linux disabled modules (${{matrix.cxx}})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [g++-14, clang++-18]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and run
+        run: |
+          for module in NONE CASE NORM PROP SCRIPT SEGMENT_GRAPHEME SEGMENT_WORD SEGMENT_SENTENCE \
+                        SEGMENT_LINE_BREAK COLLATE NFKC_NFKD FULL_CASE SYSTEM_LOCALE; do
+            for mode in static header-only; do
+              if [ "$mode" = header-only ]; then extra="-DUNI_ALGO_STATIC_DATA"; src=""; else extra=""; src="src/data.cpp"; fi
+              echo "UNI_ALGO_DISABLE_$module ($mode)"
+              ${{matrix.cxx}} -std=c++17 -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow \
+                -O1 -DUNI_ALGO_DISABLE_$module $extra test/config/disabled_modules.cpp $src -o disabled_modules
+              ./disabled_modules
+            done
+          done
+
+  # Regenerate the data tables from the Unicode Character Database and compare them
+  # with include/uni_algo/impl/data so the tables always match the generator
+  Linux-Generated-Data:
+    name: Linux generated data is up to date
+    runs-on: ubuntu-24.04
+    env:
+        CXX: g++-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check
+        run: gen/check_data.sh

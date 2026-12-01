@@ -9,7 +9,8 @@ New Unicode version checklist:
 8. Change Unicode test files version in: test/CMakeLists.txt
 10. Change library minor version + 1 in: src/impl/impl_cpp_lib_version.h
 11. Change library minor version + 1 in: CMakeLists.txt
-12. Compile and run tests
+12. Compile and run tests with -DDOWNLOAD_UNICODE_TEST_FILES=ON
+13. Run gen/check_data.sh (the CI runs it too)
 
 3 Commits to Git must be done:
 1. Files from step 1, 3 with text: Regenerate Unicode data files

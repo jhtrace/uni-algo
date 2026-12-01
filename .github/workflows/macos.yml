@@ -4,9 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths-ignore:
-      - '**/doc/**'
-      - '**.md'
 
 jobs:
   macOS-Xcode:
@@ -21,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: CMake
-        run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release"
+        run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release" -DDOWNLOAD_UNICODE_TEST_FILES=ON
       - name: Build
         run: cmake --build build
       - name: Run tests

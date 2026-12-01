@@ -4,9 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths-ignore:
-      - '**/doc/**'
-      - '**.md'
 
 jobs:
   Windows-VS2022:
@@ -15,14 +12,18 @@ jobs:
       fail-fast: false
       matrix:
         std: [20, 17]
+        files: [ON]
+        include:
+          - std: 20
+            files: OFF
 
-    name: Windows VS2022 C++${{matrix.std}}
+    name: Windows VS2022 C++${{matrix.std}} (test files ${{matrix.files}})
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: CMake
-        run: cmake -S test -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_CXX_STANDARD=${{matrix.std}}
+        run: cmake -S test -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_CXX_STANDARD=${{matrix.std}} -DDOWNLOAD_UNICODE_TEST_FILES=${{matrix.files}}
       - name: Build
         run: cmake --build build --config Release
       - name: Run tests
