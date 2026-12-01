@@ -1566,6 +1566,68 @@ static void new_generator_segment_word(const std::string& file1, const std::stri
     new_generator_output(file1, file2, 8, 8, true, map);
 }
 
+static void new_generator_segment_sentence(const std::string& file1, const std::string& file2)
+{
+    // https://www.unicode.org/reports/tr29/#Sentence_Boundaries
+    std::ifstream input("SentenceBreakProperty.txt", std::ios::binary);
+    ASSERTX(input.is_open());
+
+    const uint32_t maxmap = 0x10FFFF; // Do not change!
+
+    std::map<uint32_t, uint32_t> map;
+
+    for (uint32_t i = 0; i <= maxmap; ++i)
+        map[i] = 0; // Other
+
+    std::string line;
+    while (std::getline(input, line))
+    {
+        std::size_t hash = line.find('#');
+        if (hash != std::string::npos)
+            line.erase(hash);
+        std::size_t semicolon = line.find(';');
+        if (semicolon == std::string::npos)
+            continue;
+
+        std::string value = line.substr(semicolon + 1);
+        value.erase(0, value.find_first_not_of(" \t"));
+        value.erase(value.find_last_not_of(" \t\r") + 1);
+
+        // Must be the same as prop_SB_* in impl_segment_sentence.h
+        uint32_t prop = 0;
+        if      (value == "CR")        prop = 1;
+        else if (value == "LF")        prop = 2;
+        else if (value == "Sep")       prop = 3;
+        else if (value == "Extend")    prop = 4;
+        else if (value == "Format")    prop = 5;
+        else if (value == "Sp")        prop = 6;
+        else if (value == "Lower")     prop = 7;
+        else if (value == "Upper")     prop = 8;
+        else if (value == "OLetter")   prop = 9;
+        else if (value == "Numeric")   prop = 10;
+        else if (value == "ATerm")     prop = 11;
+        else if (value == "SContinue") prop = 12;
+        else if (value == "STerm")     prop = 13;
+        else if (value == "Close")     prop = 14;
+        else ASSERTX(false);
+
+        uint32_t c1 = (uint32_t)strtoul(line.c_str(), 0, 16);
+        uint32_t c2 = c1;
+        std::size_t dots = line.find("..");
+        if (dots != std::string::npos && dots < semicolon)
+            c2 = (uint32_t)strtoul(line.c_str()+dots+2, 0, 16);
+
+        for (uint32_t i = c1; i <= c2; ++i)
+        {
+            // These values do not intersect with each other
+            ASSERTX(map.at(i) == 0);
+            map.at(i) = prop;
+        }
+    }
+
+    new_generator_output(file1, file2, 8, 8, true, map);
+}
+
 static void new_generator_prop(const std::string& file1, const std::string& file2)
 {
     // https://www.unicode.org/reports/tr44/#UnicodeData.txt
@@ -2243,6 +2305,7 @@ static void new_generator()
 
     new_generator_segment_grapheme("new_stage1_segment_grapheme.txt", "new_stage2_segment_grapheme.txt");
     new_generator_segment_word("new_stage1_segment_word.txt", "new_stage2_segment_word.txt");
+    new_generator_segment_sentence("new_stage1_segment_sentence.txt", "new_stage2_segment_sentence.txt");
 
     new_generator_script("new_stage1_script.txt", "new_stage2_script.txt", "new_stage3_script.txt");
     new_generator_script_ext("new_stage1_script_ext.txt", "new_stage2_script_ext.txt", "new_stage3_script_ext.txt");
@@ -2409,6 +2472,26 @@ static void new_merger()
 
     output1.open("data_segment_word.h");
     output2.open("extern_segment_word.h");
+    ASSERTX(output1.is_open() && output2.is_open());
+    output1 << data1;
+    output2 << data2;
+
+    input1.close(); output1.close();
+    input2.close(); output2.close();
+
+    input1.open("data_segment_sentence.h_blank");
+    input2.open("extern_segment_sentence.h_blank");
+    ASSERTX(input1.is_open() && input2.is_open());
+
+    data1 = std::string(std::istreambuf_iterator<char>(input1), std::istreambuf_iterator<char>());
+    data2 = std::string(std::istreambuf_iterator<char>(input2), std::istreambuf_iterator<char>());
+
+    new_merger_replace_string(data1, data2, "new_stage1_segment_sentence.txt");
+    new_merger_replace_string(data1, data2, "new_stage2_segment_sentence.txt");
+    new_merger_add_header(data1, data2);
+
+    output1.open("data_segment_sentence.h");
+    output2.open("extern_segment_sentence.h");
     ASSERTX(output1.is_open() && output2.is_open());
     output1 << data1;
     output2 << data2;

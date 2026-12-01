@@ -41,4 +41,9 @@
 #include "data/data_segment_word.h"
 #endif
 
+#ifndef UNI_ALGO_DISABLE_SEGMENT_SENTENCE
+#include "data/extern_segment_sentence.h"
+#include "data/data_segment_sentence.h"
+#endif
+
 #include "internal_undefs.h"
