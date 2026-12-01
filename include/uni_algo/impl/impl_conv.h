@@ -932,8 +932,8 @@ uaix_static void fast_ascii_utf8to32(it_in_utf8* s, it_end_utf8 last, it_out_utf
         {
             // Convert ASCII bytes before the first non-ASCII byte in the block
             m &= (~m + 1);
-            const size_t n = (size_t)(((m >> 7) * 0x0001020304050607ULL) >> 56);
-            for (size_t i = 0; i < n; ++i, c >>= 8)
+            const unsigned long long n = ((m >> 7) * 0x0001020304050607ULL) >> 56;
+            for (unsigned long long i = 0; i < n; ++i, c >>= 8)
                 *out++ = (type_char32)(c & 0xFF);
             src += (int)n;
             break;

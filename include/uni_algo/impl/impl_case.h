@@ -145,8 +145,8 @@ uaix_static void fast_ascii_case_map_utf8(it_in_utf8* s, it_end_utf8 last, it_ou
         {
             // Map ASCII bytes before the first non-ASCII byte in the block
             m &= (~m + 1);
-            const size_t n = (size_t)(((m >> 7) * 0x0001020304050607ULL) >> 56);
-            for (size_t i = 0; i < n; ++i, c >>= 8)
+            const unsigned long long n = ((m >> 7) * 0x0001020304050607ULL) >> 56;
+            for (unsigned long long i = 0; i < n; ++i, c >>= 8)
                 *out++ = (type_char8)(upper ? case_ascii_upper((type_codept)(c & 0xFF)) : case_ascii_lower((type_codept)(c & 0xFF)));
             src += (int)n;
             break;
