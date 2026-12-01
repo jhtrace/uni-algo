@@ -21,6 +21,7 @@
 #include "../include/uni_algo/ranges_norm.h"
 #include "../include/uni_algo/ranges_grapheme.h"
 #include "../include/uni_algo/ranges_word.h"
+#include "../include/uni_algo/width.h"
 // Extensions
 #include "../include/uni_algo/ext/ascii.h"
 // Transliterators
@@ -34,6 +35,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <vector>
+#include <array>
 #include <set>
 #include <list>
 #include <iostream>
@@ -123,6 +125,7 @@
 #include "test_segment_cursor.h"
 #include "test_prop.h"
 #include "test_script.h"
+#include "test_width.h"
 
 #include "test_ascii.h"
 #include "test_translit.h"
@@ -298,6 +301,17 @@ int main7()
     STATIC_TESTX(test_script_ext());
 
     std::cout << "DONE: Scripts" << '\n';
+
+#ifndef TEST_MODE_WITHOUT_UNICODE_TEST_FILES
+    test_width_unicode_files();
+    test_width_emoji_test_file();
+#else
+    std::cout << "SKIP: Display width with test files" << '\n';
+#endif
+    STATIC_TESTX(test_width_prop());
+    STATIC_TESTX(test_width_string());
+
+    std::cout << "DONE: Display width" << '\n';
 
     STATIC_TESTX(test_ascii_prop());
     STATIC_TESTX(test_ascii_upper_lower());

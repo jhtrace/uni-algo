@@ -38,4 +38,8 @@
 #include "ranges_word.h"
 #endif
 
+#if !defined(UNI_ALGO_DISABLE_PROP) && !defined(UNI_ALGO_DISABLE_SEGMENT_GRAPHEME)
+#include "width.h"
+#endif
+
 #endif // UNI_ALGO_ALL_H_UAIH

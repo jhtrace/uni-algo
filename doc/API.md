@@ -16,6 +16,7 @@ The uni-algo library API consists of the following parts:
 - **[uni_algo/ranges_word.h](#anchor-ranges-word)** - word ranges
 - **[uni_algo/script.h](#anchor-script)** - code point script property
 - **[uni_algo/prop.h](#anchor-prop)** - code point properties
+- **[uni_algo/width.h](#anchor-width)** - display width
 - **[other classes](#anchor-other)**
 
 Things that are not listed in this file:
@@ -281,6 +282,23 @@ class una::codepoint::prop       - provides <a href="https://www.unicode.org/rep
 enum una::codepoint::general_category - provides <a href="https://www.unicode.org/reports/tr44/#General_Category_Values">General_Category</a> values
 una::codepoint::get_general_category  - get <a href="https://www.unicode.org/reports/tr44/#General_Category_Values">General_Category</a> value
 
+enum una::codepoint::east_asian_width - provides <a href="https://www.unicode.org/reports/tr11/#ED1">East_Asian_Width</a> values (N, A, H, W, F, Na)
+una::codepoint::get_east_asian_width  - get <a href="https://www.unicode.org/reports/tr11/#ED1">East_Asian_Width</a> value
+
+una::codepoint::is_emoji                 - <a href="https://www.unicode.org/reports/tr51/#Emoji_Properties">Emoji</a>
+una::codepoint::is_emoji_presentation    - <a href="https://www.unicode.org/reports/tr51/#Emoji_Properties">Emoji_Presentation</a>
+una::codepoint::is_emoji_modifier        - <a href="https://www.unicode.org/reports/tr51/#Emoji_Properties">Emoji_Modifier</a>
+una::codepoint::is_emoji_modifier_base   - <a href="https://www.unicode.org/reports/tr51/#Emoji_Properties">Emoji_Modifier_Base</a>
+una::codepoint::is_emoji_component       - <a href="https://www.unicode.org/reports/tr51/#Emoji_Properties">Emoji_Component</a>
+una::codepoint::is_extended_pictographic - <a href="https://www.unicode.org/reports/tr51/#Emoji_Properties">Extended_Pictographic</a>
+
+una::codepoint::is_default_ignorable - <a href="https://www.unicode.org/reports/tr44/#Default_Ignorable_Code_Point">Default_Ignorable_Code_Point</a>
+una::codepoint::is_math              - <a href="https://www.unicode.org/reports/tr44/#Math">Math</a>
+una::codepoint::is_ideographic       - <a href="https://www.unicode.org/reports/tr44/#Ideographic">Ideographic</a>
+una::codepoint::is_dash              - <a href="https://www.unicode.org/reports/tr44/#Dash">Dash</a>
+una::codepoint::is_quotation_mark    - <a href="https://www.unicode.org/reports/tr44/#Quotation_Mark">Quotation_Mark</a>
+una::codepoint::is_hex_digit         - <a href="https://www.unicode.org/reports/tr44/#Hex_Digit">Hex_Digit</a> (includes fullwidth forms)
+
 <i>other modules can provide more properties they are listed below</i>
 
 <b>uni_algo/case.h</b>
@@ -309,6 +327,67 @@ una::codepoint::to_compose              - composes two code points
 
 class una::codepoint::prop_norm         - provides <a href="https://www.unicode.org/reports/tr44/#Canonical_Combining_Class_Values">Canonical_Combining_Class</a> and <a href="https://www.unicode.org/reports/tr44/#QC_Values_Table">Quick_Check</a> functions
 </code></pre>
+
+---
+
+<a id="anchor-width"></a>
+#### `uni_algo/width.h` - display width (requeries src/data.cpp)
+
+Requires Code Point Properties and Grapheme segmentation modules.
+
+```
+una::display_width_utf8      - the number of columns a string takes in a terminal or in a monospaced font
+una::codepoint::display_width - the number of columns a code point takes: 0, 1 or 2
+
+enum una::ambiguous_width     - narrow (default) or wide, how many columns East_Asian_Width=A code points take
+```
+
+Libraries and terminals do not agree on display width, so these are the exact rules.
+
+A code point takes:
+- 0 columns: General_Category Mn, Me, Cc, Zl, Zp and Cf (except
+  [Prepended_Concatenation_Mark](https://www.unicode.org/reports/tr44/#Prepended_Concatenation_Mark) such as U+0600),
+  [Default_Ignorable_Code_Point](https://www.unicode.org/reports/tr44/#Default_Ignorable_Code_Point)
+  (except SOFT HYPHEN U+00AD and HANGUL CHOSEONG FILLER U+115F), and Hangul jamo vowels and trailing consonants
+  (Hangul_Syllable_Type V and T, they join the preceding leading consonant)
+- 2 columns: [East_Asian_Width](https://www.unicode.org/reports/tr11/) W or F, this includes CJK, Hangul syllables,
+  fullwidth forms and emoji with Emoji_Presentation=Yes
+- 1 or 2 columns: East_Asian_Width A (ambiguous), 1 by default, 2 with `una::ambiguous_width::wide`
+  for legacy East Asian fonts and terminals that are set to show them wide
+- 1 column: everything else, including spacing marks (Mc) and unassigned code points.
+  Unassigned code points in the CJK blocks and in planes 2 and 3 take 2 columns (EastAsianWidth.txt defaults)
+
+Control characters (TAB, LF etc.) take 0 columns. If your text can contain them, decide how to show them first.
+
+A string is split into extended grapheme clusters ([UAX #29](https://unicode.org/reports/tr29/#Grapheme_Cluster_Boundaries))
+and a cluster takes the sum of the widths of its code points, except for emoji
+([UTS #51](https://www.unicode.org/reports/tr51/)):
+- a cluster that starts with an Emoji=Yes code point and contains VARIATION SELECTOR-16 (U+FE0F)
+  takes 2 columns (U+2764 U+FE0F, keycaps like U+0031 U+FE0F U+20E3)
+- a cluster that starts with an Emoji=Yes code point and contains VARIATION SELECTOR-15 (U+FE0E)
+  takes 1 column (text presentation)
+- a cluster that starts with an Extended_Pictographic code point takes the width of its widest code point,
+  so emoji ZWJ sequences, emoji with skin tone modifiers and tag sequences take 2 columns
+- a pair of Regional_Indicator code points (a flag) takes 2 columns, a single one takes 1 column
+
+Ill-formed UTF-8 or UTF-16 is treated as U+FFFD that takes 1 column (it is East_Asian_Width A, so 2 with `wide`).
+
+Every fully-qualified and minimally-qualified emoji in emoji-test.txt takes 2 columns.
+The width of a code point is the same as `wcwidth()` of the Python [wcwidth](https://github.com/jquast/wcwidth) package
+(0.9.5, Unicode 18.0.0) except for control characters (-1 there), surrogates (0 there), spacing marks (0 there),
+single Regional_Indicator (2 there) and 8 unassigned code points in the Hangul Jamo Extended-B block (0 there).
+For strings the result matches `wcwidth.width()` for 99.95% of the grapheme clusters in the benchmark texts,
+the difference is that wcwidth counts an Indic conjunct of three or more consonants as 2 columns.
+
+Example:
+```cpp
+assert(una::display_width_utf8("Hello") == 5);
+assert(una::display_width_utf8("\u4E16\u754C") == 4); // CJK
+assert(una::display_width_utf8("e\u0301") == 1); // e + COMBINING ACUTE ACCENT
+assert(una::display_width_utf8("\U0001F468\u200D\U0001F469\u200D\U0001F467") == 2); // Family emoji
+assert(una::display_width_utf8("\u00B1") == 1);
+assert(una::display_width_utf8("\u00B1", una::ambiguous_width::wide) == 2);
+```
 
 ---
 

@@ -136,6 +136,13 @@ if(DOWNLOAD_UNICODE_TEST_FILES)
         func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/NormalizationTest.txt")
         func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/auxiliary/GraphemeBreakTest.txt")
         func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/auxiliary/WordBreakTest.txt")
+        # Data files for code point properties and display width
+        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/EastAsianWidth.txt")
+        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/emoji/emoji-data.txt")
+        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/DerivedCoreProperties.txt")
+        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/PropList.txt")
+        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/HangulSyllableType.txt")
+        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/emoji/emoji-test.txt")
 
         set(UNICODE_TEST_FILES_CACHE ${UNICODE_TEST_FILES_VERSION} CACHE INTERNAL "")
     endif()

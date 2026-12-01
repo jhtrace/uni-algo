@@ -18,7 +18,8 @@
 
 //#define UNI_ALGO_DISABLE_PROP
 // Disable Code Point Properties module.
-// Reduces Unicode data size by ~35 KB.
+// Reduces Unicode data size by ~90 KB.
+// Note that if this module is disabled display width functions (uni_algo/width.h) will be disabled too.
 // Note that if this module is disabled unaccent functions
 // in Normalization module will be disabled too.
 
@@ -29,6 +30,7 @@
 //#define UNI_ALGO_DISABLE_SEGMENT_GRAPHEME
 // Disable Grapheme segmentation module.
 // Reduces Unicode data size by ~25 KB.
+// Note that if this module is disabled display width functions (uni_algo/width.h) will be disabled too.
 
 //#define UNI_ALGO_DISABLE_SEGMENT_WORD
 // Disable Word segmentation module.

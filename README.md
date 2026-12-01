@@ -448,6 +448,18 @@ bool is_alphabetic_string_utf8(std::string_view view)
 }
 // Note that degenerate cases when a string starts with combining marks or contains
 // only combining marks are not handled, so the real function will be a bit more complex.
+
+// East_Asian_Width, emoji and some other properties
+assert(una::codepoint::get_east_asian_width(U'\u4E16') == una::codepoint::east_asian_width::W);
+assert(una::codepoint::is_extended_pictographic(U'\U0001F600'));
+
+// The number of columns a string takes in a terminal or in a monospaced font.
+// Emoji sequences, CJK and combining marks are handled, the exact rules are in doc/API.md
+#include "uni_algo/width.h"
+
+assert(una::display_width_utf8("Hello") == 5);
+assert(una::display_width_utf8("\u4E16\u754C") == 4);
+assert(una::display_width_utf8("\U0001F468\u200D\U0001F469\u200D\U0001F467") == 2);
 ```
 ## Locale
 ```cpp
@@ -674,6 +686,10 @@ The Unicode Standard 3.4 Table 3-1. Named Unicode Algorithms:
 - Character Segmentation (UAX #29)
 - Word Segmentation (UAX #29)
 - Normalization* (UAX #15)
+
+Other algorithms and properties:
+- East Asian Width (UAX #11) and emoji properties (UTS #51)
+- Display width of strings in terminals and monospaced fonts (see doc/API.md for the exact rules)
 
 And algorithms that are a part of normalization:
 - Canonical Ordering
