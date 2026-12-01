@@ -8,6 +8,7 @@
 #include <libunicode/convert.h>
 #include <libunicode/grapheme_segmenter.h>
 #include <libunicode/normalization.h>
+#include <libunicode/width.h>
 #include <libunicode/word_segmenter.h>
 
 static std::u32string decode(const std::string& s) { return unicode::convert_to<char32_t>(std::string_view(s)); }
@@ -52,5 +53,8 @@ int main(int argc, char** argv)
         std::size_t n = 0;
         for (unicode::word_segmenter g(u); !g.empty(); ++g) ++n;
         return n;
+    });
+    b.run("display width", input::nfc, [](const std::string& s) {
+        return static_cast<std::size_t>(unicode::grapheme_cluster_width(std::string_view(s)));
     });
 }

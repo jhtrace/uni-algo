@@ -77,4 +77,20 @@ int main(int argc, char** argv)
         }
         return n;
     });
+    // utf8proc measures code points only, it does not handle grapheme clusters (emoji sequences)
+    b.run("display width", input::nfc, [](const std::string& s) {
+        const auto* p = reinterpret_cast<const utf8proc_uint8_t*>(s.data());
+        const auto l = static_cast<utf8proc_ssize_t>(s.size());
+        utf8proc_ssize_t i = 0;
+        utf8proc_int32_t c;
+        std::size_t w = 0;
+        while (i < l)
+        {
+            const auto r = utf8proc_iterate(p + i, l - i, &c);
+            if (r < 0) break;
+            i += r;
+            w += static_cast<std::size_t>(utf8proc_charwidth(c));
+        }
+        return w;
+    });
 }

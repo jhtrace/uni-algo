@@ -9,6 +9,7 @@
 #include "uni_algo/case.h"
 #include "uni_algo/ranges_grapheme.h"
 #include "uni_algo/ranges_word.h"
+#include "uni_algo/width.h"
 
 int main(int argc, char** argv)
 {
@@ -36,4 +37,5 @@ int main(int argc, char** argv)
         for (auto it = v.begin(); it != v.end(); ++it) ++n;
         return n;
     });
+    b.run("display width", input::nfc, [](const std::string& s) { return una::display_width_utf8(s); });
 }
