@@ -108,9 +108,13 @@ private:
 inline std::uint64_t test_random_env(const char* name, std::uint64_t def)
 {
 #ifdef _MSC_VER
-#pragma warning(suppress: 4996) // getenv is fine here
+#pragma warning(push)
+#pragma warning(disable: 4996) // getenv is fine here
 #endif
     const char* v = std::getenv(name); // NOLINT(concurrency-mt-unsafe)
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
     return v ? std::strtoull(v, nullptr, 10) : def;
 }
 
