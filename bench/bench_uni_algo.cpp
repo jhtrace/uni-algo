@@ -1,0 +1,39 @@
+/* Benchmark harness for uni-algo and other Unicode libraries.
+ * License: Public Domain or MIT - choose whatever you want.
+ * See LICENSE.md */
+
+#include "harness.h"
+
+#include "uni_algo/conv.h"
+#include "uni_algo/norm.h"
+#include "uni_algo/case.h"
+#include "uni_algo/ranges_grapheme.h"
+#include "uni_algo/ranges_word.h"
+
+int main(int argc, char** argv)
+{
+    bench::runner b("uni-algo", argc, argv);
+    using bench::input;
+
+    b.run("validate", input::nfc, [](const std::string& s) {
+        return static_cast<std::size_t>(una::is_valid_utf8(s));
+    });
+    b.run("utf8to16", input::nfc, [](const std::string& s) { return una::utf8to16u(s).size(); });
+    b.run("utf8to32", input::nfc, [](const std::string& s) { return una::utf8to32u(s).size(); });
+    b.run("nfc (from nfd)", input::nfd, [](const std::string& s) { return una::norm::to_nfc_utf8(s).size(); });
+    b.run("nfc (already nfc)", input::nfc, [](const std::string& s) { return una::norm::to_nfc_utf8(s).size(); });
+    b.run("nfd", input::nfc, [](const std::string& s) { return una::norm::to_nfd_utf8(s).size(); });
+    b.run("casefold", input::nfc, [](const std::string& s) { return una::cases::to_casefold_utf8(s).size(); });
+    b.run("uppercase", input::nfc, [](const std::string& s) { return una::cases::to_uppercase_utf8(s).size(); });
+    b.run("grapheme count", input::nfc, [](const std::string& s) {
+        std::size_t n = 0;
+        for (auto g : una::views::grapheme::utf8(s)) { (void)g; ++n; }
+        return n;
+    });
+    b.run("word boundaries", input::nfc, [](const std::string& s) {
+        std::size_t n = 0;
+        auto v = una::views::word::utf8(s);
+        for (auto it = v.begin(); it != v.end(); ++it) ++n;
+        return n;
+    });
+}

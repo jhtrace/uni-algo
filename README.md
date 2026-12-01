@@ -710,9 +710,12 @@ These algorithms are planned for future versions of the library. UCA is long-ter
 
 ## Performance
 
-ICU (International Components for Unicode) and some functions from WinAPI are used
-for the performance comparison because these implementations are highly optimized.<br>
-See `perf/result` folder.
+The `bench` folder compares uni-algo with ICU, simdutf, utf8proc, cpp-unicodelib and libunicode
+on texts in 12 languages: UTF-8 validation and conversion, normalization, case mapping,
+grapheme and word segmentation, and binary size. It includes the cases where uni-algo is slower.<br>
+Results: [bench/results](bench/results/README.md). Method and how to run it: [bench/README.md](bench/README.md).
+
+Older comparisons with ICU and WinAPI are in the `perf/result` folder.
 
 ## C Language
 
