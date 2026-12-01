@@ -1737,6 +1737,123 @@ static void new_generator_prop(const std::string& file1, const std::string& file
     new_generator_output(file1, file2, 16, 8, true, map);
 }
 
+static void new_generator_prop2_binary(std::map<uint32_t, uint32_t>& map, const std::string& file,
+                                       const std::string& name, uint32_t bit)
+{
+    // Parses a binary property file with lines like:
+    // 0000..001F    ; Name # ...
+    std::ifstream input(file, std::ios::binary);
+    ASSERTX(input.is_open());
+
+    std::string line;
+    while (std::getline(input, line))
+    {
+        std::size_t hash = line.find('#');
+        if (hash != std::string::npos)
+            line.erase(hash);
+        std::size_t semicolon = line.find(';');
+        if (semicolon == std::string::npos)
+            continue;
+
+        std::string value = line.substr(semicolon + 1);
+        value.erase(0, value.find_first_not_of(" \t"));
+        value.erase(value.find_last_not_of(" \t\r") + 1);
+
+        if (value != name)
+            continue;
+
+        uint32_t c1 = (uint32_t)strtoul(line.c_str(), 0, 16);
+        uint32_t c2 = c1;
+        std::size_t dots = line.find("..");
+        if (dots != std::string::npos && dots < semicolon)
+            c2 = (uint32_t)strtoul(line.c_str()+dots+2, 0, 16);
+
+        for (uint32_t i = c1; i <= c2; ++i)
+            map.at(i) |= bit;
+    }
+}
+
+static void new_generator_prop2(const std::string& file1, const std::string& file2)
+{
+    // Second table of the Code Point Properties module.
+    // Bits 0-2: East_Asian_Width (EastAsianWidth.txt)
+    //   0 = N (Neutral), 1 = A (Ambiguous), 2 = H (Halfwidth), 3 = W (Wide), 4 = F (Fullwidth), 5 = Na (Narrow)
+    // Bits 3-15: binary properties, see impl_prop.h
+
+    const uint32_t maxmap = 0x10FFFF; // Do not change!
+
+    std::map<uint32_t, uint32_t> map;
+
+    for (uint32_t i = 0; i <= maxmap; ++i)
+        map[i] = 0;
+
+    // https://www.unicode.org/reports/tr44/#EastAsianWidth.txt
+    // All code points that are not listed explicitly are N except the ranges below that default to W.
+    // The ranges come from the header of EastAsianWidth.txt.
+    const uint32_t default_wide[][2] = {
+        {0x3400, 0x4DBF}, {0x4E00, 0x9FFF}, {0xF900, 0xFAFF}, {0x20000, 0x2FFFD}, {0x30000, 0x3FFFD}};
+    for (const auto& r : default_wide)
+        for (uint32_t i = r[0]; i <= r[1]; ++i)
+            map.at(i) = 3;
+
+    std::ifstream input("EastAsianWidth.txt", std::ios::binary);
+    ASSERTX(input.is_open());
+
+    std::string line;
+    while (std::getline(input, line))
+    {
+        std::size_t hash = line.find('#');
+        if (hash != std::string::npos)
+            line.erase(hash);
+        std::size_t semicolon = line.find(';');
+        if (semicolon == std::string::npos)
+            continue;
+
+        std::string value = line.substr(semicolon + 1);
+        value.erase(0, value.find_first_not_of(" \t"));
+        value.erase(value.find_last_not_of(" \t\r") + 1);
+
+        uint32_t ea = 0;
+        if      (value == "N")  ea = 0;
+        else if (value == "A")  ea = 1;
+        else if (value == "H")  ea = 2;
+        else if (value == "W")  ea = 3;
+        else if (value == "F")  ea = 4;
+        else if (value == "Na") ea = 5;
+        else ASSERTX(false);
+
+        uint32_t c1 = (uint32_t)strtoul(line.c_str(), 0, 16);
+        uint32_t c2 = c1;
+        std::size_t dots = line.find("..");
+        if (dots != std::string::npos && dots < semicolon)
+            c2 = (uint32_t)strtoul(line.c_str()+dots+2, 0, 16);
+
+        for (uint32_t i = c1; i <= c2; ++i)
+            map.at(i) = ea;
+    }
+
+    input.close();
+
+    // https://www.unicode.org/reports/tr51/#Emoji_Properties
+    new_generator_prop2_binary(map, "emoji-data.txt", "Emoji",                 1 << 3);
+    new_generator_prop2_binary(map, "emoji-data.txt", "Emoji_Presentation",    1 << 4);
+    new_generator_prop2_binary(map, "emoji-data.txt", "Emoji_Modifier",        1 << 5);
+    new_generator_prop2_binary(map, "emoji-data.txt", "Emoji_Modifier_Base",   1 << 6);
+    new_generator_prop2_binary(map, "emoji-data.txt", "Emoji_Component",       1 << 7);
+    new_generator_prop2_binary(map, "emoji-data.txt", "Extended_Pictographic", 1 << 8);
+    // https://www.unicode.org/reports/tr44/#DerivedCoreProperties.txt
+    new_generator_prop2_binary(map, "DerivedCoreProperties.txt", "Default_Ignorable_Code_Point", 1 << 9);
+    new_generator_prop2_binary(map, "DerivedCoreProperties.txt", "Math",                         1 << 10);
+    // https://www.unicode.org/reports/tr44/#PropList.txt
+    new_generator_prop2_binary(map, "PropList.txt", "Prepended_Concatenation_Mark", 1 << 11);
+    new_generator_prop2_binary(map, "PropList.txt", "Ideographic",                  1 << 12);
+    new_generator_prop2_binary(map, "PropList.txt", "Dash",                         1 << 13);
+    new_generator_prop2_binary(map, "PropList.txt", "Quotation_Mark",               1 << 14);
+    new_generator_prop2_binary(map, "PropList.txt", "Hex_Digit",                    1 << 15);
+
+    new_generator_output(file1, file2, 8, 16, true, map);
+}
+
 static void new_generator_case_locale(const std::string& file1, const std::string& file2)
 {
     // https://www.unicode.org/reports/tr44/#DerivedCoreProperties.txt
@@ -2086,6 +2203,8 @@ static void new_generator()
     // Scripts.txt
     // ScriptExtensions.txt
     // PropertyValueAliases.txt
+    // EastAsianWidth.txt
+    // SentenceBreakProperty.txt
 
     // Download from:
     // Latest Unicode version:
@@ -2114,6 +2233,7 @@ static void new_generator()
     //new_generator_case_properties("new_stage1_prop.txt", "new_stage2_prop.txt");
     new_generator_case_locale("new_stage1_case_prop.txt", "new_stage2_case_prop.txt");
     new_generator_prop("new_stage1_prop.txt", "new_stage2_prop.txt");
+    new_generator_prop2("new_stage1_prop2.txt", "new_stage2_prop2.txt");
 
     new_generator_unicodedata_compose("new_stage1_comp_cp1.txt", "new_stage2_comp_cp1.txt",
                                       "new_stage1_comp_cp2.txt", "new_stage2_comp_cp2.txt", "new_stage3_comp.txt");
@@ -2305,6 +2425,8 @@ static void new_merger()
 
     new_merger_replace_string(data1, data2, "new_stage1_prop.txt");
     new_merger_replace_string(data1, data2, "new_stage2_prop.txt");
+    new_merger_replace_string(data1, data2, "new_stage1_prop2.txt");
+    new_merger_replace_string(data1, data2, "new_stage2_prop2.txt");
     new_merger_add_header(data1, data2);
 
     output1.open("data_prop.h");

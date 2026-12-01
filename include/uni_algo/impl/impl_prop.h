@@ -176,6 +176,102 @@ uaix_static bool impl_prop_is_alphabetic_prop(type_codept prop)
     return (prop & prop_Alphabetic) ? true : false;
 }
 
+// Second properties table (stage1_prop2/stage2_prop2), see new_generator_prop2 in gen/gen.h
+// Bits 0-2 store East_Asian_Width, the values are the same as in the wrapper
+// https://www.unicode.org/reports/tr11/#ED1
+uaix_const type_codept impl_East_Asian_Width_N  = 0; // Neutral
+uaix_const type_codept impl_East_Asian_Width_A  = 1; // Ambiguous
+uaix_const type_codept impl_East_Asian_Width_H  = 2; // Halfwidth
+uaix_const type_codept impl_East_Asian_Width_W  = 3; // Wide
+uaix_const type_codept impl_East_Asian_Width_F  = 4; // Fullwidth
+uaix_const type_codept impl_East_Asian_Width_Na = 5; // Narrow
+
+uaix_const type_codept prop2_Emoji                        = 1 << 3;
+uaix_const type_codept prop2_Emoji_Presentation           = 1 << 4;
+uaix_const type_codept prop2_Emoji_Modifier               = 1 << 5;
+uaix_const type_codept prop2_Emoji_Modifier_Base          = 1 << 6;
+uaix_const type_codept prop2_Emoji_Component              = 1 << 7;
+uaix_const type_codept prop2_Extended_Pictographic        = 1 << 8;
+uaix_const type_codept prop2_Default_Ignorable_Code_Point = 1 << 9;
+uaix_const type_codept prop2_Math                         = 1 << 10;
+uaix_const type_codept prop2_Prepended_Concatenation_Mark = 1 << 11;
+uaix_const type_codept prop2_Ideographic                  = 1 << 12;
+uaix_const type_codept prop2_Dash                         = 1 << 13;
+uaix_const type_codept prop2_Quotation_Mark               = 1 << 14;
+uaix_const type_codept prop2_Hex_Digit                    = 1 << 15;
+
+uaix_always_inline
+uaix_static type_codept impl_prop_get_prop2(type_codept c)
+{
+    // Treat all invalid as replacement character (U+FFFD)
+    if (c > 0x10FFFF)
+        c = 0xFFFD;
+
+    return stages(c, stage1_prop2, stage2_prop2);
+}
+
+uaix_always_inline
+uaix_static type_codept impl_prop_get_eaw_prop2(type_codept prop2)
+{
+    return (prop2 & 0x7); // First 3 bits
+}
+
+uaix_always_inline
+uaix_static bool impl_prop_is_prop2(type_codept prop2, type_codept flag)
+{
+    return (prop2 & flag) ? true : false;
+}
+
+// Display width of a code point, see una::codepoint::display_width in the wrapper for the rules.
+// ambiguous_width must be 1 or 2, it is used for East_Asian_Width=A.
+uaix_always_inline
+uaix_static size_t impl_prop_display_width(type_codept c, size_t ambiguous_width)
+{
+    // Treat all invalid as replacement character (U+FFFD)
+    if (c > 0x10FFFF)
+        c = 0xFFFD;
+
+    // Fast path for printable ASCII
+    if (c >= 0x20 && c < 0x7F)
+        return 1;
+
+    // SOFT HYPHEN is Default_Ignorable_Code_Point but terminals and wcwidth()
+    // implementations show it as a hyphen so it takes a column, it is East_Asian_Width=A
+    if (c == 0x00AD)
+        return ambiguous_width;
+
+    const type_codept prop2 = stages(c, stage1_prop2, stage2_prop2);
+
+    // HANGUL CHOSEONG FILLER is Default_Ignorable_Code_Point but it is a leading jamo
+    // (Hangul_Syllable_Type=L) that starts a wide syllable so it is East_Asian_Width=W
+    if ((prop2 & prop2_Default_Ignorable_Code_Point) && c != 0x115F)
+        return 0;
+
+    // Hangul_Syllable_Type=V and Hangul_Syllable_Type=T (HangulSyllableType.txt)
+    // These jamo combine with the preceding Hangul_Syllable_Type=L jamo into one wide syllable
+    if ((c >= 0x1160 && c <= 0x11FF) || (c >= 0xD7B0 && c <= 0xD7C6) || (c >= 0xD7CB && c <= 0xD7FB))
+        return 0;
+
+    const type_codept gc = impl_prop_get_gc_prop(stages(c, stage1_prop, stage2_prop));
+
+    if (gc == impl_General_Category_Mn ||
+        gc == impl_General_Category_Me ||
+        gc == impl_General_Category_Cc ||
+        gc == impl_General_Category_Zl ||
+        gc == impl_General_Category_Zp ||
+        (gc == impl_General_Category_Cf && !(prop2 & prop2_Prepended_Concatenation_Mark)))
+        return 0;
+
+    const type_codept eaw = impl_prop_get_eaw_prop2(prop2);
+
+    if (eaw == impl_East_Asian_Width_W || eaw == impl_East_Asian_Width_F)
+        return 2;
+    if (eaw == impl_East_Asian_Width_A)
+        return ambiguous_width;
+
+    return 1;
+}
+
 // Some properties can be also checked without table lookup
 
 uaix_always_inline

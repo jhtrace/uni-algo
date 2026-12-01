@@ -328,6 +328,102 @@ inline uaiw_constexpr bool is_control(const prop& p) noexcept
     return p.Control();
 }
 
+// East_Asian_Width property values
+// https://www.unicode.org/reports/tr11/#ED1
+// The values are short aliases from PropertyValueAliases.txt the same as for general_category.
+enum class east_asian_width : unsigned char {N = 0,  // Neutral
+                                             A,      // Ambiguous
+                                             H,      // Halfwidth
+                                             W,      // Wide
+                                             F,      // Fullwidth
+                                             Na};    // Narrow
+
+inline uaiw_constexpr east_asian_width get_east_asian_width(char32_t c) noexcept
+{
+    // The Unicode Standard: EastAsianWidth.txt
+    return static_cast<east_asian_width>(detail::impl_prop_get_eaw_prop2(detail::impl_prop_get_prop2(c)));
+}
+
+// Emoji properties
+// https://www.unicode.org/reports/tr51/#Emoji_Properties
+// Note that these are properties of a single code point, many code points with Emoji=Yes
+// such as digits are shown as emoji only when they are followed by VARIATION SELECTOR-16 (U+FE0F).
+
+inline uaiw_constexpr bool is_emoji(char32_t c) noexcept
+{
+    // The Unicode Standard: emoji-data.txt -> Emoji
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Emoji);
+}
+
+inline uaiw_constexpr bool is_emoji_presentation(char32_t c) noexcept
+{
+    // The Unicode Standard: emoji-data.txt -> Emoji_Presentation
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Emoji_Presentation);
+}
+
+inline uaiw_constexpr bool is_emoji_modifier(char32_t c) noexcept
+{
+    // The Unicode Standard: emoji-data.txt -> Emoji_Modifier
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Emoji_Modifier);
+}
+
+inline uaiw_constexpr bool is_emoji_modifier_base(char32_t c) noexcept
+{
+    // The Unicode Standard: emoji-data.txt -> Emoji_Modifier_Base
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Emoji_Modifier_Base);
+}
+
+inline uaiw_constexpr bool is_emoji_component(char32_t c) noexcept
+{
+    // The Unicode Standard: emoji-data.txt -> Emoji_Component
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Emoji_Component);
+}
+
+inline uaiw_constexpr bool is_extended_pictographic(char32_t c) noexcept
+{
+    // The Unicode Standard: emoji-data.txt -> Extended_Pictographic
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Extended_Pictographic);
+}
+
+// Other binary properties
+
+inline uaiw_constexpr bool is_default_ignorable(char32_t c) noexcept
+{
+    // The Unicode Standard: DerivedCoreProperties.txt -> Default_Ignorable_Code_Point
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Default_Ignorable_Code_Point);
+}
+
+inline uaiw_constexpr bool is_math(char32_t c) noexcept
+{
+    // The Unicode Standard: DerivedCoreProperties.txt -> Math
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Math);
+}
+
+inline uaiw_constexpr bool is_ideographic(char32_t c) noexcept
+{
+    // The Unicode Standard: PropList.txt -> Ideographic
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Ideographic);
+}
+
+inline uaiw_constexpr bool is_dash(char32_t c) noexcept
+{
+    // The Unicode Standard: PropList.txt -> Dash
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Dash);
+}
+
+inline uaiw_constexpr bool is_quotation_mark(char32_t c) noexcept
+{
+    // The Unicode Standard: PropList.txt -> Quotation_Mark
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Quotation_Mark);
+}
+
+inline uaiw_constexpr bool is_hex_digit(char32_t c) noexcept
+{
+    // The Unicode Standard: PropList.txt -> Hex_Digit
+    // Note that it includes FULLWIDTH forms (U+FF10..U+FF19, U+FF21..U+FF26, U+FF41..U+FF46)
+    return detail::impl_prop_is_prop2(detail::impl_prop_get_prop2(c), detail::prop2_Hex_Digit);
+}
+
 } // namespace una::codepoint
 
 #endif // UNI_ALGO_PROP_H_UAIH
