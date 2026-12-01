@@ -28,7 +28,13 @@ uaix_static bool fast_ascii_utf8to16(it_in_utf8* s, it_end_utf8 last, it_out_utf
 template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf32>
 #endif
 uaix_always_inline_tmpl
-uaix_static bool fast_ascii_utf8to32(it_in_utf8* s, it_end_utf8 last, it_out_utf32* dst);
+uaix_static void fast_ascii_utf8to32(it_in_utf8* s, it_end_utf8 last, it_out_utf32* dst);
+
+#ifdef __cplusplus
+template<typename it_in_utf8, typename it_end_utf8>
+#endif
+uaix_always_inline_tmpl
+uaix_static void fast_ascii_skip_utf8(it_in_utf8* s, it_end_utf8 last);
 
 #ifdef __cplusplus
 template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf16, bool contiguous = true>
@@ -310,11 +316,6 @@ uaix_static size_t impl_utf8to32(it_in_utf8 first, it_end_utf8 last, it_out_utf3
     it_in_utf8 prev = s;
     it_out_utf32 dst = result;
 
-#ifdef __cplusplus
-    if constexpr (contiguous)
-#endif
-        fast_ascii_utf8to32(&s, last, &dst);
-
     while (s != last)
     {
         type_codept c = (*s & 0xFF), c2 = 0, c3 = 0, c4 = 0; // c2, c3, c4 tag_can_be_uninitialized
@@ -326,6 +327,16 @@ uaix_static size_t impl_utf8to32(it_in_utf8 first, it_end_utf8 last, it_out_utf3
         {
             *dst++ = (type_char32)c;
             ++s;
+            // Process the rest of ASCII run 8 bytes at a time but only if the next 4 bytes are ASCII too,
+            // so short ASCII runs between non-ASCII text (spaces and punctuation in Russian text
+            // or short words in Vietnamese text for example) cost almost nothing extra.
+            // Note that the same for UTF-16 makes it a bit slower on such texts because
+            // the conversion to UTF-16 is limited by the number of stores anyway, so it is not used there.
+#ifdef __cplusplus
+            if constexpr (contiguous)
+#endif
+                if (last - s >= 8 && ((*s | *(s+1) | *(s+2) | *(s+3)) & 0x80) == 0)
+                    fast_ascii_utf8to32(&s, last, &dst);
             continue;
         }
         else if (c >= 0xC2 && c <= 0xDF)
@@ -607,7 +618,7 @@ uaix_static size_t impl_utf32to16(it_in_utf32 first, it_end_utf32 last, it_out_u
 }
 
 #ifdef __cplusplus
-template<typename it_in_utf8, typename it_end_utf8>
+template<typename it_in_utf8, typename it_end_utf8, bool contiguous = true>
 #endif
 uaix_static bool impl_is_valid_utf8(it_in_utf8 first, it_end_utf8 last, size_t* const error)
 {
@@ -628,6 +639,11 @@ uaix_static bool impl_is_valid_utf8(it_in_utf8 first, it_end_utf8 last, size_t* 
         if (uaix_likely(c <= 0x7F)) // Fast route for ASCII
         {
             ++s;
+            // Skip the rest of ASCII run 8 bytes at a time
+#ifdef __cplusplus
+            if constexpr (contiguous)
+#endif
+                fast_ascii_skip_utf8(&s, last);
             continue;
         }
         else if (c >= 0xC2 && c <= 0xDF)
@@ -887,30 +903,96 @@ uaix_static bool fast_ascii_utf8to16(it_in_utf8* s, it_end_utf8 last, it_out_utf
 template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf32>
 #endif
 uaix_always_inline_tmpl
-uaix_static bool fast_ascii_utf8to32(it_in_utf8* s, it_end_utf8 last, it_out_utf32* dst)
+uaix_static void fast_ascii_utf8to32(it_in_utf8* s, it_end_utf8 last, it_out_utf32* dst)
 {
-    bool processed = false;
+    // Converts ASCII bytes 8 at a time and stops at the first non-ASCII byte,
+    // the caller processes the rest as usual.
+    // C++ Note: works only with contiguous or random access input iterators
+    // See fast_ascii_skip_utf8 for details
 
-    for (it_in_utf8 end = *s + (last - *s) - ((last - *s) % 4); *s != end; *s += 4)
+    // Local copies help a compiler to keep the iterators in registers
+    it_in_utf8 src = *s;
+    it_out_utf32 out = *dst;
+
+    while (last - src >= 8)
     {
-        type_codept c = 0;
-        c |= ((type_codept)*(*s+0) & 0xFF);
-        c |= ((type_codept)*(*s+1) & 0xFF) << 8;
-        c |= ((type_codept)*(*s+2) & 0xFF) << 16;
-        c |= ((type_codept)*(*s+3) & 0xFF) << 24;
+        unsigned long long c = 0;
+        c |= ((unsigned long long)(unsigned char)*(src+0));
+        c |= ((unsigned long long)(unsigned char)*(src+1)) << 8;
+        c |= ((unsigned long long)(unsigned char)*(src+2)) << 16;
+        c |= ((unsigned long long)(unsigned char)*(src+3)) << 24;
+        c |= ((unsigned long long)(unsigned char)*(src+4)) << 32;
+        c |= ((unsigned long long)(unsigned char)*(src+5)) << 40;
+        c |= ((unsigned long long)(unsigned char)*(src+6)) << 48;
+        c |= ((unsigned long long)(unsigned char)*(src+7)) << 56;
 
-        if ((c & 0x80808080) != 0)
+        unsigned long long m = c & 0x8080808080808080ULL;
+
+        if (m != 0)
+        {
+            // Convert ASCII bytes before the first non-ASCII byte in the block
+            m &= (~m + 1);
+            const size_t n = (size_t)(((m >> 7) * 0x0001020304050607ULL) >> 56);
+            for (size_t i = 0; i < n; ++i, c >>= 8)
+                *out++ = (type_char32)(c & 0xFF);
+            src += (int)n;
             break;
+        }
 
-        *(*dst)++ = (type_char32)(c & 0xFF);
-        *(*dst)++ = (type_char32)((c >> 8) & 0xFF);
-        *(*dst)++ = (type_char32)((c >> 16) & 0xFF);
-        *(*dst)++ = (type_char32)((c >> 24) & 0xFF);
+        *out++ = (type_char32)(c & 0xFF);
+        *out++ = (type_char32)((c >> 8) & 0xFF);
+        *out++ = (type_char32)((c >> 16) & 0xFF);
+        *out++ = (type_char32)((c >> 24) & 0xFF);
+        *out++ = (type_char32)((c >> 32) & 0xFF);
+        *out++ = (type_char32)((c >> 40) & 0xFF);
+        *out++ = (type_char32)((c >> 48) & 0xFF);
+        *out++ = (type_char32)((c >> 56) & 0xFF);
 
-        processed = true;
+        src += 8;
     }
 
-    return processed;
+    *s = src;
+    *dst = out;
+}
+
+#ifdef __cplusplus
+template<typename it_in_utf8, typename it_end_utf8>
+#endif
+uaix_always_inline_tmpl
+uaix_static void fast_ascii_skip_utf8(it_in_utf8* s, it_end_utf8 last)
+{
+    // Skips ASCII bytes 8 at a time and stops at the first block of 8 bytes
+    // that contains a non-ASCII byte, the caller processes the rest as usual.
+    // C++ Note: works only with contiguous or random access input iterators
+    // The bytes are loaded manually like in fast_ascii_utf8to16 so it is safe and endian agnostic,
+    // GCC and Clang optimize this into one 64-bit load.
+
+    while (last - *s >= 8)
+    {
+        unsigned long long c = 0;
+        c |= ((unsigned long long)(unsigned char)*(*s+0));
+        c |= ((unsigned long long)(unsigned char)*(*s+1)) << 8;
+        c |= ((unsigned long long)(unsigned char)*(*s+2)) << 16;
+        c |= ((unsigned long long)(unsigned char)*(*s+3)) << 24;
+        c |= ((unsigned long long)(unsigned char)*(*s+4)) << 32;
+        c |= ((unsigned long long)(unsigned char)*(*s+5)) << 40;
+        c |= ((unsigned long long)(unsigned char)*(*s+6)) << 48;
+        c |= ((unsigned long long)(unsigned char)*(*s+7)) << 56;
+
+        c &= 0x8080808080808080ULL;
+
+        if (c != 0)
+        {
+            // Skip ASCII bytes before the first non-ASCII byte in the block.
+            // The lowest set bit is 0x80 << (8 * n) where n is the number of ASCII bytes,
+            // the multiplication moves n into the highest byte, so there are no intrinsics.
+            c &= (~c + 1);
+            *s += (int)(((c >> 7) * 0x0001020304050607ULL) >> 56);
+            break;
+        }
+
+        *s += 8;
+    }
 }
 
 UNI_ALGO_IMPL_NAMESPACE_END

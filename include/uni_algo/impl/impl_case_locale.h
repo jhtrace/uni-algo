@@ -1510,7 +1510,7 @@ uaix_static size_t case_title_locale_utf16(it_in_utf16 first, it_end_utf16 last,
 #endif // UNI_ALGO_DISABLE_SEGMENT_WORD
 
 #ifdef __cplusplus
-template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8>
+template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8, bool contiguous = true>
 #endif
 uaix_static size_t impl_case_map_locale_utf8(it_in_utf8 first, it_end_utf8 last, it_out_utf8 result, int mode, type_codept language)
 {
@@ -1595,7 +1595,11 @@ uaix_static size_t impl_case_map_locale_utf8(it_in_utf8 first, it_end_utf8 last,
     }
 #endif
 
+#ifdef __cplusplus
+    return impl_case_map_utf8<it_in_utf8, it_end_utf8, it_out_utf8, contiguous>(first, last, result, mode);
+#else
     return impl_case_map_utf8(first, last, result, mode);
+#endif
 }
 
 #ifdef __cplusplus

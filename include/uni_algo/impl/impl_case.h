@@ -92,6 +92,86 @@ uaix_static type_codept stages_fold(type_codept c)
     return v ? v : c;
 }
 
+// Fast route for ASCII: the same results as stages_lower/stages_upper/stages_fold for c <= 0x7F,
+// ASCII has no special casing so stages_special_* functions are not needed either.
+
+uaix_always_inline
+uaix_static type_codept case_ascii_lower(type_codept c)
+{
+    return c + ((type_codept)(c - 0x41 < 26) << 5); // A-Z -> a-z
+}
+
+uaix_always_inline
+uaix_static type_codept case_ascii_upper(type_codept c)
+{
+    return c - ((type_codept)(c - 0x61 < 26) << 5); // a-z -> A-Z
+}
+
+#ifdef __cplusplus
+template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8>
+#endif
+uaix_always_inline_tmpl
+uaix_static void fast_ascii_case_map_utf8(it_in_utf8* s, it_end_utf8 last, it_out_utf8* dst, bool upper)
+{
+    // Maps ASCII bytes 8 at a time and stops at the first non-ASCII byte,
+    // the caller processes the rest as usual.
+    // C++ Note: works only with contiguous or random access input iterators
+    // See fast_ascii_skip_utf8 in impl_conv.h for details about the load.
+
+    it_in_utf8 src = *s;
+    it_out_utf8 out = *dst;
+
+    // The bytes that must be changed are in the range [lo, hi]: A-Z or a-z
+    // For an ASCII byte b: b + (0x80 - lo) has high bit set if b >= lo
+    // and b + (0x7F - hi) has high bit set if b > hi, there is no carry between bytes because b <= 0x7F.
+    const unsigned long long add_lo = upper ? 0x1F1F1F1F1F1F1F1FULL : 0x3F3F3F3F3F3F3F3FULL;
+    const unsigned long long add_hi = upper ? 0x0505050505050505ULL : 0x2525252525252525ULL;
+
+    while (last - src >= 8)
+    {
+        unsigned long long c = 0;
+        c |= ((unsigned long long)(unsigned char)*(src+0));
+        c |= ((unsigned long long)(unsigned char)*(src+1)) << 8;
+        c |= ((unsigned long long)(unsigned char)*(src+2)) << 16;
+        c |= ((unsigned long long)(unsigned char)*(src+3)) << 24;
+        c |= ((unsigned long long)(unsigned char)*(src+4)) << 32;
+        c |= ((unsigned long long)(unsigned char)*(src+5)) << 40;
+        c |= ((unsigned long long)(unsigned char)*(src+6)) << 48;
+        c |= ((unsigned long long)(unsigned char)*(src+7)) << 56;
+
+        unsigned long long m = c & 0x8080808080808080ULL;
+
+        if (m != 0)
+        {
+            // Map ASCII bytes before the first non-ASCII byte in the block
+            m &= (~m + 1);
+            const size_t n = (size_t)(((m >> 7) * 0x0001020304050607ULL) >> 56);
+            for (size_t i = 0; i < n; ++i, c >>= 8)
+                *out++ = (type_char8)(upper ? case_ascii_upper((type_codept)(c & 0xFF)) : case_ascii_lower((type_codept)(c & 0xFF)));
+            src += (int)n;
+            break;
+        }
+
+        // 0x20 for every byte in [lo, hi] and 0 for others
+        const unsigned long long x = (((c + add_lo) & ~(c + add_hi)) & 0x8080808080808080ULL) >> 2;
+        c = upper ? c - x : c + x;
+
+        *out++ = (type_char8)(c & 0xFF);
+        *out++ = (type_char8)((c >> 8) & 0xFF);
+        *out++ = (type_char8)((c >> 16) & 0xFF);
+        *out++ = (type_char8)((c >> 24) & 0xFF);
+        *out++ = (type_char8)((c >> 32) & 0xFF);
+        *out++ = (type_char8)((c >> 40) & 0xFF);
+        *out++ = (type_char8)((c >> 48) & 0xFF);
+        *out++ = (type_char8)((c >> 56) & 0xFF);
+
+        src += 8;
+    }
+
+    *s = src;
+    *dst = out;
+}
+
 #ifndef UNI_ALGO_DISABLE_SEGMENT_WORD
 
 uaix_always_inline
@@ -331,10 +411,13 @@ uaix_static size_t case_title_utf16(it_in_utf16 first, it_end_utf16 last, it_out
 // Default Case Conversion (locale-independent)
 // Default Case Folding
 #ifdef __cplusplus
-template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8>
+template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8, bool contiguous = true>
 #endif
 uaix_static size_t impl_case_map_utf8(it_in_utf8 first, it_end_utf8 last, it_out_utf8 result, int mode)
 {
+    // C++ Note: contiguous = false must be used with input iterators that are not random access
+    // or if last is a sentinel of a different type, see impl_utf8to16 in impl_conv.h
+
     it_in_utf8 src = first;
     it_out_utf8 dst = result;
     type_codept c = 0; // tag_can_be_uninitialized
@@ -343,6 +426,21 @@ uaix_static size_t impl_case_map_utf8(it_in_utf8 first, it_end_utf8 last, it_out
     {
         while (src != last)
         {
+            const type_codept a = (*src & 0xFF);
+            if (a <= 0x7F) // Fast route for ASCII
+            {
+                *dst++ = (type_char8)case_ascii_lower(a);
+                ++src;
+                // Process the rest of ASCII run 8 bytes at a time if the next 4 bytes are ASCII too
+                // See impl_utf8to32 in impl_conv.h for details
+#ifdef __cplusplus
+                if constexpr (contiguous)
+#endif
+                    if (last - src >= 8 && ((*src | *(src+1) | *(src+2) | *(src+3)) & 0x80) == 0)
+                        fast_ascii_case_map_utf8(&src, last, &dst, false);
+                continue;
+            }
+
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
             it_in_utf8 prev = src;
 #endif
@@ -376,6 +474,21 @@ uaix_static size_t impl_case_map_utf8(it_in_utf8 first, it_end_utf8 last, it_out
     {
         while (src != last)
         {
+            const type_codept a = (*src & 0xFF);
+            if (a <= 0x7F) // Fast route for ASCII
+            {
+                *dst++ = (type_char8)case_ascii_upper(a);
+                ++src;
+                // Process the rest of ASCII run 8 bytes at a time if the next 4 bytes are ASCII too
+                // See impl_utf8to32 in impl_conv.h for details
+#ifdef __cplusplus
+                if constexpr (contiguous)
+#endif
+                    if (last - src >= 8 && ((*src | *(src+1) | *(src+2) | *(src+3)) & 0x80) == 0)
+                        fast_ascii_case_map_utf8(&src, last, &dst, true);
+                continue;
+            }
+
             src = iter_utf8(src, last, &c, iter_replacement);
 
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
@@ -399,6 +512,21 @@ uaix_static size_t impl_case_map_utf8(it_in_utf8 first, it_end_utf8 last, it_out
     {
         while (src != last)
         {
+            const type_codept a = (*src & 0xFF);
+            if (a <= 0x7F) // Fast route for ASCII
+            {
+                *dst++ = (type_char8)case_ascii_lower(a);
+                ++src;
+                // Process the rest of ASCII run 8 bytes at a time if the next 4 bytes are ASCII too
+                // See impl_utf8to32 in impl_conv.h for details
+#ifdef __cplusplus
+                if constexpr (contiguous)
+#endif
+                    if (last - src >= 8 && ((*src | *(src+1) | *(src+2) | *(src+3)) & 0x80) == 0)
+                        fast_ascii_case_map_utf8(&src, last, &dst, false);
+                continue;
+            }
+
             src = iter_utf8(src, last, &c, iter_replacement);
 
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
@@ -442,6 +570,14 @@ uaix_static size_t impl_case_map_utf16(it_in_utf16 first, it_end_utf16 last, it_
     {
         while (src != last)
         {
+            const type_codept a = (*src & 0xFFFF);
+            if (a <= 0x7F) // Fast route for ASCII
+            {
+                *dst++ = (type_char16)case_ascii_lower(a);
+                ++src;
+                continue;
+            }
+
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
             it_in_utf16 prev = src;
 #endif
@@ -473,6 +609,14 @@ uaix_static size_t impl_case_map_utf16(it_in_utf16 first, it_end_utf16 last, it_
     {
         while (src != last)
         {
+            const type_codept a = (*src & 0xFFFF);
+            if (a <= 0x7F) // Fast route for ASCII
+            {
+                *dst++ = (type_char16)case_ascii_upper(a);
+                ++src;
+                continue;
+            }
+
             src = iter_utf16(src, last, &c, iter_replacement);
 
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
@@ -496,6 +640,14 @@ uaix_static size_t impl_case_map_utf16(it_in_utf16 first, it_end_utf16 last, it_
     {
         while (src != last)
         {
+            const type_codept a = (*src & 0xFFFF);
+            if (a <= 0x7F) // Fast route for ASCII
+            {
+                *dst++ = (type_char16)case_ascii_lower(a);
+                ++src;
+                continue;
+            }
+
             src = iter_utf16(src, last, &c, iter_replacement);
 
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
@@ -629,6 +781,22 @@ uaix_static int impl_case_compare_utf8(it_in_utf8 first1, it_end_utf8 last1,
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
     while ((src1 != last1 || pair1.count) && (src2 != last2 || pair2.count))
     {
+        if (pair1.count == 0 && pair2.count == 0) // Fast route for ASCII
+        {
+            // src1 != last1 and src2 != last2 here because of the loop condition
+            const type_codept a1 = (*src1 & 0xFF);
+            const type_codept a2 = (*src2 & 0xFF);
+            if (a1 <= 0x7F && a2 <= 0x7F)
+            {
+                ++src1;
+                ++src2;
+                c1 = case_ascii_lower(a1);
+                c2 = case_ascii_lower(a2);
+                if (c1 != c2)
+                    return (c1 < c2) ? -1 : 1;
+                continue;
+            }
+        }
         src1 = iter_fold_utf8(src1, last1, &c1, &pair1, &buffer1);
         src2 = iter_fold_utf8(src2, last2, &c2, &pair2, &buffer2);
 #else
@@ -706,6 +874,22 @@ uaix_static int impl_case_compare_utf16(it_in_utf16 first1, it_end_utf16 last1,
 #ifndef UNI_ALGO_DISABLE_FULL_CASE
     while ((src1 != last1 || pair1.count) && (src2 != last2 || pair2.count))
     {
+        if (pair1.count == 0 && pair2.count == 0) // Fast route for ASCII
+        {
+            // src1 != last1 and src2 != last2 here because of the loop condition
+            const type_codept a1 = (*src1 & 0xFFFF);
+            const type_codept a2 = (*src2 & 0xFFFF);
+            if (a1 <= 0x7F && a2 <= 0x7F)
+            {
+                ++src1;
+                ++src2;
+                c1 = case_ascii_lower(a1);
+                c2 = case_ascii_lower(a2);
+                if (c1 != c2)
+                    return (c1 < c2) ? -1 : 1;
+                continue;
+            }
+        }
         src1 = iter_fold_utf16(src1, last1, &c1, &pair1, &buffer1);
         src2 = iter_fold_utf16(src2, last2, &c2, &pair2, &buffer2);
 #else
@@ -1607,7 +1791,7 @@ uaix_static size_t impl_case_sortkey_loc_utf16(it_in_utf16 first, it_end_utf16 l
 #endif // UNI_ALGO_EXPERIMENTAL
 
 #ifdef __cplusplus
-template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8>
+template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8, bool contiguous = true>
 #endif
 uaix_static size_t impl_case_map_loc_utf8(it_in_utf8 first, it_end_utf8 last, it_out_utf8 result, int mode, type_codept language)
 {
@@ -1616,7 +1800,11 @@ uaix_static size_t impl_case_map_loc_utf8(it_in_utf8 first, it_end_utf8 last, it
     // to make it easier to use with C++ templates.
 
     if (language == 0)
+#ifdef __cplusplus
+        return impl_case_map_utf8<it_in_utf8, it_end_utf8, it_out_utf8, contiguous>(first, last, result, mode);
+#else
         return impl_case_map_utf8(first, last, result, mode);
+#endif
     return 0;
 }
 

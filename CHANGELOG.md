@@ -4,6 +4,8 @@ See commit history between tags for details.
 
 ## Unreleased
 - Faster normalization of text that is mostly normalized already, in all normalization forms and both UTF-8 and UTF-16: runs of ASCII are copied in a separate loop and the fast loop keeps its state in local variables. With the benchmark in `bench` (12 texts, GCC 13, -O2) NFC of already-NFC text is about 1.4x faster on average (about 2x on English and German), NFD to NFC about 1.4x and NFD about 1.2x. The results are the same as before.
+- Faster processing of ASCII and mostly ASCII text. UTF-8 validation, UTF-8 to UTF-32 conversion and lowercase, uppercase and case folding of UTF-8 handle runs of ASCII 8 bytes at a time (portable code, no SIMD intrinsics), and case mapping of UTF-16, caseless comparison and grapheme cluster segmentation (both directions) have a shortcut for ASCII code points. With the benchmark in `bench` (12 texts, GCC 13, -O3) validation is about 1.4x faster on average (5x on English), case folding and uppercase about 1.75x (5.5x on English), grapheme cluster counting about 1.55x (2x on English) and UTF-8 to UTF-32 about 1.1x (1.4x on English). The results are the same as before.
+- The low-level functions `impl_is_valid_utf8`, `impl_case_map_utf8`, `impl_case_map_loc_utf8` and `impl_case_map_locale_utf8` have a new `contiguous` template parameter like the conversion functions already had. It is `true` by default, use `false` for iterators that are not random access.
 - No ABI change. Only inline header code changed, the Unicode data is the same.
 
 ## [v1.3.1](https://github.com/jhtrace/uni-algo/tree/v1.3.1) (2026-12-01)

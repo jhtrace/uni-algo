@@ -221,6 +221,10 @@ int main7()
 
     STATIC_TESTX(test_fast_ascii_utf8to16());
     STATIC_TESTX(test_fast_ascii_utf8to32());
+    STATIC_TESTX(test_fast_ascii_short());
+#ifndef TEST_MODE_CONSTEXPR
+    test_fast_ascii_valid_utf8();
+#endif
 
 #ifndef TEST_NO_CHAR_TRAITS_ULL
     STATIC_TESTX(test_overflow());
@@ -270,6 +274,9 @@ int main7()
     STATIC_TESTX(test_case_ill_formed());
     STATIC_TESTX(test_case_full_case());
     STATIC_TESTX(test_case_upper_lower_fold());
+#ifndef TEST_MODE_CONSTEXPR
+    test_fast_ascii_case();
+#endif
     STATIC_TESTX(test_case_final_sigma());
     STATIC_TESTX(test_case_sort_key());
     STATIC_TESTX(test_case_like());
@@ -321,6 +328,9 @@ int main7()
     STATIC_TESTX(test_segment_cursor_grapheme());
     STATIC_TESTX(test_segment_cursor_word());
     STATIC_TESTX(test_segment_cursor_word_only());
+#ifndef TEST_MODE_CONSTEXPR
+    test_fast_ascii_segment_grapheme();
+#endif
     STATIC_TESTX(test2_segment_cursor_grapheme());
     STATIC_TESTX(test2_segment_cursor_word());
     STATIC_TESTX(test2_segment_cursor_word_only());

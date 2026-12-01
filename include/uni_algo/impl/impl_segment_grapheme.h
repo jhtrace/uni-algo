@@ -113,12 +113,86 @@ uaix_static const bool segment_table_grapheme[15][15] =
 };
 */
 uaix_always_inline
+uaix_static type_codept segment_grapheme_ascii_prop(type_codept c)
+{
+    // The same as stages_segment_grapheme_prop for c <= 0x7F
+    // ASCII only has CR, LF, Control or no property (Other) and never has InCB property
+    if (c >= 0x20 && c != 0x7F)
+        return 0;
+    if (c == 0x0D)
+        return prop_GB_CR;
+    if (c == 0x0A)
+        return prop_GB_LF;
+    return prop_GB_Control;
+}
+
+uaix_always_inline
+uaix_static bool segment_grapheme_ascii(struct impl_segment_grapheme_state* const state, type_codept c)
+{
+    // Fast route for ASCII
+    // c is Other, CR, LF or Control so only the rules GB3, GB4, GB5, GB9b and GB999 can apply to it,
+    // the other rules need c to be Extend, ZWJ, SpacingMark, Hangul, InCB=Consonant, ExtPict or RI.
+    // It must give exactly the same result and state as the full rules below.
+
+    const type_codept c_prop = segment_grapheme_ascii_prop(c);
+    const type_codept p_prop = segment_grapheme_prop(state->prev_cp_prop);
+
+    bool result = false; // tag_can_be_uninitialized
+
+    if (state->state == state_segment_grapheme_begin)
+        result = false; // NOLINT
+    else if (c_prop == 0) // GB4 or GB9b or GB999
+        result = (p_prop != prop_GB_Prepend);
+    else if (c_prop == prop_GB_LF) // GB3 or GB4 or GB5
+        result = (p_prop != prop_GB_CR);
+    else // GB4 or GB5
+        result = true; // NOLINT
+
+    state->state = state_segment_grapheme_continue;
+    state->InCB_Linker = false;
+
+    state->prev_cp = c;
+    state->prev_cp_prop = c_prop;
+
+    return result;
+}
+
+uaix_always_inline
+uaix_static bool segment_grapheme_rev_ascii(struct impl_segment_grapheme_state* const state, type_codept c)
+{
+    // Fast route for ASCII in reverse rules, see segment_grapheme_ascii
+    // c is Other, CR, LF or Control so only the rules GB3, GB4, GB5, GB9, GB9a and GB999 can apply to it.
+
+    const type_codept c_prop = segment_grapheme_ascii_prop(c);
+    const type_codept p_prop = segment_grapheme_prop(state->prev_cp_prop);
+
+    bool result = false; // tag_can_be_uninitialized
+
+    if (state->state == state_segment_grapheme_begin)
+        state->state = state_segment_grapheme_continue;
+    else if (c_prop == 0) // GB5 or GB9 or GB9a or GB999
+        result = !(p_prop == prop_GB_Extend || p_prop == prop_GB_ZWJ || p_prop == prop_GB_SpacingMark);
+    else if (c_prop == prop_GB_CR) // GB3 or GB4
+        result = (p_prop != prop_GB_LF);
+    else // GB4
+        result = true; // NOLINT
+
+    state->prev_cp = c;
+    state->prev_cp_prop = c_prop;
+
+    return result;
+}
+
+uaix_always_inline
 uaix_static bool segment_grapheme(struct impl_segment_grapheme_state* const state, type_codept c)
 {
     // TODO: https://unicode.org/reports/tr29/#State_Machines
     // ftp://ftp.unicode.org/Public/UNIDATA/auxiliary/GraphemeBreakTest.html
     // See state table above.
     // Compared the performance with ICU it's already much faster so it can wait.
+
+    if (c <= 0x7F)
+        return segment_grapheme_ascii(state, c);
 
     const type_codept raw_prop = stages_segment_grapheme_prop(c);
 
@@ -288,6 +362,9 @@ uaix_always_inline_tmpl
 uaix_static bool segment_grapheme_rev_utf8(struct impl_segment_grapheme_state* const state, type_codept c,
                                            it_in_utf8 first, it_in_utf8 last)
 {
+    if (c <= 0x7F)
+        return segment_grapheme_rev_ascii(state, c);
+
     const type_codept raw_prop = stages_segment_grapheme_prop(c);
 
     const type_codept c_prop = segment_grapheme_prop(raw_prop);
@@ -442,6 +519,9 @@ uaix_always_inline_tmpl
 uaix_static bool segment_grapheme_rev_utf16(struct impl_segment_grapheme_state* const state, type_codept c,
                                             it_in_utf16 first, it_in_utf16 last)
 {
+    if (c <= 0x7F)
+        return segment_grapheme_rev_ascii(state, c);
+
     const type_codept raw_prop = stages_segment_grapheme_prop(c);
 
     const type_codept c_prop = segment_grapheme_prop(raw_prop);
