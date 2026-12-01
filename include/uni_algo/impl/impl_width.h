@@ -25,11 +25,11 @@ UNI_ALGO_IMPL_NAMESPACE_BEGIN
 
 struct width_cluster
 {
-    type_codept base_prop2;
+    type_codept base;
     size_t width_sum;
     size_t width_max;
-    bool base_RI;
-    bool has_RI_pair;
+    bool single;
+    bool has_RI;
     bool has_VS15;
     bool has_VS16;
 };
@@ -39,11 +39,11 @@ uaix_static void width_cluster_start(struct width_cluster* const cluster, type_c
 {
     const size_t width = impl_prop_display_width(c, ambiguous_width);
 
-    cluster->base_prop2 = impl_prop_get_prop2(c);
+    cluster->base = c;
     cluster->width_sum = width;
     cluster->width_max = width;
-    cluster->base_RI = (c >= 0x1F1E6 && c <= 0x1F1FF);
-    cluster->has_RI_pair = false;
+    cluster->single = true;
+    cluster->has_RI = false;
     cluster->has_VS15 = false;
     cluster->has_VS16 = false;
 }
@@ -56,10 +56,11 @@ uaix_static void width_cluster_add(struct width_cluster* const cluster, type_cod
     else if (c == 0xFE0E)
         cluster->has_VS15 = true;
     else if (c >= 0x1F1E6 && c <= 0x1F1FF)
-        cluster->has_RI_pair = true;
+        cluster->has_RI = true;
 
     const size_t width = impl_prop_display_width(c, ambiguous_width);
 
+    cluster->single = false;
     cluster->width_sum += width;
     if (width > cluster->width_max)
         cluster->width_max = width;
@@ -68,17 +69,24 @@ uaix_static void width_cluster_add(struct width_cluster* const cluster, type_cod
 uaix_always_inline
 uaix_static size_t width_cluster_end(const struct width_cluster* const cluster)
 {
-    if (cluster->base_prop2 & prop2_Emoji)
+    // A cluster of one code point takes the width of the code point
+    if (cluster->single)
+        return cluster->width_sum;
+
+    const type_codept base_prop2 = impl_prop_get_prop2(cluster->base);
+
+    if (base_prop2 & prop2_Emoji)
     {
         if (cluster->has_VS16)
             return 2;
         if (cluster->has_VS15)
             return 1;
     }
-    if (cluster->base_prop2 & prop2_Extended_Pictographic)
+    if (base_prop2 & prop2_Extended_Pictographic)
         return cluster->width_max;
-    if (cluster->base_RI)
-        return cluster->has_RI_pair ? 2 : 1;
+    // A pair of Regional_Indicator
+    if (cluster->has_RI && cluster->base >= 0x1F1E6 && cluster->base <= 0x1F1FF)
+        return 2;
 
     return cluster->width_sum;
 }
@@ -106,6 +114,36 @@ uaix_static size_t impl_display_width_utf8(it_in_utf8 first, it_end_utf8 last, s
 
     while (src != last)
     {
+        // Fast route for runs of printable ASCII: every printable ASCII code point that is followed
+        // by ASCII is a cluster of 1 column, there is always a boundary before printable ASCII
+        // except after Prepend (GB9b). The last code point of the run starts a new cluster because
+        // it can be followed by Extend etc.
+        if ((*src & 0xFF) >= 0x20 && (*src & 0xFF) < 0x7F &&
+            segment_grapheme_prop(state.prev_cp_prop) != prop_GB_Prepend)
+        {
+            result += width_cluster_end(&cluster);
+
+            size_t count = 0;
+            do
+            {
+                c = (*src & 0xFF);
+                ++src;
+                ++count;
+            }
+            while (src != last && (*src & 0xFF) >= 0x20 && (*src & 0xFF) < 0x7F);
+
+            result += count - 1;
+            width_cluster_start(&cluster, c, ambiguous_width);
+
+            // The same state as segment_grapheme_ascii leaves after printable ASCII
+            state.state = state_segment_grapheme_continue;
+            state.InCB_Linker = false;
+            state.prev_cp = c;
+            state.prev_cp_prop = 0;
+
+            continue;
+        }
+
         src = iter_utf8(src, last, &c, iter_replacement);
 
         if (inline_segment_grapheme(&state, c))
@@ -120,8 +158,7 @@ uaix_static size_t impl_display_width_utf8(it_in_utf8 first, it_end_utf8 last, s
     return result + width_cluster_end(&cluster);
 }
 
-// BEGIN: GENERATED UTF-16 FUNCTIONS
-#ifndef UNI_ALGO_DOC_GENERATED_UTF16
+// UTF-16 function is generated from UTF-8 function but uses 0xFFFF mask in the fast route for ASCII
 
 #ifdef __cplusplus
 template<typename it_in_utf16, typename it_end_utf16>
@@ -146,6 +183,36 @@ uaix_static size_t impl_display_width_utf16(it_in_utf16 first, it_end_utf16 last
 
     while (src != last)
     {
+        // Fast route for runs of printable ASCII: every printable ASCII code point that is followed
+        // by ASCII is a cluster of 1 column, there is always a boundary before printable ASCII
+        // except after Prepend (GB9b). The last code point of the run starts a new cluster because
+        // it can be followed by Extend etc.
+        if ((*src & 0xFFFF) >= 0x20 && (*src & 0xFFFF) < 0x7F &&
+            segment_grapheme_prop(state.prev_cp_prop) != prop_GB_Prepend)
+        {
+            result += width_cluster_end(&cluster);
+
+            size_t count = 0;
+            do
+            {
+                c = (*src & 0xFFFF);
+                ++src;
+                ++count;
+            }
+            while (src != last && (*src & 0xFFFF) >= 0x20 && (*src & 0xFFFF) < 0x7F);
+
+            result += count - 1;
+            width_cluster_start(&cluster, c, ambiguous_width);
+
+            // The same state as segment_grapheme_ascii leaves after printable ASCII
+            state.state = state_segment_grapheme_continue;
+            state.InCB_Linker = false;
+            state.prev_cp = c;
+            state.prev_cp_prop = 0;
+
+            continue;
+        }
+
         src = iter_utf16(src, last, &c, iter_replacement);
 
         if (inline_segment_grapheme(&state, c))
@@ -159,9 +226,6 @@ uaix_static size_t impl_display_width_utf16(it_in_utf16 first, it_end_utf16 last
 
     return result + width_cluster_end(&cluster);
 }
-
-#endif // UNI_ALGO_DOC_GENERATED_UTF16
-// END: GENERATED UTF-16 FUNCTIONS
 
 UNI_ALGO_IMPL_NAMESPACE_END
 

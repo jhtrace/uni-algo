@@ -31,6 +31,9 @@ UNI_ALGO_DISABLE_SEGMENT_GRAPHEME - Reserved for a wrapper. Can be used to disab
 impl_segment_word.h (data_segment_word.h)
 UNI_ALGO_DISABLE_SEGMENT_WORD - Reserved for a wrapper. Can be used to disable this module.
 
+impl_width.h (no data, uses data of impl_prop.h and impl_segment_grapheme.h)
+DEPENDENCY: UNI_ALGO_DISABLE_PROP or UNI_ALGO_DISABLE_SEGMENT_GRAPHEME - The module cannot be used.
+
 Other configuration defines that are reserved for a wrapper.
 Note that they are useful only for C wrapper because in C++ everything is template and won't be compiled if not used.
 UNI_ALGO_DISABLE_UTF16 - Disable UTF-16 functions.
