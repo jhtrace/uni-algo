@@ -2,6 +2,10 @@
 Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
+## [v1.3.1](https://github.com/jhtrace/uni-algo/tree/v1.3.1) (2026-12-01)
+- Fixed `una::codepoint::has_script` returning extra scripts for 114 code points (for example U+02C7 and U+0966..U+096F), caused by the Unicode 16.0.0 change in the format of ScriptExtensions.txt. The generator fix is from [uni-algo#46](https://github.com/uni-algo/uni-algo/pull/46). Thanks [@kluesengeist](https://github.com/kluesengeist).
+- No ABI change. Only the contents of the script extensions data changed (the table is smaller: 663 entries instead of 10915), so programs built against the 1.3.0 shared library keep working with 1.3.1 and get the corrected results without rebuilding.
+
 ## [v1.3.0](https://github.com/jhtrace/uni-algo/tree/v1.3.0) (2026-11-30)
 - Updated to Unicode 18.0.0 (from 15.1.0, so this includes the changes of Unicode 16.0.0 and 17.0.0)
 - Updated grapheme cluster rule GB9c to Unicode 18.0.0 (a conjunct no longer has to start with a consonant)
