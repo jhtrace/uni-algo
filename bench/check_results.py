@@ -5,7 +5,8 @@
 # - where an older uni-algo release (BENCH_UNI_ALGO_BASELINE) was measured, both
 #   versions report the same checksum (output length or count) for each operation
 #   and text, so a speed change is not hiding a change in the result
-# - the generated README.md exists, and the charts when matplotlib is installed
+# - the generated README.md exists, and when matplotlib is installed, the charts
+#   for the libraries that were measured
 # Usage: check_results.py <out-dir>
 
 import csv
@@ -50,7 +51,15 @@ def main():
         errors.append("README.md was not generated")
     try:
         import matplotlib  # noqa: F401
-        for name in ("speedup", "vs-icu", "vs-small"):
+        libs = {lib for (lib, _, _) in rows}
+        expected = []
+        if any(lib.startswith("uni-algo ") for lib in libs):
+            expected.append("speedup")
+        if "ICU" in libs:
+            expected.append("vs-icu")
+        if libs & {"utf8proc", "cpp-unicodelib", "libunicode"}:
+            expected.append("vs-small")
+        for name in expected:
             for suffix in ("", "-dark"):
                 path = os.path.join(out, "charts", name + suffix + ".svg")
                 if not os.path.exists(path):

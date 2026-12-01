@@ -59,10 +59,11 @@ done
     echo "ICU: $(pkg-config --modversion icu-uc 2>/dev/null || echo unknown)"
 } > "$OUT/environment.txt"
 
-python3 "$HERE/report.py" "$OUT"
+# Charts first: the report links the ones that exist
 if python3 -c "import matplotlib" 2>/dev/null; then
     python3 "$HERE/charts.py" "$OUT"
 else
     echo "matplotlib not found, charts not drawn (pip install matplotlib)"
 fi
+python3 "$HERE/report.py" "$OUT"
 echo "Results written to $OUT"
