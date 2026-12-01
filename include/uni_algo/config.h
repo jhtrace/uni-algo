@@ -42,6 +42,10 @@
 // Disable Sentence segmentation module.
 // Reduces Unicode data size by ~38 KB.
 
+//#define UNI_ALGO_DISABLE_SEGMENT_LINE_BREAK
+// Disable Line breaking module.
+// Reduces Unicode data size by ~36 KB.
+
 //#define UNI_ALGO_DISABLE_COLLATE
 // Disable collation functions (part of Case module).
 // Reduces Unicode data size by ~100 KB.

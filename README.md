@@ -651,6 +651,42 @@ for (std::string_view sentence : una::views::sentence::utf8(str8))
 // [Fine, thanks! ]
 // [It is 3.5 km away.]
 ```
+## Line Break Ranges
+```cpp
+#include "uni_algo/ranges_line_break.h"
+
+// Line break ranges find the positions where a line can be broken when text is wrapped.
+// They use the default line breaking rules from The Unicode Standard UAX #14
+// Every segment ends at a break opportunity, the spaces after a word stay in the segment.
+
+std::string str8 = "The quick (\"brown\") fox can't jump 32.3 feet, right?";
+
+for (std::string_view segment : una::views::line_break::utf8(str8))
+    std::cout << '[' << segment << ']';
+
+// Output:
+// [The ][quick ][("brown") ][fox ][can't ][jump ][32.3 ][feet, ][right?]
+
+// A segment that ends with a line break character (LF, CR LF, NEL, etc.)
+// ends with a mandatory break, the others end with a break opportunity.
+
+std::string text = "First line\nSecond line";
+
+auto range = una::views::line_break::utf8(text);
+for (auto it = range.begin(); it != range.end(); ++it)
+    std::cout << '[' << *it << (it.is_mandatory_break() ? "] must break\n" : "] can break\n");
+
+// Output:
+// [First ] can break
+// [line
+// ] must break
+// [Second ] can break
+// [line] can break
+
+// For word wrapping, add segments to a line while they fit and start a new line
+// when the next one does not fit or after a mandatory break.
+// Use una::display_width_utf8 from uni_algo/width.h to measure segments for a terminal.
+```
 ## Normalization Ranges
 ```cpp
 // For example, we need to remove accents that mark the stressed vowels in a text.
@@ -705,6 +741,7 @@ The Unicode Standard 3.4 Table 3-1. Named Unicode Algorithms:
 - Character Segmentation (UAX #29)
 - Word Segmentation (UAX #29)
 - Sentence Segmentation (UAX #29)
+- Line Breaking Algorithm (UAX #14)
 - Normalization* (UAX #15)
 
 Other algorithms and properties:
@@ -739,16 +776,13 @@ A very complex algorithm to sort strings in many different ways with many differ
 Bidirectional Algorithm (UBA) (UAX #9)<br>
 Specifications for the positioning of characters from right to left, such as Arabic or Hebrew.
 
-Line Breaking Algorithm (UAX #14)<br>
-Line breaking, also known as word wrapping, is the process of breaking a section of text into lines.
-
 These algorithms are planned for future versions of the library. UCA is long-term plan.
 
 ## Performance
 
 The `bench` folder compares uni-algo with ICU, simdutf, utf8proc, cpp-unicodelib and libunicode
 on texts in 12 languages: UTF-8 validation and conversion, normalization, case mapping,
-grapheme and word segmentation, and binary size. It includes the cases where uni-algo is slower.<br>
+grapheme, word, sentence and line break segmentation, display width, and binary size. It includes the cases where uni-algo is slower.<br>
 Results: [bench/results](bench/results/README.md). Method and how to run it: [bench/README.md](bench/README.md).
 
 Older comparisons with ICU and WinAPI are in the `perf/result` folder.

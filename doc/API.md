@@ -15,6 +15,7 @@ The uni-algo library API consists of the following parts:
 - **[uni_algo/ranges_grapheme.h](#anchor-ranges-grapheme)** - grapheme ranges
 - **[uni_algo/ranges_word.h](#anchor-ranges-word)** - word ranges
 - **[uni_algo/ranges_sentence.h](#anchor-ranges-sentence)** - sentence ranges
+- **[uni_algo/ranges_line_break.h](#anchor-ranges-line-break)** - line break ranges
 - **[uni_algo/script.h](#anchor-script)** - code point script property
 - **[uni_algo/prop.h](#anchor-prop)** - code point properties
 - **[uni_algo/width.h](#anchor-width)** - display width
@@ -250,6 +251,39 @@ Note that the default rules do not know about abbreviations: `"Mr. Smith"` is tw
 because a full stop followed by a space and an uppercase letter always ends a sentence,
 while `"etc. and"` is one sentence because the next word starts with a lowercase letter.<br>
 The sentence range supports cursor. For details see [doc/CURSOR.md](CURSOR.md)
+
+---
+
+<a id="anchor-ranges-line-break"></a>
+#### `uni_algo/ranges_line_break.h` - line break ranges (requeries src/data.cpp)
+
+```
+una::views::line_break::utf8 - requires integral UTF-8 range produces UTF-8 std::string_view subranges between line break opportunities
+una::views::line_break::utf16 - requires integral UTF-16 range produces UTF-16 std::u16string_view subranges between line break opportunities
+```
+
+The iterator of the range has the function `is_mandatory_break()` that returns true
+if the segment ends with a mandatory break, that is with a line break character (BK, CR, LF, CR LF, NL in UAX #14).
+The last segment of the text returns false unless it ends with such character.
+
+The algorithm uses [UAX #14: Unicode Line Breaking Algorithm](https://unicode.org/reports/tr14/)
+with the default behaviour and without tailoring, so the results are the same as other implementations
+of the default algorithm (it passes LineBreakTest.txt in both directions and with a cursor at every position).<br>
+A segment includes the spaces after it, so `"Hello world"` is `"Hello "` and `"world"`.
+Spaces never start a segment because the algorithm never breaks before a space.<br>
+The tailorable parts of UAX #14 use their default behaviour:
+- LB1: AI, SG and XX are treated as AL, CJ (small kana and similar) as NS (the "normal" style of
+Japanese and Chinese line breaking, not the "strict" one), SA (Thai, Lao, Khmer, Myanmar and other scripts
+that are written without spaces) as CM if General_Category is Mn or Mc and as AL otherwise.
+- Dictionary or other language-specific breaking inside words is not implemented, as in the default
+algorithm, so text in Thai, Lao, Khmer or Myanmar breaks only at spaces and other punctuation.
+ICU uses dictionaries for these scripts, so its results differ there.
+- Korean breaks between any two Hangul syllables like Chinese and Japanese ideographs because
+that is the default. If you need to break Korean text only at spaces ("keep-all" style),
+use segments from this range and join the segments that end with a Hangul syllable and start with another one.
+- No tailoring for numbers, URLs, e-mail addresses, hyphenation and so on.
+
+The line break range supports cursor. For details see [doc/CURSOR.md](CURSOR.md)
 
 ---
 

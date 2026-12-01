@@ -17,6 +17,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     "${PROJECT_SOURCE_DIR}/standalone/ranges_grapheme.cpp"
     "${PROJECT_SOURCE_DIR}/standalone/ranges_word.cpp"
     "${PROJECT_SOURCE_DIR}/standalone/ranges_sentence.cpp"
+    "${PROJECT_SOURCE_DIR}/standalone/ranges_line_break.cpp"
     "${PROJECT_SOURCE_DIR}/standalone/width.cpp"
     # Extensions
     "${PROJECT_SOURCE_DIR}/standalone/ext/ascii.cpp"
@@ -34,5 +35,6 @@ target_sources(${PROJECT_NAME} PRIVATE
     "${PROJECT_SOURCE_DIR}/standalone/impl/impl_segment_grapheme.cpp"
     "${PROJECT_SOURCE_DIR}/standalone/impl/impl_segment_word.cpp"
     "${PROJECT_SOURCE_DIR}/standalone/impl/impl_segment_sentence.cpp"
+    "${PROJECT_SOURCE_DIR}/standalone/impl/impl_segment_line_break.cpp"
     "${PROJECT_SOURCE_DIR}/standalone/impl/impl_width.cpp"
 )

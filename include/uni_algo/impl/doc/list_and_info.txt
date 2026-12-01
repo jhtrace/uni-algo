@@ -322,6 +322,28 @@ it_in_utf8 inline_segment_sentence_rev_utf8(it_in_utf8 first, it_in_utf8 pos, it
 it_in_utf16 inline_segment_sentence_rev_utf16(it_in_utf16 first, it_in_utf16 pos, it_end_utf16 last)
 
 ------
+impl_segment_line_break.h
+
+struct impl_segment_line_break_state
+void impl_segment_line_break_state_reset(struct impl_segment_line_break_state* const state)
+
+// Returns the break status before c: impl_line_break_none, impl_line_break_allowed or impl_line_break_mandatory,
+// first points to the code point after c
+int impl_segment_line_break_utf8(struct impl_segment_line_break_state* const state, type_codept c, it_in_utf8 first, it_end_utf8 last)
+int impl_segment_line_break_utf16(struct impl_segment_line_break_state* const state, type_codept c, it_in_utf16 first, it_end_utf16 last)
+// Returns the last line break opportunity before pos, or first if there is none
+it_in_utf8 impl_segment_line_break_rev_utf8(it_in_utf8 first, it_in_utf8 pos, it_end_utf8 last)
+it_in_utf16 impl_segment_line_break_rev_utf16(it_in_utf16 first, it_in_utf16 pos, it_end_utf16 last)
+// Returns true if first..pos ends with a hard line break (BK, CR, LF, NL)
+bool impl_segment_line_break_is_mandatory_utf8(it_in_utf8 first, it_in_utf8 pos)
+bool impl_segment_line_break_is_mandatory_utf16(it_in_utf16 first, it_in_utf16 pos)
+
+int inline_segment_line_break_utf8(struct impl_segment_line_break_state* const state, type_codept c, it_in_utf8 first, it_end_utf8 last)
+int inline_segment_line_break_utf16(struct impl_segment_line_break_state* const state, type_codept c, it_in_utf16 first, it_end_utf16 last)
+it_in_utf8 inline_segment_line_break_rev_utf8(it_in_utf8 first, it_in_utf8 pos, it_end_utf8 last)
+it_in_utf16 inline_segment_line_break_rev_utf16(it_in_utf16 first, it_in_utf16 pos, it_end_utf16 last)
+
+------
 impl_width.h
 
 size_t impl_display_width_utf8(it_in_utf8 first, it_end_utf8 last, size_t ambiguous_width)
