@@ -10,25 +10,28 @@ this project a baseline to improve on. The comparison includes the cases where
 uni-algo is slower, and the notes below describe where the libraries do
 different amounts of work.
 
-## Summary (2026-12-01, uni-algo 1.3.1, GCC 13 -O3, Xeon 2.1 GHz VM)
+## Summary (2026-12-01, uni-algo 1.3.1 with the unreleased changes, GCC 13 -O3, Xeon 2.3 GHz VM)
 
 Where uni-algo is slower:
 
-- **UTF-8 validation and conversion**: simdutf is about 16x faster at validation and
-  about 4x faster at conversion to UTF-16 and UTF-32. It uses SIMD instructions; uni-algo is
-  scalar code. uni-algo is close to ICU at validation and about 1.9x faster at UTF-8 to UTF-16.
-- **Normalization**: ICU is faster at all three measured forms: 1.3x for NFC from NFD,
-  1.2x for NFD, and 2.1x for NFC of text that is already NFC (about 3.3x on English, French and German,
-  where ICU skips quickly over text that cannot change).
+- **UTF-8 validation and conversion**: simdutf is about 11x faster at validation,
+  4x faster at conversion to UTF-16 and 3x faster at conversion to UTF-32. It uses SIMD instructions; uni-algo is
+  portable scalar code that handles runs of ASCII 8 bytes at a time. uni-algo is about 1.5x faster than ICU
+  at validation (5x on English), 2.1x at UTF-8 to UTF-16 and 1.4x at UTF-8 to UTF-32.
+- **Normalization**: ICU is 1.6x faster for NFC of text that is already NFC (about 1.9x on English and German
+  and 2.6x on French, where ICU skips quickly over text that cannot change). NFC from NFD and NFD are about even
+  (ICU is 1.04x faster on average).
 
 Where uni-algo is faster:
 
-- **Case mapping**: about 1.8x faster than ICU at case folding and 2.8x at uppercase.
-- **Segmentation**: about 2.9x faster than ICU at counting grapheme clusters and about 3x
-  at word boundaries (more on Thai, Chinese and Japanese, see the notes below).
+- **Case mapping**: about 3.1x faster than ICU at case folding and 4.3x at uppercase
+  (8x or more on English and German, where most of the text is ASCII).
+- **Segmentation**: about 4.6x faster than ICU at counting grapheme clusters and about 4.2x
+  at word boundaries (2.8x on English, French and German; ICU does more work for Thai, Chinese and Japanese,
+  see the notes below).
 - Among the small libraries (utf8proc, cpp-unicodelib, libunicode) it was the fastest in
-  every operation measured, with the largest margins in NFC normalization (8x or more).
-- **Size**: the smallest program for NFC plus grapheme counting, 195 KB of code and data,
+  every operation measured, with the largest margins in NFC normalization (11x or more).
+- **Size**: the smallest program for NFC plus grapheme counting, 196 KB of code and data,
   against 352-524 KB for the other small libraries. This needs `--gc-sections` (see the notes).
 
 Exact numbers for every text: [results/README.md](results/README.md).
