@@ -478,3 +478,41 @@ test_constexpr bool test2_segment_cursor_word_only()
 
     return true;
 }
+
+test_constexpr bool test_segment_cursor_word_lookahead()
+{
+    // The word rules WB6, WB7b and WB12 look one code point ahead, so a cursor after
+    // the middle character must still find the whole word (found by random testing)
+    std::string_view str = "can't 3.14 a.b";
+    std::u16string_view str16 = u"can't 3.14 a.b";
+
+    auto range = una::ranges::word::utf8_view{str};
+    auto range16 = una::ranges::word::utf16_view{str16};
+
+    for (std::size_t i = 0; i <= 5; ++i)
+    {
+        TESTX(*range.cursor(str.begin() + static_cast<std::ptrdiff_t>(i)) == "can't");
+        TESTX(*range16.cursor(str16.begin() + static_cast<std::ptrdiff_t>(i)) == u"can't");
+    }
+    for (std::size_t i = 7; i <= 10; ++i)
+    {
+        TESTX(*range.cursor(str.begin() + static_cast<std::ptrdiff_t>(i)) == "3.14");
+        TESTX(*range16.cursor(str16.begin() + static_cast<std::ptrdiff_t>(i)) == u"3.14");
+    }
+    for (std::size_t i = 12; i <= 14; ++i)
+    {
+        TESTX(*range.cursor(str.begin() + static_cast<std::ptrdiff_t>(i)) == "a.b");
+        TESTX(*range16.cursor(str16.begin() + static_cast<std::ptrdiff_t>(i)) == u"a.b");
+    }
+
+    // Iterating from the cursor must work as usual
+    auto it = range.cursor(str.begin() + 4);
+    TESTX(*it == "can't");
+    ++it;
+    TESTX(*it == " ");
+    --it;
+    TESTX(*it == "can't");
+    TESTX(it == range.begin());
+
+    return true;
+}

@@ -750,20 +750,15 @@ uaix_static int impl_case_compare_utf8(it_in_utf8 first1, it_end_utf8 last1,
 #endif
 
     // Optimization for long mostly equal strings
-    while (src1 != last1 && src2 != last2)
+    while (src1 != last1 && src2 != last2 && *src1 == *src2) // Fast comparison to locate the difference
     {
-        if (*src1 == *src2) // Fast comparison to locate the difference
-        {
-            src1 += 1;
-            src2 += 1;
-        }
-        else // Go back by 3 for correct codepoint calculation below
-        {
-            src1 = (src1 - first1 >= 3) ? src1 - 3 : first1;
-            src2 = (src2 - first2 >= 3) ? src2 - 3 : first2;
-            break;
-        }
+        src1 += 1;
+        src2 += 1;
     }
+    // Go back by 3 for correct codepoint calculation below, this is needed at the end of a string too
+    // because an ill-formed sequence at the end is a code point (U+FFFD) that can be a prefix of another one
+    src1 = (src1 - first1 >= 3) ? src1 - 3 : first1;
+    src2 = (src2 - first2 >= 3) ? src2 - 3 : first2;
 
     if (!caseless)
     {
@@ -843,20 +838,15 @@ uaix_static int impl_case_compare_utf16(it_in_utf16 first1, it_end_utf16 last1,
 #endif
 
     // Optimization for long mostly equal strings
-    while (src1 != last1 && src2 != last2)
+    while (src1 != last1 && src2 != last2 && *src1 == *src2) // Fast comparison to locate the difference
     {
-        if (*src1 == *src2) // Fast comparison to locate the difference
-        {
-            src1 += 1;
-            src2 += 1;
-        }
-        else // Go back by 1 for correct codepoint calculation below
-        {
-            if (src1 > first1) src1 -= 1;
-            if (src2 > first2) src2 -= 1;
-            break;
-        }
+        src1 += 1;
+        src2 += 1;
     }
+    // Go back by 1 for correct codepoint calculation below, this is needed at the end of a string too
+    // because a lone surrogate at the end is a code point (U+FFFD) that can be a prefix of a pair
+    if (src1 != first1) src1 -= 1;
+    if (src2 != first2) src2 -= 1;
 
     if (!caseless)
     {
@@ -938,20 +928,15 @@ uaix_static int impl_case_collate_utf8(it_in_utf8 first1, it_end_utf8 last1,
 #endif
 
     // Optimization for long mostly equal strings
-    while (src1 != last1 && src2 != last2)
+    while (src1 != last1 && src2 != last2 && *src1 == *src2) // Fast comparison to locate the difference
     {
-        if (*src1 == *src2) // Fast comparison to locate the difference
-        {
-            src1 += 1;
-            src2 += 1;
-        }
-        else // Go back by 3 for correct codepoint calculation below
-        {
-            src1 = (src1 - first1 >= 3) ? src1 - 3 : first1;
-            src2 = (src2 - first2 >= 3) ? src2 - 3 : first2;
-            break;
-        }
+        src1 += 1;
+        src2 += 1;
     }
+    // Go back by 3 for correct codepoint calculation below, this is needed at the end of a string too
+    // because an ill-formed sequence at the end is a code point (U+FFFD) that can be a prefix of another one
+    src1 = (src1 - first1 >= 3) ? src1 - 3 : first1;
+    src2 = (src2 - first2 >= 3) ? src2 - 3 : first2;
 
     if (!caseless)
     {
@@ -1024,20 +1009,15 @@ uaix_static int impl_case_collate_utf16(it_in_utf16 first1, it_end_utf16 last1,
 #endif
 
     // Optimization for long mostly equal strings
-    while (src1 != last1 && src2 != last2)
+    while (src1 != last1 && src2 != last2 && *src1 == *src2) // Fast comparison to locate the difference
     {
-        if (*src1 == *src2) // Fast comparison to locate the difference
-        {
-            src1 += 1;
-            src2 += 1;
-        }
-        else // Go back by 1 for correct codepoint calculation below
-        {
-            if (src1 > first1) src1 -= 1;
-            if (src2 > first2) src2 -= 1;
-            break;
-        }
+        src1 += 1;
+        src2 += 1;
     }
+    // Go back by 1 for correct codepoint calculation below, this is needed at the end of a string too
+    // because a lone surrogate at the end is a code point (U+FFFD) that can be a prefix of a pair
+    if (src1 != first1) src1 -= 1;
+    if (src2 != first2) src2 -= 1;
 
     if (!caseless)
     {

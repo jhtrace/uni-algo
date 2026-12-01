@@ -199,9 +199,10 @@ uaix_const type_codept norm_bit_nfkd = 11;
 
 uaix_const type_codept norm_bound_nfc  = 0x0300;
 uaix_const type_codept norm_bound_nfd  = 0x00C0;
+// NFKD lower bound is needed even if NFKC and NFKD are disabled, see stages_qc_yes_ns
+uaix_const type_codept norm_bound_nfkd = 0x00A0;
 #ifndef UNI_ALGO_DISABLE_NFKC_NFKD
 uaix_const type_codept norm_bound_nfkc = 0x00A0;
-uaix_const type_codept norm_bound_nfkd = 0x00A0;
 #endif
 
 uaix_always_inline

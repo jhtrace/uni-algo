@@ -126,6 +126,21 @@ test_constexpr bool test_case_ill_formed()
     TESTX(una::cases::to_uppercase_utf16(u"\xDC00") == u"\xFFFD");
     TESTX(una::cases::to_casefold_utf16(u"\xDC00") == u"\xFFFD");
 
+    // A truncated sequence at the end of a string is U+FFFD too,
+    // even when its bytes are the start of the other string (found by fuzzing)
+
+    TESTX(una::casesens::compare_utf8("\xEF", "\xEF\xBF\xBD") == 0);
+    TESTX(una::caseless::compare_utf8("\xEF", "\xEF\xBF\xBD") == 0);
+    TESTX(una::casesens::compare_utf8("a\xE3\x81", "a\xE3\x81\x82") == 1); // U+FFFD > U+3042
+    TESTX(una::caseless::compare_utf8("a\xE3\x81", "a\xE3\x81\x82") == 1);
+    TESTX(una::casesens::compare_utf8("a\xE3\x81\x82", "a\xE3\x81") == -1);
+    TESTX(una::casesens::collate_utf8("\xEF", "\xEF\xBF\xBD") == 0);
+    TESTX(una::caseless::collate_utf8("\xEF", "\xEF\xBF\xBD") == 0);
+
+    TESTX(una::casesens::compare_utf16(u"\xD83D", u"\xFFFD") == 0);
+    TESTX(una::casesens::compare_utf16(u"a\xD83D", u"a\xD83D\xDE00") == -1); // U+FFFD < U+1F600
+    TESTX(una::caseless::compare_utf16(u"a\xD83D", u"a\xD83D\xDE00") == -1);
+
     return true;
 }
 

@@ -348,6 +348,7 @@ int main7()
     STATIC_TESTX(test_segment_cursor_grapheme());
     STATIC_TESTX(test_segment_cursor_word());
     STATIC_TESTX(test_segment_cursor_word_only());
+    STATIC_TESTX(test_segment_cursor_word_lookahead());
 #ifndef TEST_MODE_CONSTEXPR
     test_fast_ascii_segment_grapheme();
 #endif

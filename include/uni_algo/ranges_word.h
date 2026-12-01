@@ -98,10 +98,33 @@ private:
 
             iter_func_segment_word_rev_utf8();
 
+            // The reverse rules cannot see the text after pos, and some rules (WB6, WB7b, WB12)
+            // look one code point ahead, so the boundary found can be inside a word
+            // (in "can't" a cursor after the apostrophe stops before it). One more step back
+            // starts at a real boundary, then go forward to the word that contains pos.
+            const bool at_begin = (it_begin == pos);
+            if (!at_begin)
+                iter_func_segment_word_rev_utf8();
+
             it_pos = it_begin;
             it_next = it_begin;
 
             iter_func_segment_word_utf8();
+
+            if (at_begin)
+                return;
+
+            // The word contains the code unit before pos
+            while (it_pos != std::end(parent->range))
+            {
+                for (Iter it = it_begin; it != it_pos;)
+                {
+                    ++it;
+                    if (it == pos)
+                        return;
+                }
+                iter_func_segment_word_utf8();
+            }
         }
 
         using is_contiguous = detail::rng::is_range_contiguous<Range>;
@@ -287,10 +310,33 @@ private:
 
             iter_func_segment_word_rev_utf16();
 
+            // The reverse rules cannot see the text after pos, and some rules (WB6, WB7b, WB12)
+            // look one code point ahead, so the boundary found can be inside a word
+            // (in "can't" a cursor after the apostrophe stops before it). One more step back
+            // starts at a real boundary, then go forward to the word that contains pos.
+            const bool at_begin = (it_begin == pos);
+            if (!at_begin)
+                iter_func_segment_word_rev_utf16();
+
             it_pos = it_begin;
             it_next = it_begin;
 
             iter_func_segment_word_utf16();
+
+            if (at_begin)
+                return;
+
+            // The word contains the code unit before pos
+            while (it_pos != std::end(parent->range))
+            {
+                for (Iter it = it_begin; it != it_pos;)
+                {
+                    ++it;
+                    if (it == pos)
+                        return;
+                }
+                iter_func_segment_word_utf16();
+            }
         }
 
         using is_contiguous = detail::rng::is_range_contiguous<Range>;
