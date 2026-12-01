@@ -19,6 +19,8 @@ from collections import defaultdict
 import matplotlib
 
 matplotlib.use("Agg")
+# Same SVG ids on every run, so regenerating unchanged results does not change the files
+matplotlib.rcParams["svg.hashsalt"] = "uni-algo-bench"
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullLocator  # noqa: E402
 
@@ -138,7 +140,8 @@ def draw_overview(path, theme, g, libs, ops, note):
                          "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
                          "svg.fonttype": "none", "font.size": 11})
     label_w, col_w, row_h, head_h, top_h, foot_h = 1.75, 1.18, 0.34, 0.5, 0.95, 0.75
-    width = label_w + col_w * len(libs) + 0.15
+    # The title, legend and notes are single lines, so keep at least the width of the full grid
+    width = max(label_w + col_w * len(libs) + 0.15, 9.0)
     height = top_h + head_h + row_h * len(ops) + foot_h
     fig = plt.figure(figsize=(width, height))
     fig.patch.set_facecolor(t["surface"])
@@ -247,8 +250,9 @@ def main():
     libs = ["uni-algo"] + [lib for lib in OTHERS if any((op, lib) in g for op in OPS)]
     if len(libs) > 1:
         ops = [op for op in OPS if (op, "uni-algo") in g]
-        note = ("Geometric mean of 12 texts; %s. utf8proc's uppercase is simple (one-to-one) mapping, "
-                "less work than full uppercase." % where)
+        note = "Geometric mean of 12 texts; %s." % where
+        if "utf8proc" in libs:
+            note += " utf8proc's uppercase is simple (one-to-one) mapping, less work than full uppercase."
         for theme in THEMES:
             suffix = "" if theme == "light" else "-dark"
             draw_overview(os.path.join(out, "charts", "overview" + suffix + ".svg"), theme, g, libs, ops, note)
