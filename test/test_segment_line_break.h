@@ -192,7 +192,7 @@ test_constexpr bool test_segment_line_break_cases()
     TESTX(test_segment_count_line_breaks("\U0001F468‍\U0001F469‍\U0001F467") == 1);
     // Thai has no spaces between words and dictionary based breaking is not a part of the default rules
     TESTX(test_segment_count_line_breaks("\xE0\xB8\xAA\xE0\xB8\xA7\xE0\xB8\xB1\xE0\xB8\xAA\xE0\xB8\x94\xE0\xB8\xB5") == 1);
-    // Ill-formed UTF-8 is handled as U+FFFD that is CB (LB20)
+    // Ill-formed UTF-8 is handled as U+FFFD that is AI, so AL (LB1)
     TESTX(test_segment_count_line_breaks("a \x80 b") == 3);
     TESTX(test_segment_count_line_breaks_rev("a \x80 b") == 3);
 
@@ -241,6 +241,21 @@ test_constexpr bool test_segment_cursor_line_break()
         u"you-|you-|you-|you-|"
         u"ok?\n|ok?\n|ok?\n|ok?\n|"
         u"\U0001F600|\U0001F600|");
+
+    // A stray continuation byte or low surrogate is U+FFFD on its own, the position before it is a boundary
+    std::string_view    ill   =  "a \x80" "b";
+    std::u16string_view ill16 = u"a \xDC00" u"b";
+    auto range_ill = una::ranges::line_break::utf8_view{ill};
+    auto range_ill16 = una::ranges::line_break::utf16_view{ill16};
+    TESTX(*range_ill.cursor(ill.begin() + 2) == "a ");
+    TESTX(*range_ill.cursor(ill.begin() + 3) == "\x80" "b");
+    TESTX(*range_ill16.cursor(ill16.begin() + 2) == u"a ");
+    TESTX(*range_ill16.cursor(ill16.begin() + 3) == u"\xDC00" u"b");
+    // Inside a well-formed code point the cursor moves to the end of it
+    std::string_view emoji = "a \U0001F600";
+    auto range_emoji = una::ranges::line_break::utf8_view{emoji};
+    TESTX(*range_emoji.cursor(emoji.begin() + 3) == "\U0001F600");
+    TESTX(*range_emoji.cursor(emoji.begin() + 2) == "a ");
 
     // Going back and forth must give the same segments
     auto it = range.begin();

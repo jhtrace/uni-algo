@@ -384,6 +384,59 @@ uaix_static it_out_utf16 impl_output_utf16(type_codept c, it_out_utf16 dst)
     return codepoint_to_utf16(c, dst);
 }
 
+#ifdef __cplusplus
+template<typename it_in_utf8, typename it_end_utf8>
+#endif
+uaix_static it_in_utf8 impl_iter_boundary_utf8(it_in_utf8 first, it_in_utf8 pos, it_end_utf8 last)
+{
+    // Returns the start of the next code point if pos is inside a sequence that iter_utf8
+    // reads as one code point, otherwise pos. A continuation byte that is not a part of such
+    // sequence is read on its own as U+FFFD so the position before it is a boundary.
+
+    if (pos == last || ((*pos & 0xFF) & 0xC0) != 0x80)
+        return pos;
+
+    it_in_utf8 lead = pos;
+    size_t back = 0;
+    while (lead != first && back < 3)
+    {
+        --lead;
+        ++back;
+        if (((*lead & 0xFF) & 0xC0) != 0x80)
+            break;
+    }
+    if (((*lead & 0xFF) & 0xC0) == 0x80)
+        return pos;
+
+    type_codept c = 0; // tag_can_be_uninitialized
+    const it_in_utf8 next = iter_utf8(lead, last, &c, iter_replacement);
+
+    size_t size = 0;
+    for (it_in_utf8 src = lead; src != next; ++src)
+        ++size;
+
+    return (size > back) ? next : pos;
+}
+
+#ifdef __cplusplus
+template<typename it_in_utf16, typename it_end_utf16>
+#endif
+uaix_static it_in_utf16 impl_iter_boundary_utf16(it_in_utf16 first, it_in_utf16 pos, it_end_utf16 last)
+{
+    // Returns the position after pos if pos is between a high and a low surrogate, otherwise pos.
+    // An unpaired low surrogate is read on its own as U+FFFD so the position before it is a boundary.
+
+    if (pos == last || pos == first || !((*pos & 0xFFFF) >= 0xDC00 && (*pos & 0xFFFF) <= 0xDFFF))
+        return pos;
+
+    it_in_utf16 prev = pos;
+    --prev;
+    if ((*prev & 0xFFFF) >= 0xD800 && (*prev & 0xFFFF) <= 0xDBFF)
+        ++pos;
+
+    return pos;
+}
+
 UNI_ALGO_IMPL_NAMESPACE_END
 
 #include "internal_undefs.h"

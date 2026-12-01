@@ -81,11 +81,7 @@ private:
         uaiw_constexpr void iter_func_segment_grapheme_pos_utf8(Iter pos)
         {
             // Find UTF-8 boundary
-            for (std::size_t i = 0; i < 3 && pos != std::end(parent->range); ++i, ++pos)
-            {
-                if (((*pos & 0xFF) & 0xC0) != 0x80)
-                    break;
-            }
+            pos = detail::impl_iter_boundary_utf8(std::begin(parent->range), pos, std::end(parent->range));
 
             // NOTE: https://unicode.org/reports/tr29/#Random_Access
 
@@ -258,11 +254,7 @@ private:
         uaiw_constexpr void iter_func_segment_grapheme_pos_utf16(Iter pos)
         {
             // Find UTF-16 boundary
-            for (std::size_t i = 0; i < 1 && pos != std::end(parent->range); ++i, ++pos)
-            {
-                if (!((*pos & 0xFFFF) >= 0xDC00 && (*pos & 0xFFFF) <= 0xDFFF))
-                    break;
-            }
+            pos = detail::impl_iter_boundary_utf16(std::begin(parent->range), pos, std::end(parent->range));
 
             // NOTE: https://unicode.org/reports/tr29/#Random_Access
 
