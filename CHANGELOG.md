@@ -2,7 +2,7 @@
 Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
-## Unreleased
+## [v1.4.0](https://github.com/jhtrace/uni-algo/tree/v1.4.0) (2026-12-01)
 - Added line breaking (UAX #14 Unicode Line Breaking Algorithm): `una::views::line_break::utf8`/`utf16` produce the segments of a string between line break opportunities, in both directions and with `cursor` like the other segmentation ranges, and `is_mandatory_break()` tells if a segment ends with a line break character. The default algorithm without tailoring, it passes LineBreakTest.txt 18.0.0. Dictionary-based breaking for Thai, Lao, Khmer and Myanmar is not a part of it. New header `uni_algo/ranges_line_break.h` and new module that can be disabled with `UNI_ALGO_DISABLE_SEGMENT_LINE_BREAK`. See [doc/API.md](doc/API.md) for the details.
 - ABI: new exported Unicode data tables (`stage1_segment_line_break`, `stage2_segment_line_break`, about 36 KB) were added for the line breaking module; the existing tables did not change.
 - Documented that `una::norm::is_nfc_*` and `is_nfkc_*` can return false for a normalized string that contains a code point with NFC/NFKC_Quick_Check=Maybe; true is always reliable and `is_nfd_*`/`is_nfkd_*` are exact. The behaviour did not change.

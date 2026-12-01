@@ -1,4 +1,4 @@
-[![Version](https://img.shields.io/badge/Version-1.3.1-blue)](https://github.com/jhtrace/uni-algo/releases/tag/v1.3.1)
+[![Version](https://img.shields.io/badge/Version-1.4.0-blue)](https://github.com/jhtrace/uni-algo/releases/tag/v1.4.0)
 [![Unicode](https://img.shields.io/badge/Unicode-18.0.0-blue)](https://www.unicode.org/versions/Unicode18.0.0/)
 [![Language](https://img.shields.io/badge/C%2B%2B-17/20/23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
 [![License](https://img.shields.io/badge/License-Unlicense/MIT-darkorchid.svg)](https://opensource.org/licenses/MIT)
@@ -206,15 +206,15 @@ Add to your CMakeLists.txt:
 include(FetchContent)
 
 FetchContent_Declare(uni-algo
-  URL https://github.com/jhtrace/uni-algo/archive/v1.3.1.tar.gz
-  FIND_PACKAGE_ARGS 1.3 CONFIG) # Download only if find_package(uni-algo 1.3 CONFIG)
+  URL https://github.com/jhtrace/uni-algo/archive/v1.4.0.tar.gz
+  FIND_PACKAGE_ARGS 1.4 CONFIG) # Download only if find_package(uni-algo 1.4 CONFIG)
                                 # is unsuccessful (requires CMake 3.24 or higher)
 
 # Or if you have Git installed (but it's always better to use the URL approach above)
 # FetchContent_Declare(uni-algo
 #   GIT_REPOSITORY https://github.com/jhtrace/uni-algo.git
 #   GIT_SHALLOW ON  # Download the branch without its history
-#   GIT_TAG v1.3.1) # The version you want to download
+#   GIT_TAG v1.4.0) # The version you want to download
 
 # Be aware that FetchContent_MakeAvailable requires CMake 3.14 or higher
 FetchContent_MakeAvailable(uni-algo)
