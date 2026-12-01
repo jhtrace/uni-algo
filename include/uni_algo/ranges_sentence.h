@@ -21,9 +21,7 @@
 
 namespace una {
 
-namespace ranges {
-
-namespace sentence {
+namespace ranges::sentence {
 
 template<class Range>
 class utf8_view : public detail::rng::view_base
@@ -354,16 +352,12 @@ public:
     //explicit uaiw_constexpr operator bool() { return !empty(); }
 };
 
-} // namespace sentence
-
-namespace sentence {
 template<class Range>
 utf8_view(Range&&) -> utf8_view<views::all_t<Range>>;
 template<class Range>
 utf16_view(Range&&) -> utf16_view<views::all_t<Range>>;
-}
 
-} // namespace ranges
+} // namespace ranges::sentence
 
 namespace detail::rng {
 
@@ -391,14 +385,12 @@ uaiw_constexpr auto operator|(R&& r, const adaptor_sentence_utf16& a) { return a
 
 } // namespace detail::rng
 
-namespace ranges::views {
+namespace ranges::views::sentence {
 
-namespace sentence {
 inline constexpr detail::rng::adaptor_sentence_utf8 utf8;
 inline constexpr detail::rng::adaptor_sentence_utf16 utf16;
-}
 
-} // namespace ranges::views
+}
 
 namespace views = ranges::views;
 
