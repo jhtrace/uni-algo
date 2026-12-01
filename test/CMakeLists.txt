@@ -118,34 +118,41 @@ target_sources(${PROJECT_NAME} PRIVATE "${PROJECT_SOURCE_DIR}/main.cpp")
 if(DOWNLOAD_UNICODE_TEST_FILES)
     set(UNICODE_TEST_FILES_VERSION "18.0.0")
 
-    # if Unicode test files are not already downloaded
-    if(NOT UNICODE_TEST_FILES_VERSION STREQUAL UNICODE_TEST_FILES_CACHE)
-        # https://stackoverflow.com/questions/61255773/cmake-file-download-ignores-errors
-        function(func_download func_arg)
-            get_filename_component(file_name ${func_arg} NAME)
-            message(STATUS "Downloading... " ${file_name})
-            file(DOWNLOAD ${func_arg} ${PROJECT_BINARY_DIR}/${file_name} STATUS download_status)
-            list(GET download_status 0 status_code)
-            if(NOT ${status_code} EQUAL 0)
-                message(FATAL_ERROR "Error while downloading: " ${file_name})
-            endif()
-        endfunction()
-
-        message(STATUS "Download Unicode test files version: " ${UNICODE_TEST_FILES_VERSION})
-
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/NormalizationTest.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/auxiliary/GraphemeBreakTest.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/auxiliary/WordBreakTest.txt")
+    set(UNICODE_TEST_FILES_URL "https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}")
+    set(UNICODE_TEST_FILES
+        "ucd/NormalizationTest.txt"
+        "ucd/auxiliary/GraphemeBreakTest.txt"
+        "ucd/auxiliary/WordBreakTest.txt"
         # Data files for code point properties and display width
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/EastAsianWidth.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/emoji/emoji-data.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/DerivedCoreProperties.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/PropList.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/ucd/HangulSyllableType.txt")
-        func_download("https://www.unicode.org/Public/${UNICODE_TEST_FILES_VERSION}/emoji/emoji-test.txt")
+        "ucd/EastAsianWidth.txt"
+        "ucd/emoji/emoji-data.txt"
+        "ucd/DerivedCoreProperties.txt"
+        "ucd/PropList.txt"
+        "ucd/HangulSyllableType.txt"
+        "emoji/emoji-test.txt")
 
-        set(UNICODE_TEST_FILES_CACHE ${UNICODE_TEST_FILES_VERSION} CACHE INTERNAL "")
-    endif()
+    # https://stackoverflow.com/questions/61255773/cmake-file-download-ignores-errors
+    function(func_download func_arg)
+        get_filename_component(file_name ${func_arg} NAME)
+        message(STATUS "Downloading... " ${file_name})
+        file(DOWNLOAD ${func_arg} ${PROJECT_BINARY_DIR}/${file_name} STATUS download_status)
+        list(GET download_status 0 status_code)
+        if(NOT ${status_code} EQUAL 0)
+            message(FATAL_ERROR "Error while downloading: " ${file_name})
+        endif()
+    endfunction()
+
+    # Download a file if the version changed or the file is not downloaded yet,
+    # so a build directory from before a file was added to the list gets it too
+    foreach(test_file ${UNICODE_TEST_FILES})
+        get_filename_component(file_name ${test_file} NAME)
+        if(NOT UNICODE_TEST_FILES_VERSION STREQUAL UNICODE_TEST_FILES_CACHE OR
+           NOT EXISTS "${PROJECT_BINARY_DIR}/${file_name}")
+            func_download("${UNICODE_TEST_FILES_URL}/${test_file}")
+        endif()
+    endforeach()
+
+    set(UNICODE_TEST_FILES_CACHE ${UNICODE_TEST_FILES_VERSION} CACHE INTERNAL "")
 endif() # DOWNLOAD_UNICODE_TEST_FILES
 
 enable_testing()
