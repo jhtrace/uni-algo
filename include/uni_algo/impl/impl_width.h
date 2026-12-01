@@ -102,10 +102,10 @@ uaix_static size_t impl_display_width_utf8(it_in_utf8 first, it_end_utf8 last, s
     if (src == last)
         return 0;
 
-    struct impl_segment_grapheme_state state;
+    struct impl_segment_grapheme_state state = {0,0,0,false}; // tag_can_be_uninitialized
     impl_segment_grapheme_state_reset(&state);
 
-    struct width_cluster cluster;
+    struct width_cluster cluster = {0,0,0,false,false,false,false}; // tag_can_be_uninitialized
 
     type_codept c = 0; // tag_can_be_uninitialized
     src = iter_utf8(src, last, &c, iter_replacement);
@@ -171,10 +171,10 @@ uaix_static size_t impl_display_width_utf16(it_in_utf16 first, it_end_utf16 last
     if (src == last)
         return 0;
 
-    struct impl_segment_grapheme_state state;
+    struct impl_segment_grapheme_state state = {0,0,0,false}; // tag_can_be_uninitialized
     impl_segment_grapheme_state_reset(&state);
 
-    struct width_cluster cluster;
+    struct width_cluster cluster = {0,0,0,false,false,false,false}; // tag_can_be_uninitialized
 
     type_codept c = 0; // tag_can_be_uninitialized
     src = iter_utf16(src, last, &c, iter_replacement);
