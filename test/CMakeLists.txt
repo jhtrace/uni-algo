@@ -131,6 +131,18 @@ if(DOWNLOAD_UNICODE_TEST_FILES)
         "ucd/DerivedCoreProperties.txt"
         "ucd/PropList.txt"
         "ucd/HangulSyllableType.txt"
+        # Data files to check the generated data tables for every code point
+        "ucd/UnicodeData.txt"
+        "ucd/CaseFolding.txt"
+        "ucd/SpecialCasing.txt"
+        "ucd/Scripts.txt"
+        "ucd/ScriptExtensions.txt"
+        "ucd/PropertyValueAliases.txt"
+        "ucd/DerivedNormalizationProps.txt"
+        "ucd/LineBreak.txt"
+        "ucd/auxiliary/GraphemeBreakProperty.txt"
+        "ucd/auxiliary/WordBreakProperty.txt"
+        "ucd/auxiliary/SentenceBreakProperty.txt"
         "emoji/emoji-test.txt")
 
     # https://stackoverflow.com/questions/61255773/cmake-file-download-ignores-errors

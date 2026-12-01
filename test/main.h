@@ -130,6 +130,10 @@
 #include "test_prop.h"
 #include "test_script.h"
 #include "test_width.h"
+#include "test_ucd_data.h"
+#ifndef TEST_MODE_CONSTEXPR
+#include "test_random.h"
+#endif
 
 #include "test_ascii.h"
 #include "test_translit.h"
@@ -316,6 +320,25 @@ int main7()
     STATIC_TESTX(test_width_string());
 
     std::cout << "DONE: Display width" << '\n';
+
+#ifndef TEST_MODE_WITHOUT_UNICODE_TEST_FILES
+    test_ucd_general_category_and_props();
+    test_ucd_case_mapping();
+    test_ucd_script();
+    test_ucd_norm_quick_check();
+    test_ucd_segment_grapheme_prop();
+    test_ucd_segment_word_prop();
+    test_ucd_segment_sentence_prop();
+    test_ucd_segment_line_break_prop();
+    std::cout << "DONE: Data tables against the Unicode Character Database" << '\n';
+#else
+    std::cout << "SKIP: Data tables against the Unicode Character Database" << '\n';
+#endif
+
+#ifndef TEST_MODE_CONSTEXPR
+    test_random();
+    std::cout << "DONE: Random text invariants" << '\n';
+#endif
 
     STATIC_TESTX(test_ascii_prop());
     STATIC_TESTX(test_ascii_upper_lower());
