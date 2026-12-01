@@ -1,10 +1,58 @@
-[![Version](https://img.shields.io/badge/Version-1.4.1-blue)](https://github.com/jhtrace/uni-algo/releases/tag/v1.4.1)
-[![Unicode](https://img.shields.io/badge/Unicode-18.0.0-blue)](https://www.unicode.org/versions/Unicode18.0.0/)
-[![Language](https://img.shields.io/badge/C%2B%2B-17/20/23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
-[![License](https://img.shields.io/badge/License-Unlicense/MIT-darkorchid.svg)](https://opensource.org/licenses/MIT)
-[![Linux](https://github.com/jhtrace/uni-algo/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/linux.yml)
-[![Windows](https://github.com/jhtrace/uni-algo/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/windows.yml)
-[![macOS](https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml)
+<h1 align="center">uni-algo</h1>
+
+<p align="center">
+<b>Fast, safe Unicode for C++17, with no dependencies.</b><br>
+UTF-8/16/32 conversion, normalization, case mapping, grapheme / word / sentence / line break segmentation and display width.<br>
+Unicode 18.0. Correct on ill-formed input.
+</p>
+
+<p align="center">
+<a href="https://github.com/jhtrace/uni-algo/releases/tag/v1.4.1"><img alt="Version" src="https://img.shields.io/badge/Version-1.4.1-blue"></a>
+<a href="https://www.unicode.org/versions/Unicode18.0.0/"><img alt="Unicode" src="https://img.shields.io/badge/Unicode-18.0.0-blue"></a>
+<a href="https://en.wikipedia.org/wiki/C%2B%2B#Standardization"><img alt="Language" src="https://img.shields.io/badge/C%2B%2B-17/20/23-blue.svg"></a>
+<a href="https://opensource.org/licenses/MIT"><img alt="License" src="https://img.shields.io/badge/License-Unlicense/MIT-darkorchid.svg"></a>
+<a href="https://github.com/jhtrace/uni-algo/actions/workflows/linux.yml"><img alt="Linux" src="https://github.com/jhtrace/uni-algo/actions/workflows/linux.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/jhtrace/uni-algo/actions/workflows/windows.yml"><img alt="Windows" src="https://github.com/jhtrace/uni-algo/actions/workflows/windows.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml"><img alt="macOS" src="https://github.com/jhtrace/uni-algo/actions/workflows/macos.yml/badge.svg?branch=main"></a>
+</p>
+
+```cpp
+std::string s = "Cafe\u0301 👩‍👩‍👧 Straße";
+
+una::norm::to_nfc_utf8(s);                         // "Café 👩‍👩‍👧 Straße"
+una::cases::to_uppercase_utf8(s);                  // "CAFÉ 👩‍👩‍👧 STRASSE"
+una::caseless::compare_utf8("STRASSE", "straße");  // 0: equal ignoring case
+una::display_width_utf8(s);                        // 14 columns in a terminal
+
+for (std::string_view g : una::views::grapheme::utf8(s))
+    std::cout << '[' << g << ']';  // [C][a][f][é][ ][👩‍👩‍👧][ ][S][t][r][a][ß][e]
+```
+
+## At a glance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/vs-icu-dark.svg">
+  <img alt="Speed of uni-algo relative to ICU for each operation" src="bench/results/charts/vs-icu.svg">
+</picture>
+
+| | |
+|---|---|
+| **Faster than ICU** | grapheme clusters 4.7x, uppercase 4.3x, word boundaries 4.1x, case folding 3.4x, line breaks 1.5x, sentence boundaries 1.4x, UTF-8 validation and conversion 1.4x-2.1x |
+| **Slower than** | ICU at NFC normalization of text that is already NFC (1.6x); simdutf (SIMD) at UTF-8 validation and conversion (2.7x-10x) |
+| **Other small libraries** | faster than utf8proc, cpp-unicodelib and libunicode at every operation measured |
+| **1.4 vs 1.3** | 1.2x-1.7x faster at validation, normalization, case mapping and grapheme clusters, up to about 5x on mostly ASCII text |
+| **Size** | 196 KB of code and data for a program that normalizes to NFC and counts grapheme clusters (other small libraries: 352-524 KB) |
+| **Dependencies** | only the C++ standard library; no exceptions or RTTI needed; works in C++17, 20 and 23 |
+
+Geometric mean over texts in 12 languages, measured in one run (Xeon 2.1 GHz cloud VM, GCC 13.3 -O3, ICU 74.2).
+Method, every number and how to run it yourself: [bench/README.md](bench/README.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/vs-small-dark.svg">
+  <img alt="Speed of uni-algo relative to the fastest of utf8proc, cpp-unicodelib and libunicode" src="bench/results/charts/vs-small.svg">
+</picture>
+
+## About this fork
 
 > [!NOTE]
 > This is an actively maintained fork of [uni-algo/uni-algo](https://github.com/uni-algo/uni-algo),
@@ -16,6 +64,8 @@
 
 ## Table of Contents
 
+- [At a glance](#at-a-glance)
+- [About this fork](#about-this-fork)
 - [Introduction](#introduction)
 - [Design](#design)
 - [Usage](#usage)
@@ -782,28 +832,17 @@ These algorithms are planned for future versions of the library. UCA is long-ter
 
 The `bench` folder compares uni-algo with ICU, simdutf, utf8proc, cpp-unicodelib and libunicode
 on texts in 12 languages: UTF-8 validation and conversion, normalization, case mapping,
-grapheme, word, sentence and line break segmentation, display width, and binary size. It includes the cases where uni-algo is slower.<br>
-The charts below are from one run on a cloud VM (Xeon 2.1 GHz, GCC 13.3 -O3, ICU 74.2), geometric mean over the 12 texts.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/vs-icu-dark.svg">
-  <img alt="Speed of uni-algo relative to ICU for each operation" src="bench/results/charts/vs-icu.svg">
-</picture>
-
-- Faster than ICU at case mapping (3.4x-4.3x), grapheme and word segmentation (4.1x-4.7x),
-  sentence and line break segmentation (1.4x-1.5x) and UTF-8 validation and conversion (1.4x-2.1x).
-- ICU is about 1.6x faster at NFC normalization of text that is already in NFC. NFC from NFD is about even and ICU is 1.1x faster at NFD.
-- simdutf (SIMD) is 2.7x-10x faster at UTF-8 validation and conversion.
-- Faster than utf8proc, cpp-unicodelib and libunicode at every operation measured, and the smallest program
-  for NFC plus grapheme counting (196 KB of code and data against 352-524 KB).
+grapheme, word, sentence and line break segmentation, display width, and binary size.
+It includes the cases where uni-algo is slower. The headline results are in [At a glance](#at-a-glance).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/speedup-dark.svg">
   <img alt="Speed of uni-algo 1.4.1 relative to 1.3.0 for each operation" src="bench/results/charts/speedup.svg">
 </picture>
 
-Version 1.4 is 1.2x-1.7x faster than 1.3 at validation, normalization, case mapping and grapheme clusters,
-up to about 5x on mostly ASCII text.
+Normalization depends on the language. ICU is about 1.6x faster on text that is already NFC
+because it skips quickly over text that cannot change. NFC from NFD is about even overall and ICU is 1.1x faster at NFD,
+but uni-algo is faster on French, German, Japanese and Vietnamese and ICU on English, Thai and Hindi.
 
 Summary and notes: [bench/README.md](bench/README.md). Numbers for every text: [bench/results](bench/results/README.md).
 
