@@ -38,6 +38,10 @@
 // Note that if Word segmentation module is disabled title case functions
 // in Case module will be disabled too because it is needed for them.
 
+//#define UNI_ALGO_DISABLE_SEGMENT_SENTENCE
+// Disable Sentence segmentation module.
+// Reduces Unicode data size by ~38 KB.
+
 //#define UNI_ALGO_DISABLE_COLLATE
 // Disable collation functions (part of Case module).
 // Reduces Unicode data size by ~100 KB.

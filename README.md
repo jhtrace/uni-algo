@@ -632,6 +632,25 @@ str8.insert(pos, una::utf32to8(std::u32string{U'😼'})); // This emoji uses 1 c
 // The same way a grapheme can be appended or inserted, and of course, you don't even need
 // the Conversion module if your grapheme or code point is already in UTF-8 encoding.
 ```
+## Sentence Ranges
+```cpp
+#include "uni_algo/ranges_sentence.h"
+
+// Sentence ranges work the same way as grapheme and word ranges.
+// They use the default sentence boundary rules from The Unicode Standard UAX #29
+
+std::string str8 = "Hello world. How are you?\nFine, thanks! It is 3.5 km away.";
+
+for (std::string_view sentence : una::views::sentence::utf8(str8))
+    std::cout << '[' << sentence << ']' << '\n';
+
+// Output:
+// [Hello world. ]
+// [How are you?
+// ]
+// [Fine, thanks! ]
+// [It is 3.5 km away.]
+```
 ## Normalization Ranges
 ```cpp
 // For example, we need to remove accents that mark the stressed vowels in a text.
@@ -685,6 +704,7 @@ The Unicode Standard 3.4 Table 3-1. Named Unicode Algorithms:
 - Default Caseless Matching
 - Character Segmentation (UAX #29)
 - Word Segmentation (UAX #29)
+- Sentence Segmentation (UAX #29)
 - Normalization* (UAX #15)
 
 Other algorithms and properties:

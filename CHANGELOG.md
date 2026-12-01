@@ -3,6 +3,8 @@ Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
 ## Unreleased
+- Added sentence segmentation (UAX #29 Sentence Boundary Rules): `una::views::sentence::utf8`/`utf16` produce the sentences of a string, in both directions and with `cursor` like the grapheme and word ranges. New header `uni_algo/ranges_sentence.h` and new module that can be disabled with `UNI_ALGO_DISABLE_SEGMENT_SENTENCE`.
+- ABI: new exported Unicode data tables (`stage1_segment_sentence`, `stage2_segment_sentence`, about 38 KB) were added for the sentence segmentation module.
 - Added display width: `una::display_width_utf8`/`utf16` return the number of columns a string takes in a terminal or in a monospaced font and `una::codepoint::display_width` returns it for a code point. Strings are measured by grapheme clusters, so emoji ZWJ sequences, emoji with skin tones, flags, keycaps and Hangul jamo take 2 columns. East_Asian_Width=A takes 1 column by default or 2 with `una::ambiguous_width::wide`. The rules are in [doc/API.md](doc/API.md). New header `uni_algo/width.h`, it needs the Code Point Properties and Grapheme segmentation modules.
 - Added code point properties: `una::codepoint::get_east_asian_width` (EastAsianWidth.txt), the emoji properties `is_emoji`, `is_emoji_presentation`, `is_emoji_modifier`, `is_emoji_modifier_base`, `is_emoji_component`, `is_extended_pictographic` (emoji-data.txt) and `is_default_ignorable`, `is_math`, `is_ideographic`, `is_dash`, `is_quotation_mark`, `is_hex_digit`.
 - ABI: new exported Unicode data tables (`stage1_prop2`, `stage2_prop2`, about 40 KB) were added to the Code Point Properties module; the existing tables did not change.

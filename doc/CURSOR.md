@@ -2,7 +2,7 @@
 
 ## Text Segmentation Cursor
 
-Text segmentation ranges (grapheme and word ranges) in the library support `cursor` function.<br>
+Text segmentation ranges (grapheme, word and sentence ranges) in the library support `cursor` function.<br>
 The `cursor` function expects iterator of a range you are viewing and returns iterator to a text segmentation range.<br>
 The cursor is used to find a text segmentation boundary
 so you don't need to set it to the exact grapheme/word boundary,

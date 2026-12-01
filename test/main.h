@@ -21,6 +21,7 @@
 #include "../include/uni_algo/ranges_norm.h"
 #include "../include/uni_algo/ranges_grapheme.h"
 #include "../include/uni_algo/ranges_word.h"
+#include "../include/uni_algo/ranges_sentence.h"
 #include "../include/uni_algo/width.h"
 // Extensions
 #include "../include/uni_algo/ext/ascii.h"
@@ -123,6 +124,7 @@
 #include "test_norm_unaccent.h"
 #include "test_segment.h"
 #include "test_segment_cursor.h"
+#include "test_segment_sentence.h"
 #include "test_prop.h"
 #include "test_script.h"
 #include "test_width.h"
@@ -333,6 +335,7 @@ int main7()
 #ifndef TEST_MODE_WITHOUT_UNICODE_TEST_FILES
     test_segment_grapheme();
     test_segment_word();
+    test_segment_sentence();
 #else
     std::cout << "SKIP: Text Segmentation with test files" << '\n';
 #endif
@@ -348,6 +351,8 @@ int main7()
     STATIC_TESTX(test2_segment_cursor_grapheme());
     STATIC_TESTX(test2_segment_cursor_word());
     STATIC_TESTX(test2_segment_cursor_word_only());
+    STATIC_TESTX(test_segment_sentence_cases());
+    STATIC_TESTX(test_segment_cursor_sentence());
 
     std::cout << "DONE: Text Segmentation" << '\n';
 

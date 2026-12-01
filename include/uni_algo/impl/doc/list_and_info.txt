@@ -304,6 +304,30 @@ bool impl_segment_is_word_space(type_codept word_prop)
 bool impl_segment_is_word_newline(type_codept word_prop)
 
 ------
+impl_segment_sentence.h
+
+struct impl_segment_sentence_state
+void impl_segment_sentence_state_reset(struct impl_segment_sentence_state* const state)
+
+// Returns true if there is a sentence boundary before c, first points to the code point after c
+bool impl_segment_sentence_utf8(struct impl_segment_sentence_state* const state, type_codept c, it_in_utf8 first, it_end_utf8 last)
+bool impl_segment_sentence_utf16(struct impl_segment_sentence_state* const state, type_codept c, it_in_utf16 first, it_end_utf16 last)
+// Returns the last sentence boundary before pos, or first if there is none
+it_in_utf8 impl_segment_sentence_rev_utf8(it_in_utf8 first, it_in_utf8 pos, it_end_utf8 last)
+it_in_utf16 impl_segment_sentence_rev_utf16(it_in_utf16 first, it_in_utf16 pos, it_end_utf16 last)
+
+bool inline_segment_sentence_utf8(struct impl_segment_sentence_state* const state, type_codept c, it_in_utf8 first, it_end_utf8 last)
+bool inline_segment_sentence_utf16(struct impl_segment_sentence_state* const state, type_codept c, it_in_utf16 first, it_end_utf16 last)
+it_in_utf8 inline_segment_sentence_rev_utf8(it_in_utf8 first, it_in_utf8 pos, it_end_utf8 last)
+it_in_utf16 inline_segment_sentence_rev_utf16(it_in_utf16 first, it_in_utf16 pos, it_end_utf16 last)
+
+------
+impl_width.h
+
+size_t impl_display_width_utf8(it_in_utf8 first, it_end_utf8 last, size_t ambiguous_width)
+size_t impl_display_width_utf16(it_in_utf16 first, it_end_utf16 last, size_t ambiguous_width)
+
+------
 impl_locale.h
 
 type_codept impl_locate_from_tag(it_in_utf8 s, size_t size)

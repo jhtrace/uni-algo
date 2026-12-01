@@ -14,6 +14,7 @@ The uni-algo library API consists of the following parts:
 - **[uni_algo/ranges_norm.h](#anchor-ranges-norm)** - normalization ranges
 - **[uni_algo/ranges_grapheme.h](#anchor-ranges-grapheme)** - grapheme ranges
 - **[uni_algo/ranges_word.h](#anchor-ranges-word)** - word ranges
+- **[uni_algo/ranges_sentence.h](#anchor-ranges-sentence)** - sentence ranges
 - **[uni_algo/script.h](#anchor-script)** - code point script property
 - **[uni_algo/prop.h](#anchor-prop)** - code point properties
 - **[uni_algo/width.h](#anchor-width)** - display width
@@ -231,6 +232,24 @@ is_newline          - includes only new lines
 The algorithm uses [UAX #29: Unicode Text Segmentation -> Word Boundary Rules](https://unicode.org/reports/tr29/#Word_Boundaries)<br>
 `word_only` is a special case of UAX #29 that takes only words and skips all punctuation and such.<br>
 The word range supports cursor. For details see [doc/CURSOR.md](CURSOR.md)
+
+---
+
+<a id="anchor-ranges-sentence"></a>
+#### `uni_algo/ranges_sentence.h` - sentence ranges (requeries src/data.cpp)
+
+```
+una::views::sentence::utf8 - requires integral UTF-8 range produces UTF-8 std::string_view subranges of sentences
+```
+
+The algorithm uses [UAX #29: Unicode Text Segmentation -> Sentence Boundary Rules](https://unicode.org/reports/tr29/#Sentence_Boundaries)
+without tailoring, so the results are the same as other implementations of the default rules
+(it passes SentenceBreakTest.txt in both directions).<br>
+A sentence includes the spaces and the line break after it, for example `"Hello. World.\n"` is `"Hello. "` and `"World.\n"`.<br>
+Note that the default rules do not know about abbreviations: `"Mr. Smith"` is two sentences
+because a full stop followed by a space and an uppercase letter always ends a sentence,
+while `"etc. and"` is one sentence because the next word starts with a lowercase letter.<br>
+The sentence range supports cursor. For details see [doc/CURSOR.md](CURSOR.md)
 
 ---
 

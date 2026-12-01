@@ -123,6 +123,7 @@ if(DOWNLOAD_UNICODE_TEST_FILES)
         "ucd/NormalizationTest.txt"
         "ucd/auxiliary/GraphemeBreakTest.txt"
         "ucd/auxiliary/WordBreakTest.txt"
+        "ucd/auxiliary/SentenceBreakTest.txt"
         # Data files for code point properties and display width
         "ucd/EastAsianWidth.txt"
         "ucd/emoji/emoji-data.txt"

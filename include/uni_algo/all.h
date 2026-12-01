@@ -38,6 +38,10 @@
 #include "ranges_word.h"
 #endif
 
+#ifndef UNI_ALGO_DISABLE_SEGMENT_SENTENCE
+#include "ranges_sentence.h"
+#endif
+
 #if !defined(UNI_ALGO_DISABLE_PROP) && !defined(UNI_ALGO_DISABLE_SEGMENT_GRAPHEME)
 #include "width.h"
 #endif

@@ -31,6 +31,9 @@ UNI_ALGO_DISABLE_SEGMENT_GRAPHEME - Reserved for a wrapper. Can be used to disab
 impl_segment_word.h (data_segment_word.h)
 UNI_ALGO_DISABLE_SEGMENT_WORD - Reserved for a wrapper. Can be used to disable this module.
 
+impl_segment_sentence.h (data_segment_sentence.h)
+UNI_ALGO_DISABLE_SEGMENT_SENTENCE - Reserved for a wrapper. Can be used to disable this module.
+
 impl_width.h (no data, uses data of impl_prop.h and impl_segment_grapheme.h)
 DEPENDENCY: UNI_ALGO_DISABLE_PROP or UNI_ALGO_DISABLE_SEGMENT_GRAPHEME - The module cannot be used.
 

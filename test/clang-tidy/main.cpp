@@ -37,6 +37,7 @@
 #include "../../include/uni_algo/ranges_norm.h"
 #include "../../include/uni_algo/ranges_grapheme.h"
 #include "../../include/uni_algo/ranges_word.h"
+#include "../../include/uni_algo/ranges_sentence.h"
 #include "../../include/uni_algo/width.h"
 // Extensions
 #include "../../include/uni_algo/ext/ascii.h"
