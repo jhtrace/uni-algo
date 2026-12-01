@@ -1,0 +1,40 @@
+name: Benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['bench/**', 'include/**', 'src/**', '.github/workflows/bench.yml']
+  pull_request:
+    paths: ['bench/**', 'include/**', 'src/**', '.github/workflows/bench.yml']
+
+jobs:
+  # Checks that the benchmark still builds and runs, and that the report and
+  # charts can be generated. It runs each function only once per text, so the
+  # numbers it prints are not meaningful (CI machines are shared and noisy).
+  Bench:
+    name: Build and smoke-run the benchmark
+    runs-on: ubuntu-24.04
+    env:
+      BENCH_ROUNDS: 1
+      BENCH_MIN_TIME: 0.001
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the baseline is built from a tag
+      - name: Install ICU and matplotlib
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libicu-dev
+          python3 -m pip install --user matplotlib
+      - name: CMake
+        run: >
+          cmake -S bench -B bench/build -DCMAKE_BUILD_TYPE=Release
+          -DBENCH_LIBUNICODE=OFF -DBENCH_UNI_ALGO_BASELINE=v1.3.0
+      - name: Build
+        run: cmake --build bench/build -j4
+      - name: Run
+        run: bench/run.sh bench/build ${{runner.temp}}/bench-results
+      - name: Check output
+        run: python3 bench/check_results.py ${{runner.temp}}/bench-results

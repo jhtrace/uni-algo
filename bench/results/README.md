@@ -7,11 +7,12 @@ All speeds are MB/s of UTF-8 input (higher is better).
 
 ```
 date: 2026-12-01
-uni-algo: v1.3.1-20-g47c0107-dirty
+uni-algo: v1.4.1-dirty
 cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
 cores: 4
 os: Ubuntu 24.04.5 LTS (6.18.44-fc-v1045)
 BENCH_GC_SECTIONS: ON
+BENCH_UNI_ALGO_BASELINE: v1.3.0
 CMAKE_BUILD_TYPE: Release
 CMAKE_CXX_COMPILER: /usr/bin/c++
 CMAKE_CXX_FLAGS: 
@@ -26,248 +27,284 @@ ICU: 74.2
 
 ## Summary
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/vs-icu-dark.svg">
+  <img alt="uni-algo compared with ICU" src="charts/vs-icu.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/vs-small-dark.svg">
+  <img alt="uni-algo compared with utf8proc, cpp-unicodelib and libunicode" src="charts/vs-small.svg">
+</picture>
+
 Geometric mean over the 12 texts. "-" means the library has no such function.
 
 | Operation | uni-algo | ICU | simdutf | utf8proc | cpp-unicodelib | libunicode |
 |---|---:|---:|---:|---:|---:|---:|
-| validate | 1,821 | 1,090 | **18,368** | 581 | - | - |
-| utf8to16 | 990 | 442 | **3,960** | - | 241 | 701 |
-| utf8to32 | 892 | 578 | **2,759** | 439 | 396 | 630 |
-| nfc (from nfd) | **571** | 494 | - | 54 | 9 | 17 |
-| nfc (already nfc) | 641 | **796** | - | 51 | 8 | 16 |
-| nfd | **547** | 492 | - | 67 | 110 | 41 |
-| casefold | **962** | 287 | - | 62 | 117 | 40 |
-| uppercase | **943** | 191 | - | 121* | 94 | 49 |
-| grapheme count | **254** | 54 | - | 102 | 144 | 64 |
-| word boundaries | **181** | 41 | - | - | 94 | 94 |
-| sentence boundaries | **207** | 143 | - | - | 34 | - |
-| line breaks | **116** | 78 | - | - | - | - |
-| display width | **368** | - | - | 314 | - | 56 |
+| validate | 2,053 | 1,243 | **20,477** | 727 | - | - |
+| utf8to16 | 1,130 | 537 | **4,439** | - | 277 | 799 |
+| utf8to32 | 976 | 694 | **2,676** | 483 | 451 | 730 |
+| nfc (from nfd) | **662** | 658 | - | 59 | 10 | 19 |
+| nfc (already nfc) | 762 | **1,191** | - | 52 | 9 | 19 |
+| nfd | 639 | **683** | - | 80 | 136 | 45 |
+| casefold | **1,036** | 309 | - | 74 | 145 | 45 |
+| uppercase | **1,019** | 236 | - | 147* | 113 | 57 |
+| grapheme count | **290** | 62 | - | 132 | 167 | 71 |
+| word boundaries | **203** | 49 | - | - | 105 | 109 |
+| sentence boundaries | **225** | 163 | - | - | 39 | - |
+| line breaks | **136** | 91 | - | - | - | - |
+| display width | **428** | - | - | 387 | - | 69 |
 
 \* utf8proc: simple (one-to-one) uppercase mapping only, so it does less work than full uppercase.
+
+## Change since v1.3.0
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/speedup-dark.svg">
+  <img alt="uni-algo compared with uni-algo v1.3.0" src="charts/speedup.svg">
+</picture>
+
+The same benchmark built against the v1.3.0 release of uni-algo, with the same compiler
+and settings, in the same run. Speedup = this version / v1.3.0 (geometric mean).
+
+| Operation | v1.3.0 | this version | Speedup |
+|---|---:|---:|---:|
+| validate | 1,393 | 2,053 | 1.47x |
+| utf8to16 | 1,072 | 1,130 | 1.05x |
+| utf8to32 | 832 | 976 | 1.17x |
+| nfc (from nfd) | 481 | 662 | 1.38x |
+| nfc (already nfc) | 527 | 762 | 1.44x |
+| nfd | 527 | 639 | 1.21x |
+| casefold | 601 | 1,036 | 1.72x |
+| uppercase | 615 | 1,019 | 1.66x |
+| grapheme count | 187 | 290 | 1.55x |
+| word boundaries | 205 | 203 | 0.99x |
+| sentence boundaries | - | 225 | new |
+| line breaks | - | 136 | new |
+| display width | - | 428 | new |
 
 ## Per text
 
 ### validate
 
-| Text | uni-algo | ICU | simdutf | utf8proc |
-|---|---:|---:|---:|---:|
-| arabic | 955 | 790 | 18,134 | 503 |
-| chinese | 1,608 | 1,017 | 13,035 | 559 |
-| emoji | 1,652 | 1,451 | 13,946 | 1,179 |
-| english | 13,144 | 2,114 | 53,947 | 685 |
-| french | 2,744 | 1,326 | 18,973 | 571 |
-| german | 5,514 | 1,715 | 24,353 | 575 |
-| hindi | 1,052 | 864 | 16,421 | 530 |
-| japanese | 1,660 | 1,072 | 15,794 | 573 |
-| korean | 1,029 | 821 | 14,381 | 468 |
-| russian | 897 | 740 | 16,519 | 497 |
-| thai | 1,782 | 1,257 | 18,291 | 677 |
-| vietnamese | 914 | 707 | 15,931 | 416 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | simdutf | utf8proc |
+|---|---:|---:|---:|---:|---:|
+| arabic | 1,087 | 973 | 923 | 19,019 | 595 |
+| chinese | 1,775 | 1,311 | 915 | 16,980 | 673 |
+| emoji | 2,132 | 2,093 | 1,279 | 15,926 | 1,415 |
+| english | 15,194 | 2,928 | 2,869 | 52,858 | 934 |
+| french | 3,167 | 1,778 | 1,619 | 21,324 | 773 |
+| german | 5,771 | 2,162 | 2,057 | 25,174 | 839 |
+| hindi | 1,152 | 1,110 | 1,028 | 18,938 | 647 |
+| japanese | 1,779 | 1,315 | 1,239 | 17,477 | 714 |
+| korean | 1,164 | 916 | 940 | 17,491 | 552 |
+| russian | 970 | 933 | 870 | 17,724 | 598 |
+| thai | 2,071 | 1,644 | 1,488 | 20,172 | 811 |
+| vietnamese | 1,025 | 868 | 849 | 17,991 | 513 |
 
 ### utf8to16
 
-| Text | uni-algo | ICU | simdutf | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 792 | 352 | 3,988 | 153 | 582 |
-| chinese | 968 | 468 | 3,280 | 300 | 673 |
-| emoji | 1,023 | 375 | 2,839 | 348 | 517 |
-| english | 1,786 | 564 | 7,308 | 267 | 1,141 |
-| french | 1,151 | 535 | 5,011 | 140 | 994 |
-| german | 1,470 | 604 | 5,418 | 262 | 1,091 |
-| hindi | 834 | 433 | 3,453 | 278 | 596 |
-| japanese | 1,001 | 518 | 3,356 | 301 | 688 |
-| korean | 794 | 383 | 3,278 | 275 | 584 |
-| russian | 782 | 334 | 4,781 | 258 | 565 |
-| thai | 1,077 | 534 | 3,709 | 183 | 701 |
-| vietnamese | 675 | 320 | 2,996 | 227 | 594 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | simdutf | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 913 | 863 | 423 | 5,517 | 166 | 635 |
+| chinese | 1,095 | 1,014 | 560 | 3,671 | 348 | 743 |
+| emoji | 1,247 | 1,245 | 468 | 3,130 | 395 | 589 |
+| english | 1,904 | 1,880 | 790 | 7,658 | 322 | 1,384 |
+| french | 1,321 | 1,293 | 637 | 5,479 | 152 | 1,150 |
+| german | 1,684 | 1,588 | 728 | 5,812 | 318 | 1,295 |
+| hindi | 950 | 900 | 526 | 3,966 | 328 | 656 |
+| japanese | 1,147 | 1,060 | 600 | 3,834 | 358 | 754 |
+| korean | 914 | 827 | 467 | 3,740 | 325 | 635 |
+| russian | 862 | 784 | 371 | 5,177 | 297 | 629 |
+| thai | 1,203 | 1,168 | 686 | 3,816 | 200 | 902 |
+| vietnamese | 796 | 754 | 381 | 3,372 | 255 | 662 |
 
 ### utf8to32
 
-| Text | uni-algo | ICU | simdutf | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|---:|
-| arabic | 646 | 499 | 2,547 | 373 | 194 | 536 |
-| chinese | 944 | 506 | 2,623 | 436 | 497 | 594 |
-| emoji | 996 | 812 | 2,677 | 987 | 1,066 | 617 |
-| english | 1,464 | 768 | 3,810 | 388 | 516 | 1,010 |
-| french | 954 | 652 | 2,553 | 380 | 185 | 837 |
-| german | 1,556 | 743 | 3,293 | 444 | 475 | 952 |
-| hindi | 746 | 513 | 2,814 | 427 | 445 | 513 |
-| japanese | 1,016 | 627 | 2,630 | 466 | 499 | 586 |
-| korean | 781 | 529 | 2,563 | 388 | 432 | 523 |
-| russian | 646 | 493 | 2,581 | 378 | 410 | 504 |
-| thai | 899 | 653 | 2,822 | 479 | 231 | 597 |
-| vietnamese | 556 | 331 | 2,454 | 349 | 351 | 527 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | simdutf | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| arabic | 717 | 662 | 562 | 2,299 | 412 | 201 | 576 |
+| chinese | 1,095 | 849 | 688 | 2,643 | 474 | 566 | 691 |
+| emoji | 1,196 | 1,238 | 1,138 | 2,736 | 808 | 1,293 | 890 |
+| english | 1,492 | 1,075 | 879 | 3,126 | 510 | 622 | 1,180 |
+| french | 947 | 825 | 740 | 2,478 | 462 | 190 | 901 |
+| german | 1,731 | 1,177 | 793 | 3,334 | 496 | 576 | 1,075 |
+| hindi | 815 | 692 | 612 | 2,726 | 469 | 500 | 600 |
+| japanese | 1,130 | 811 | 696 | 2,673 | 515 | 600 | 737 |
+| korean | 932 | 757 | 602 | 2,607 | 430 | 498 | 581 |
+| russian | 663 | 673 | 545 | 2,488 | 398 | 459 | 566 |
+| thai | 944 | 842 | 766 | 2,650 | 557 | 251 | 725 |
+| vietnamese | 606 | 627 | 511 | 2,510 | 379 | 406 | 539 |
 
 ### nfc (from nfd)
 
-| Text | uni-algo | ICU | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 458 | 350 | 48 | 4 | 16 |
-| chinese | 662 | 830 | 54 | 10 | 17 |
-| emoji | 651 | 676 | 158 | 69 | 70 |
-| english | 1,158 | 1,538 | 43 | 4 | 12 |
-| french | 756 | 462 | 42 | 3 | 11 |
-| german | 952 | 709 | 43 | 7 | 11 |
-| hindi | 506 | 457 | 56 | 8 | 18 |
-| japanese | 580 | 457 | 54 | 12 | 17 |
-| korean | 309 | 308 | 62 | 19 | 22 |
-| russian | 449 | 504 | 47 | 7 | 15 |
-| thai | 548 | 734 | 61 | 6 | 19 |
-| vietnamese | 330 | 90 | 38 | 6 | 13 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 477 | 392 | 516 | 54 | 5 | 17 |
+| chinese | 758 | 511 | 964 | 60 | 12 | 19 |
+| emoji | 777 | 672 | 808 | 190 | 84 | 81 |
+| english | 1,522 | 689 | 2,225 | 47 | 5 | 13 |
+| french | 865 | 572 | 555 | 47 | 4 | 12 |
+| german | 1,200 | 664 | 962 | 48 | 8 | 13 |
+| hindi | 561 | 448 | 773 | 59 | 9 | 20 |
+| japanese | 654 | 495 | 552 | 59 | 13 | 19 |
+| korean | 355 | 322 | 371 | 64 | 23 | 25 |
+| russian | 519 | 399 | 600 | 48 | 8 | 17 |
+| thai | 630 | 478 | 935 | 64 | 7 | 20 |
+| vietnamese | 378 | 322 | 155 | 38 | 7 | 14 |
 
 ### nfc (already nfc)
 
-| Text | uni-algo | ICU | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 496 | 446 | 46 | 4 | 15 |
-| chinese | 674 | 649 | 53 | 10 | 17 |
-| emoji | 638 | 370 | 159 | 71 | 69 |
-| english | 1,149 | 1,240 | 43 | 4 | 12 |
-| french | 862 | 1,687 | 41 | 3 | 11 |
-| german | 1,001 | 1,726 | 42 | 7 | 11 |
-| hindi | 429 | 674 | 56 | 8 | 18 |
-| japanese | 695 | 716 | 51 | 11 | 16 |
-| korean | 540 | 690 | 44 | 13 | 15 |
-| russian | 472 | 612 | 44 | 7 | 15 |
-| thai | 560 | 818 | 60 | 6 | 19 |
-| vietnamese | 536 | 1,004 | 33 | 6 | 12 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 556 | 423 | 815 | 46 | 5 | 17 |
+| chinese | 771 | 545 | 1,083 | 45 | 11 | 20 |
+| emoji | 774 | 671 | 782 | 107 | 82 | 83 |
+| english | 1,396 | 681 | 2,703 | 43 | 5 | 14 |
+| french | 1,076 | 614 | 2,593 | 44 | 4 | 12 |
+| german | 1,324 | 656 | 2,388 | 49 | 7 | 13 |
+| hindi | 565 | 449 | 816 | 63 | 9 | 20 |
+| japanese | 797 | 559 | 1,114 | 58 | 11 | 18 |
+| korean | 629 | 480 | 870 | 50 | 15 | 17 |
+| russian | 542 | 419 | 780 | 52 | 8 | 16 |
+| thai | 622 | 474 | 977 | 58 | 7 | 21 |
+| vietnamese | 605 | 454 | 1,168 | 37 | 6 | 13 |
 
 ### nfd
 
-| Text | uni-algo | ICU | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 438 | 494 | 60 | 99 | 33 |
-| chinese | 660 | 618 | 69 | 116 | 41 |
-| emoji | 614 | 638 | 184 | 291 | 128 |
-| english | 1,162 | 1,119 | 58 | 110 | 36 |
-| french | 697 | 489 | 56 | 95 | 35 |
-| german | 891 | 740 | 58 | 102 | 36 |
-| hindi | 515 | 564 | 71 | 114 | 42 |
-| japanese | 563 | 519 | 68 | 108 | 39 |
-| korean | 267 | 121 | 57 | 84 | 36 |
-| russian | 439 | 523 | 64 | 103 | 37 |
-| thai | 531 | 680 | 78 | 116 | 41 |
-| vietnamese | 308 | 205 | 44 | 71 | 29 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 465 | 424 | 586 | 70 | 114 | 37 |
+| chinese | 737 | 612 | 1,092 | 80 | 143 | 46 |
+| emoji | 764 | 674 | 786 | 222 | 361 | 158 |
+| english | 1,530 | 888 | 2,424 | 74 | 140 | 40 |
+| french | 818 | 631 | 730 | 68 | 117 | 37 |
+| german | 1,136 | 800 | 1,244 | 72 | 132 | 39 |
+| hindi | 581 | 511 | 758 | 84 | 142 | 47 |
+| japanese | 659 | 542 | 680 | 80 | 138 | 44 |
+| korean | 314 | 280 | 153 | 67 | 100 | 41 |
+| russian | 468 | 447 | 650 | 75 | 125 | 41 |
+| thai | 641 | 539 | 866 | 89 | 153 | 44 |
+| vietnamese | 344 | 312 | 210 | 52 | 86 | 33 |
 
 ### casefold
 
-| Text | uni-algo | ICU | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 652 | 240 | 55 | 100 | 38 |
-| chinese | 910 | 245 | 56 | 110 | 39 |
-| emoji | 594 | 454 | 167 | 334 | 136 |
-| english | 3,848 | 296 | 54 | 107 | 32 |
-| french | 1,367 | 351 | 54 | 101 | 28 |
-| german | 2,966 | 329 | 53 | 102 | 31 |
-| hindi | 711 | 286 | 62 | 113 | 41 |
-| japanese | 932 | 318 | 61 | 106 | 39 |
-| korean | 699 | 255 | 54 | 110 | 36 |
-| russian | 552 | 178 | 55 | 103 | 34 |
-| thai | 838 | 325 | 69 | 124 | 44 |
-| vietnamese | 530 | 254 | 50 | 91 | 32 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 724 | 511 | 262 | 65 | 119 | 42 |
+| chinese | 972 | 615 | 302 | 68 | 137 | 43 |
+| emoji | 702 | 702 | 602 | 230 | 448 | 156 |
+| english | 3,911 | 737 | 319 | 66 | 141 | 34 |
+| french | 1,497 | 629 | 349 | 65 | 124 | 30 |
+| german | 2,582 | 723 | 330 | 64 | 124 | 36 |
+| hindi | 745 | 575 | 290 | 72 | 137 | 48 |
+| japanese | 991 | 636 | 333 | 72 | 143 | 47 |
+| korean | 792 | 531 | 272 | 61 | 136 | 42 |
+| russian | 628 | 493 | 192 | 65 | 120 | 38 |
+| thai | 915 | 654 | 328 | 80 | 148 | 49 |
+| vietnamese | 612 | 478 | 262 | 57 | 114 | 35 |
 
 ### uppercase
 
-| Text | uni-algo | ICU | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 651 | 234 | 117 | 83 | 45 |
-| chinese | 879 | 162 | 123 | 91 | 47 |
-| emoji | 582 | 621 | 327 | 314 | 157 |
-| english | 3,758 | 119 | 87 | 74 | 45 |
-| french | 1,298 | 114 | 86 | 68 | 38 |
-| german | 2,746 | 112 | 87 | 70 | 45 |
-| hindi | 693 | 189 | 132 | 100 | 49 |
-| japanese | 914 | 295 | 129 | 98 | 48 |
-| korean | 705 | 232 | 120 | 89 | 45 |
-| russian | 555 | 140 | 122 | 87 | 39 |
-| thai | 865 | 293 | 142 | 107 | 50 |
-| vietnamese | 518 | 124 | 91 | 70 | 40 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 703 | 522 | 271 | 148 | 94 | 49 |
+| chinese | 975 | 634 | 289 | 150 | 105 | 50 |
+| emoji | 710 | 703 | 737 | 394 | 423 | 180 |
+| english | 3,930 | 768 | 143 | 104 | 90 | 50 |
+| french | 1,356 | 666 | 136 | 103 | 81 | 43 |
+| german | 2,680 | 667 | 136 | 103 | 87 | 52 |
+| hindi | 721 | 583 | 307 | 164 | 116 | 57 |
+| japanese | 977 | 668 | 341 | 161 | 117 | 58 |
+| korean | 794 | 577 | 254 | 146 | 105 | 54 |
+| russian | 584 | 521 | 151 | 145 | 102 | 45 |
+| thai | 944 | 664 | 339 | 168 | 129 | 61 |
+| vietnamese | 582 | 477 | 145 | 112 | 83 | 47 |
 
 ### grapheme count
 
-| Text | uni-algo | ICU | utf8proc | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|---:|
-| arabic | 226 | 50 | 96 | 135 | 59 |
-| chinese | 268 | 54 | 99 | 157 | 63 |
-| emoji | 302 | 89 | 247 | 308 | 147 |
-| english | 294 | 52 | 83 | 125 | 52 |
-| french | 274 | 48 | 84 | 120 | 52 |
-| german | 279 | 49 | 81 | 126 | 52 |
-| hindi | 234 | 56 | 103 | 128 | 66 |
-| japanese | 273 | 57 | 102 | 162 | 64 |
-| korean | 223 | 54 | 98 | 119 | 61 |
-| russian | 213 | 51 | 103 | 138 | 60 |
-| thai | 251 | 60 | 110 | 151 | 69 |
-| vietnamese | 232 | 38 | 84 | 125 | 54 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | utf8proc | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|---:|
+| arabic | 247 | 168 | 58 | 126 | 158 | 65 |
+| chinese | 300 | 191 | 62 | 136 | 178 | 69 |
+| emoji | 345 | 352 | 106 | 294 | 342 | 174 |
+| english | 334 | 165 | 58 | 112 | 150 | 57 |
+| french | 310 | 162 | 55 | 108 | 144 | 57 |
+| german | 317 | 167 | 56 | 109 | 146 | 58 |
+| hindi | 270 | 189 | 63 | 127 | 144 | 76 |
+| japanese | 315 | 190 | 64 | 141 | 186 | 72 |
+| korean | 256 | 168 | 59 | 122 | 138 | 68 |
+| russian | 252 | 180 | 59 | 128 | 166 | 67 |
+| thai | 292 | 204 | 67 | 143 | 172 | 79 |
+| vietnamese | 261 | 162 | 48 | 109 | 143 | 60 |
 
 ### word boundaries
 
-| Text | uni-algo | ICU | cpp-unicodelib | libunicode |
-|---|---:|---:|---:|---:|
-| arabic | 167 | 36 | 82 | 88 |
-| chinese | 168 | 18 | 90 | 88 |
-| emoji | 475 | 84 | 239 | 244 |
-| english | 153 | 50 | 86 | 82 |
-| french | 153 | 50 | 81 | 82 |
-| german | 160 | 54 | 89 | 85 |
-| hindi | 177 | 60 | 91 | 95 |
-| japanese | 174 | 17 | 91 | 92 |
-| korean | 175 | 35 | 83 | 86 |
-| russian | 170 | 56 | 86 | 83 |
-| thai | 178 | 30 | 96 | 88 |
-| vietnamese | 149 | 47 | 72 | 77 |
+| Text | uni-algo | uni-algo v1.3.0 | ICU | cpp-unicodelib | libunicode |
+|---|---:|---:|---:|---:|---:|
+| arabic | 189 | 199 | 62 | 89 | 99 |
+| chinese | 184 | 188 | 22 | 101 | 100 |
+| emoji | 556 | 546 | 104 | 269 | 292 |
+| english | 172 | 170 | 62 | 98 | 93 |
+| french | 168 | 166 | 60 | 91 | 90 |
+| german | 178 | 171 | 64 | 99 | 96 |
+| hindi | 203 | 207 | 71 | 100 | 109 |
+| japanese | 192 | 197 | 19 | 102 | 106 |
+| korean | 192 | 192 | 39 | 95 | 99 |
+| russian | 192 | 203 | 63 | 95 | 102 |
+| thai | 202 | 213 | 35 | 108 | 114 |
+| vietnamese | 171 | 166 | 54 | 81 | 90 |
 
 ### sentence boundaries
 
 | Text | uni-algo | ICU | cpp-unicodelib |
 |---|---:|---:|---:|
-| arabic | 194 | 125 | 56 |
-| chinese | 204 | 141 | 56 |
-| emoji | 614 | 196 | 0 |
-| english | 162 | 154 | 47 |
-| french | 156 | 138 | 46 |
-| german | 162 | 139 | 49 |
-| hindi | 213 | 143 | 64 |
-| japanese | 220 | 146 | 61 |
-| korean | 192 | 138 | 58 |
-| russian | 195 | 126 | 56 |
-| thai | 225 | 166 | 69 |
-| vietnamese | 158 | 124 | 50 |
+| arabic | 216 | 140 | 65 |
+| chinese | 220 | 160 | 66 |
+| emoji | 703 | 229 | 0 |
+| english | 169 | 169 | 51 |
+| french | 170 | 161 | 54 |
+| german | 175 | 162 | 56 |
+| hindi | 237 | 166 | 72 |
+| japanese | 236 | 168 | 70 |
+| korean | 209 | 157 | 65 |
+| russian | 214 | 146 | 63 |
+| thai | 242 | 182 | 79 |
+| vietnamese | 170 | 139 | 56 |
 
 ### line breaks
 
 | Text | uni-algo | ICU |
 |---|---:|---:|
-| arabic | 114 | 88 |
-| chinese | 102 | 79 |
-| emoji | 227 | 88 |
-| english | 105 | 86 |
-| french | 106 | 78 |
-| german | 113 | 84 |
-| hindi | 117 | 105 |
-| japanese | 108 | 80 |
-| korean | 90 | 70 |
-| russian | 118 | 89 |
-| thai | 127 | 36 |
-| vietnamese | 108 | 74 |
+| arabic | 127 | 100 |
+| chinese | 120 | 91 |
+| emoji | 284 | 106 |
+| english | 128 | 95 |
+| french | 127 | 93 |
+| german | 132 | 96 |
+| hindi | 135 | 121 |
+| japanese | 122 | 92 |
+| korean | 112 | 83 |
+| russian | 130 | 107 |
+| thai | 146 | 43 |
+| vietnamese | 124 | 87 |
 
 ### display width
 
 | Text | uni-algo | utf8proc | libunicode |
 |---|---:|---:|---:|
-| arabic | 276 | 276 | 52 |
-| chinese | 366 | 307 | 56 |
-| emoji | 223 | 759 | 137 |
-| english | 994 | 282 | 46 |
-| french | 667 | 270 | 46 |
-| german | 747 | 278 | 45 |
-| hindi | 256 | 316 | 58 |
-| japanese | 358 | 324 | 57 |
-| korean | 278 | 276 | 55 |
-| russian | 245 | 283 | 54 |
-| thai | 265 | 356 | 61 |
-| vietnamese | 336 | 239 | 43 |
+| arabic | 323 | 345 | 63 |
+| chinese | 431 | 361 | 67 |
+| emoji | 250 | 898 | 162 |
+| english | 1,238 | 368 | 55 |
+| french | 778 | 346 | 55 |
+| german | 869 | 355 | 56 |
+| hindi | 275 | 369 | 72 |
+| japanese | 391 | 394 | 71 |
+| korean | 322 | 336 | 67 |
+| russian | 294 | 348 | 65 |
+| thai | 328 | 438 | 75 |
+| vietnamese | 395 | 300 | 58 |
 
 ## Binary size
 

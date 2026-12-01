@@ -53,6 +53,25 @@ target_link_libraries(bench_uni_algo PRIVATE uni-algo::uni-algo)
 bench_target(size_uni_algo size_uni_algo.cpp)
 target_link_libraries(size_uni_algo PRIVATE uni-algo::uni-algo)
 
+# An older uni-algo release, built from a tag of this repository with the same
+# settings, to measure the change between releases (bench_uni_algo_baseline).
+set(BENCH_UNI_ALGO_BASELINE "" CACHE STRING "uni-algo git tag to compare with, e.g. v1.3.0 (empty: off)")
+if(BENCH_UNI_ALGO_BASELINE)
+    FetchContent_Declare(uni_algo_baseline
+        GIT_REPOSITORY ${CMAKE_CURRENT_SOURCE_DIR}/..
+        GIT_TAG ${BENCH_UNI_ALGO_BASELINE})
+    FetchContent_GetProperties(uni_algo_baseline)
+    if(NOT uni_algo_baseline_POPULATED)
+        FetchContent_Populate(uni_algo_baseline)
+    endif()
+    add_library(uni_algo_baseline STATIC ${uni_algo_baseline_SOURCE_DIR}/src/data.cpp)
+    target_include_directories(uni_algo_baseline PUBLIC ${uni_algo_baseline_SOURCE_DIR}/include)
+    bench_target(bench_uni_algo_baseline bench_uni_algo.cpp)
+    target_link_libraries(bench_uni_algo_baseline PRIVATE uni_algo_baseline)
+    target_compile_definitions(bench_uni_algo_baseline PRIVATE
+        "BENCH_LIBRARY_NAME=\"uni-algo ${BENCH_UNI_ALGO_BASELINE}\"")
+endif()
+
 if(BENCH_ICU)
     find_package(ICU REQUIRED COMPONENTS uc i18n)
     bench_target(bench_icu bench_icu.cpp)

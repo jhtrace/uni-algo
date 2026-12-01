@@ -783,7 +783,29 @@ These algorithms are planned for future versions of the library. UCA is long-ter
 The `bench` folder compares uni-algo with ICU, simdutf, utf8proc, cpp-unicodelib and libunicode
 on texts in 12 languages: UTF-8 validation and conversion, normalization, case mapping,
 grapheme, word, sentence and line break segmentation, display width, and binary size. It includes the cases where uni-algo is slower.<br>
-Results: [bench/results](bench/results/README.md). Method and how to run it: [bench/README.md](bench/README.md).
+The charts below are from one run on a cloud VM (Xeon 2.1 GHz, GCC 13.3 -O3, ICU 74.2), geometric mean over the 12 texts.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/vs-icu-dark.svg">
+  <img alt="Speed of uni-algo relative to ICU for each operation" src="bench/results/charts/vs-icu.svg">
+</picture>
+
+- Faster than ICU at case mapping (3.4x-4.3x), grapheme and word segmentation (4.1x-4.7x),
+  sentence and line break segmentation (1.4x-1.5x) and UTF-8 validation and conversion (1.4x-2.1x).
+- ICU is about 1.6x faster at NFC normalization of text that is already in NFC. NFC from NFD is about even and ICU is 1.1x faster at NFD.
+- simdutf (SIMD) is 2.7x-10x faster at UTF-8 validation and conversion.
+- Faster than utf8proc, cpp-unicodelib and libunicode at every operation measured, and the smallest program
+  for NFC plus grapheme counting (196 KB of code and data against 352-524 KB).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/speedup-dark.svg">
+  <img alt="Speed of uni-algo 1.4.1 relative to 1.3.0 for each operation" src="bench/results/charts/speedup.svg">
+</picture>
+
+Version 1.4 is 1.2x-1.7x faster than 1.3 at validation, normalization, case mapping and grapheme clusters,
+up to about 5x on mostly ASCII text.
+
+Summary and notes: [bench/README.md](bench/README.md). Numbers for every text: [bench/results](bench/results/README.md).
 
 Older comparisons with ICU and WinAPI are in the `perf/result` folder.
 

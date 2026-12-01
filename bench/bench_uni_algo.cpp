@@ -9,13 +9,28 @@
 #include "uni_algo/case.h"
 #include "uni_algo/ranges_grapheme.h"
 #include "uni_algo/ranges_word.h"
-#include "uni_algo/ranges_sentence.h"
-#include "uni_algo/ranges_line_break.h"
-#include "uni_algo/width.h"
+// Sentence and line break segmentation and display width are new in 1.4.0;
+// skip them when this file is built against an older release (BENCH_UNI_ALGO_BASELINE)
+#if __has_include("uni_algo/ranges_sentence.h")
+#  include "uni_algo/ranges_sentence.h"
+#  define BENCH_HAS_SENTENCE
+#endif
+#if __has_include("uni_algo/ranges_line_break.h")
+#  include "uni_algo/ranges_line_break.h"
+#  define BENCH_HAS_LINE_BREAK
+#endif
+#if __has_include("uni_algo/width.h")
+#  include "uni_algo/width.h"
+#  define BENCH_HAS_WIDTH
+#endif
+
+#ifndef BENCH_LIBRARY_NAME
+#define BENCH_LIBRARY_NAME "uni-algo"
+#endif
 
 int main(int argc, char** argv)
 {
-    bench::runner b("uni-algo", argc, argv);
+    bench::runner b(BENCH_LIBRARY_NAME, argc, argv);
     using bench::input;
 
     b.run("validate", input::nfc, [](const std::string& s) {
@@ -39,17 +54,23 @@ int main(int argc, char** argv)
         for (auto it = v.begin(); it != v.end(); ++it) ++n;
         return n;
     });
+#ifdef BENCH_HAS_SENTENCE
     b.run("sentence boundaries", input::nfc, [](const std::string& s) {
         std::size_t n = 0;
         auto v = una::views::sentence::utf8(s);
         for (auto it = v.begin(); it != v.end(); ++it) ++n;
         return n;
     });
+#endif
+#ifdef BENCH_HAS_LINE_BREAK
     b.run("line breaks", input::nfc, [](const std::string& s) {
         std::size_t n = 0;
         auto v = una::views::line_break::utf8(s);
         for (auto it = v.begin(); it != v.end(); ++it) ++n;
         return n;
     });
+#endif
+#ifdef BENCH_HAS_WIDTH
     b.run("display width", input::nfc, [](const std::string& s) { return una::display_width_utf8(s); });
+#endif
 }

@@ -44,6 +44,8 @@ def main():
                 files.append(row["file"])
 
     libs = [l for l in LIBS if any((op, l) in speed for op in OPS)]
+    # An older uni-algo release (BENCH_UNI_ALGO_BASELINE), reported separately
+    baselines = sorted({lib for (_, lib) in speed if lib.startswith("uni-algo ")})
     lines = []
     w = lines.append
 
@@ -61,6 +63,14 @@ def main():
     w("")
     w("## Summary")
     w("")
+    for name, alt in (("vs-icu", "uni-algo compared with ICU"),
+                      ("vs-small", "uni-algo compared with utf8proc, cpp-unicodelib and libunicode")):
+        if os.path.exists(os.path.join(out, "charts", name + ".svg")):
+            w("<picture>")
+            w(f'  <source media="(prefers-color-scheme: dark)" srcset="charts/{name}-dark.svg">')
+            w(f'  <img alt="{alt}" src="charts/{name}.svg">')
+            w("</picture>")
+            w("")
     w("Geometric mean over the %d texts. \"-\" means the library has no such function." % len(files))
     w("")
     w("| Operation | " + " | ".join(libs) + " |")
@@ -85,10 +95,34 @@ def main():
         w("\\* utf8proc: simple (one-to-one) uppercase mapping only, so it does less work than full uppercase.")
         w("")
 
+    for base in baselines:
+        w("## Change since " + base[len("uni-algo "):])
+        w("")
+        if os.path.exists(os.path.join(out, "charts", "speedup.svg")):
+            w("<picture>")
+            w('  <source media="(prefers-color-scheme: dark)" srcset="charts/speedup-dark.svg">')
+            w(f'  <img alt="uni-algo compared with {base}" src="charts/speedup.svg">')
+            w("</picture>")
+            w("")
+        w("The same benchmark built against the %s release of uni-algo, with the same compiler" % base[len("uni-algo "):])
+        w("and settings, in the same run. Speedup = this version / %s (geometric mean)." % base[len("uni-algo "):])
+        w("")
+        w("| Operation | %s | this version | Speedup |" % base[len("uni-algo "):])
+        w("|---|---:|---:|---:|")
+        for op in OPS:
+            if (op, base) not in speed:
+                if (op, "uni-algo") in speed:
+                    w(f"| {op} | - | {fmt(geomean(list(speed[(op, 'uni-algo')].values())))} | new |")
+                continue
+            old_v = geomean(list(speed[(op, base)].values()))
+            new_v = geomean(list(speed[(op, "uni-algo")].values()))
+            w(f"| {op} | {fmt(old_v)} | {fmt(new_v)} | {new_v / old_v:.2f}x |")
+        w("")
+
     w("## Per text")
     w("")
     for op in OPS:
-        op_libs = [l for l in libs if (op, l) in speed]
+        op_libs = [l for l in libs[:1] + baselines + libs[1:] if (op, l) in speed]
         if not op_libs:
             continue
         w(f"### {op}")

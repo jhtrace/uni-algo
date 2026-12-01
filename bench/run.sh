@@ -26,7 +26,7 @@ for f in $FILES; do INPUTS="$INPUTS $DATA/$f.txt"; done
 "$BUILD/make_inputs" $INPUTS
 
 echo "library,operation,file,mb_per_s,checksum" > "$OUT/results.csv"
-for lib in uni_algo icu simdutf utf8proc cpp_unicodelib libunicode; do
+for lib in uni_algo uni_algo_baseline icu simdutf utf8proc cpp_unicodelib libunicode; do
     exe="$BUILD/bench_$lib"
     if [ -x "$exe" ]; then
         echo "Running $lib..."
@@ -53,11 +53,16 @@ done
     echo "cpu: $(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2- | sed 's/^ //')"
     echo "cores: $(nproc 2>/dev/null || echo unknown)"
     echo "os: $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME" || uname -s) ($(uname -r))"
-    grep -E '^CMAKE_CXX_COMPILER:|^CMAKE_BUILD_TYPE:|^CMAKE_CXX_FLAGS:|^CMAKE_CXX_FLAGS_RELEASE:|^BENCH_GC_SECTIONS:' "$BUILD/CMakeCache.txt" | sed 's/:[A-Z]*=/: /'
+    grep -E '^CMAKE_CXX_COMPILER:|^CMAKE_BUILD_TYPE:|^CMAKE_CXX_FLAGS:|^CMAKE_CXX_FLAGS_RELEASE:|^BENCH_GC_SECTIONS:|^BENCH_UNI_ALGO_BASELINE:' "$BUILD/CMakeCache.txt" | sed 's/:[A-Z]*=/: /'
     echo "compiler version: $($(grep '^CMAKE_CXX_COMPILER:' "$BUILD/CMakeCache.txt" | cut -d= -f2) --version | head -1)"
     sed -n 's/^set(BENCH_\([A-Z0-9_]*\)_TAG \(.*\))$/\1: \2/p' "$HERE/CMakeLists.txt"
     echo "ICU: $(pkg-config --modversion icu-uc 2>/dev/null || echo unknown)"
 } > "$OUT/environment.txt"
 
 python3 "$HERE/report.py" "$OUT"
+if python3 -c "import matplotlib" 2>/dev/null; then
+    python3 "$HERE/charts.py" "$OUT"
+else
+    echo "matplotlib not found, charts not drawn (pip install matplotlib)"
+fi
 echo "Results written to $OUT"

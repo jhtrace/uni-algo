@@ -10,36 +10,56 @@ this project a baseline to improve on. The comparison includes the cases where
 uni-algo is slower, and the notes below describe where the libraries do
 different amounts of work.
 
-## Summary (2026-12-01, uni-algo 1.3.1 with the unreleased changes, GCC 13 -O3, Xeon 2.1 GHz VM)
+## Summary (2026-12-01, uni-algo 1.4.1, GCC 13.3 -O3, Xeon 2.1 GHz VM, ICU 74.2)
 
-Where uni-algo is slower:
+All ratios are geometric means over the twelve texts, from one run in which every
+library, including the older uni-algo release, was measured on the same machine.
 
-- **UTF-8 validation and conversion**: simdutf is about 10x faster at validation,
-  4x faster at conversion to UTF-16 and 3x faster at conversion to UTF-32. It uses SIMD instructions; uni-algo is
-  portable scalar code that handles runs of ASCII 8 bytes at a time. uni-algo is about 1.7x faster than ICU
-  at validation (6x on English), 2.2x at UTF-8 to UTF-16 and 1.5x at UTF-8 to UTF-32.
-- **Normalization**: ICU is 1.24x faster for NFC of text that is already NFC (about 1.7x on German
-  and 2x on French, where ICU skips quickly over text that cannot change). uni-algo is about 1.16x faster
-  at NFC from NFD and 1.1x at NFD.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/charts/speedup-dark.svg">
+  <img alt="Speed of uni-algo 1.4.1 relative to 1.3.0 for each operation" src="results/charts/speedup.svg">
+</picture>
 
-Where uni-algo is faster:
+**Compared with uni-algo 1.3.0** (built from the tag with the same settings):
+case folding and uppercase are about 1.7x faster, grapheme clusters 1.55x,
+UTF-8 validation 1.5x, NFC 1.4x (both from NFD and on text that is already NFC),
+NFD 1.2x and UTF-8 to UTF-32 1.2x. Text that is mostly ASCII gains the most:
+on English, validation, case folding and uppercase are about 5x faster and NFC 2x.
+UTF-8 to UTF-16 and word boundaries did not change (the differences are within the
+noise between runs). Sentence and line break segmentation and display width are new in 1.4.0.
 
-- **Case mapping**: about 3.3x faster than ICU at case folding and 4.9x at uppercase
-  (9x or more on English and German, where most of the text is ASCII).
-- **Segmentation**: about 4.7x faster than ICU at counting grapheme clusters and about 4.5x
-  at word boundaries (3x on English, French and German; ICU does more work for Thai, Chinese and Japanese,
-  see the notes below). Sentence boundaries are about 1.4x faster than ICU and 6x faster than
-  cpp-unicodelib, which finds the same boundaries on every text. Line breaks (UAX #14) are about 1.5x
-  faster than ICU (1.1x-1.45x on most texts; ICU uses a dictionary for Thai, see the notes); none of the
-  other small libraries has line breaking.
-- **Display width**: about 6.6x faster than libunicode and 1.2x faster than utf8proc, which
-  sums code point widths without looking at grapheme clusters.
-- Among the small libraries (utf8proc, cpp-unicodelib, libunicode) it was the fastest in
-  every operation measured, with the largest margins in NFC normalization (4x or more on every text).
-- **Size**: the smallest program for NFC plus grapheme counting, 196 KB of code and data,
-  against 352-524 KB for the other small libraries. This needs `--gc-sections` (see the notes).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/charts/vs-icu-dark.svg">
+  <img alt="Speed of uni-algo relative to ICU for each operation" src="results/charts/vs-icu.svg">
+</picture>
+
+**Compared with ICU**, uni-algo is faster at case mapping (3.4x case folding, 4.3x uppercase),
+segmentation (4.7x grapheme clusters, 4.1x word boundaries, 1.4x sentence boundaries,
+1.5x line breaks) and UTF-8 validation and conversion (1.4x-2.1x).
+ICU is faster at normalization of text that is already NFC, by about 1.6x
+(2.4x on French, 1.9x on English and Vietnamese): it skips quickly over text that cannot change.
+NFC from NFD is about even overall and ICU is about 1.1x faster at NFD, but both depend on the
+language: for NFC from NFD uni-algo is faster on French, German, Japanese and Vietnamese,
+and ICU on English, Thai and Hindi.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/charts/vs-small-dark.svg">
+  <img alt="Speed of uni-algo relative to the fastest of utf8proc, cpp-unicodelib and libunicode" src="results/charts/vs-small.svg">
+</picture>
+
+**Compared with the other small libraries** (utf8proc, cpp-unicodelib, libunicode), uni-algo was the
+fastest at every operation, from about 1.1x (display width against utf8proc, which sums code point widths
+without looking at grapheme clusters, so it does less work and is faster on emoji) to 11x-15x (NFC against utf8proc).
+It also builds the smallest program for NFC plus grapheme counting: 196 KB of code and data against
+352-524 KB (this needs `--gc-sections`, see the notes).
+
+**Where uni-algo is slower**: besides NFC on already normalized text (ICU, above), simdutf is
+about 10x faster at UTF-8 validation, 3.9x at conversion to UTF-16 and 2.7x at conversion to UTF-32.
+It uses SIMD instructions; uni-algo is portable scalar code that handles runs of ASCII 8 bytes at a time.
 
 Exact numbers for every text: [results/README.md](results/README.md).
+Earlier versions of this summary said uni-algo was about 1.15x faster than ICU at NFC from NFD
+and NFD; in this run, with every library measured together, those two are even or slightly in ICU's favour.
 
 ## Libraries
 
@@ -115,13 +135,14 @@ geometric mean over the twelve texts.
 - Everything is built with `-ffunction-sections -fdata-sections` and linked with
   `--gc-sections` (CMake option `BENCH_GC_SECTIONS`, on by default). This matters for
   uni-algo's size: it keeps all its tables in one object file, so without these flags the
-  linker keeps every table and the same program is 726 KB (utf8proc 355 KB,
+  linker keeps every table and the same program is 839 KB (utf8proc 355 KB,
   cpp-unicodelib 352 KB, libunicode 5.7 MB).
 - The libraries implement different Unicode versions (see the table above), which can change
   a few results, for example grapheme boundaries in Indic scripts.
-- Results come from one machine, a cloud VM. Between two runs some numbers moved by up to 10%,
-  and different ratios on other CPUs and compilers. Please run it yourself before relying
-  on a number.
+- Results come from one machine, a cloud VM. Between two full runs most numbers moved by less than 5%,
+  but some moved by up to 13% (uni-algo's UTF-8 to UTF-16, ICU's word and line breaks).
+  Expect different ratios on other CPUs and compilers, and please run it yourself before
+  relying on a number.
 
 ## Running it
 
@@ -139,8 +160,14 @@ bench/run.sh
 rewrites `bench/results/` (CSV files plus the generated `README.md`).
 To write somewhere else: `bench/run.sh <build-dir> <out-dir>`.
 
+`run.sh` also draws the charts in `results/charts/` when matplotlib is installed
+(`pip install matplotlib`), and `check_results.py` checks the output (CI runs both).
+
 Options:
 
+- `-DBENCH_UNI_ALGO_BASELINE=v1.3.0` also builds the same benchmark against an older release
+  (any tag of this repository) as `bench_uni_algo_baseline`. The results page then shows the change
+  between the two versions, and `check_results.py` checks that both give the same results.
 - `-DBENCH_ICU=OFF`, `-DBENCH_SIMDUTF=OFF`, `-DBENCH_UTF8PROC=OFF`,
   `-DBENCH_CPP_UNICODELIB=OFF`, `-DBENCH_LIBUNICODE=OFF` skip a library.
 - libunicode downloads the Unicode Character Database from unicode.org while it builds.

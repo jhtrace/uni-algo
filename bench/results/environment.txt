@@ -1,9 +1,10 @@
 date: 2026-12-01
-uni-algo: v1.3.1-20-g47c0107-dirty
+uni-algo: v1.4.1-dirty
 cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
 cores: 4
 os: Ubuntu 24.04.5 LTS (6.18.44-fc-v1045)
 BENCH_GC_SECTIONS: ON
+BENCH_UNI_ALGO_BASELINE: v1.3.0
 CMAKE_BUILD_TYPE: Release
 CMAKE_CXX_COMPILER: /usr/bin/c++
 CMAKE_CXX_FLAGS: 
