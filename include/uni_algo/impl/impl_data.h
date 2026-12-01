@@ -46,4 +46,9 @@
 #include "data/data_segment_sentence.h"
 #endif
 
+#ifndef UNI_ALGO_DISABLE_SEGMENT_LINE_BREAK
+#include "data/extern_segment_line_break.h"
+#include "data/data_segment_line_break.h"
+#endif
+
 #include "internal_undefs.h"

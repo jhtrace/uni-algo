@@ -1835,19 +1835,11 @@ static void new_generator_prop2_binary(std::map<uint32_t, uint32_t>& map, const 
     }
 }
 
-static void new_generator_prop2(const std::string& file1, const std::string& file2)
+static void new_generator_east_asian_width(std::map<uint32_t, uint32_t>& map)
 {
-    // Second table of the Code Point Properties module.
-    // Bits 0-2: East_Asian_Width (EastAsianWidth.txt)
-    //   0 = N (Neutral), 1 = A (Ambiguous), 2 = H (Halfwidth), 3 = W (Wide), 4 = F (Fullwidth), 5 = Na (Narrow)
-    // Bits 3-15: binary properties, see impl_prop.h
-
-    const uint32_t maxmap = 0x10FFFF; // Do not change!
-
-    std::map<uint32_t, uint32_t> map;
-
-    for (uint32_t i = 0; i <= maxmap; ++i)
-        map[i] = 0;
+    // Sets East_Asian_Width values in map:
+    // 0 = N (Neutral), 1 = A (Ambiguous), 2 = H (Halfwidth), 3 = W (Wide), 4 = F (Fullwidth), 5 = Na (Narrow)
+    // Used by the Code Point Properties and the Line Breaking modules.
 
     // https://www.unicode.org/reports/tr44/#EastAsianWidth.txt
     // All code points that are not listed explicitly are N except the ranges below that default to W.
@@ -1893,8 +1885,23 @@ static void new_generator_prop2(const std::string& file1, const std::string& fil
         for (uint32_t i = c1; i <= c2; ++i)
             map.at(i) = ea;
     }
+}
 
-    input.close();
+static void new_generator_prop2(const std::string& file1, const std::string& file2)
+{
+    // Second table of the Code Point Properties module.
+    // Bits 0-2: East_Asian_Width (EastAsianWidth.txt)
+    //   0 = N (Neutral), 1 = A (Ambiguous), 2 = H (Halfwidth), 3 = W (Wide), 4 = F (Fullwidth), 5 = Na (Narrow)
+    // Bits 3-15: binary properties, see impl_prop.h
+
+    const uint32_t maxmap = 0x10FFFF; // Do not change!
+
+    std::map<uint32_t, uint32_t> map;
+
+    for (uint32_t i = 0; i <= maxmap; ++i)
+        map[i] = 0;
+
+    new_generator_east_asian_width(map);
 
     // https://www.unicode.org/reports/tr51/#Emoji_Properties
     new_generator_prop2_binary(map, "emoji-data.txt", "Emoji",                 1 << 3);
@@ -1914,6 +1921,166 @@ static void new_generator_prop2(const std::string& file1, const std::string& fil
     new_generator_prop2_binary(map, "PropList.txt", "Hex_Digit",                    1 << 15);
 
     new_generator_output(file1, file2, 8, 16, true, map);
+}
+
+static void new_generator_general_category(std::map<uint32_t, uint32_t>& map)
+{
+    // Sets General_Category values in map as two characters: ('L' << 8) | 'u' for Lu etc.
+    // Code points that are not listed in UnicodeData.txt are Cn.
+    std::ifstream input("UnicodeData.txt", std::ios::binary);
+    ASSERTX(input.is_open());
+
+    for (auto& m : map)
+        m.second = ('C' << 8) | 'n';
+
+    uint32_t range_first = 0;
+    std::string line;
+    while (std::getline(input, line))
+    {
+        std::size_t semicolon1 = line.find(';');
+        if (semicolon1 == std::string::npos)
+            continue;
+        std::size_t semicolon2 = line.find(';', semicolon1 + 1);
+        ASSERTX(semicolon2 != std::string::npos && line.size() > semicolon2 + 2);
+
+        const uint32_t c = (uint32_t)strtoul(line.c_str(), 0, 16);
+        const uint32_t gc = ((uint32_t)line[semicolon2 + 1] << 8) | (uint32_t)line[semicolon2 + 2];
+
+        if (line.find(", First>;") != std::string::npos)
+        {
+            range_first = c;
+            continue;
+        }
+        uint32_t c1 = c;
+        if (line.find(", Last>;") != std::string::npos)
+            c1 = range_first;
+
+        for (uint32_t i = c1; i <= c; ++i)
+            map.at(i) = gc;
+    }
+}
+
+static void new_generator_segment_line_break(const std::string& file1, const std::string& file2)
+{
+    // https://www.unicode.org/reports/tr14/
+    // Bits 0-5: Line_Break class with the default resolution of LB1 and the classes that the rules
+    //           need split by General_Category, see prop_LB_* in impl_segment_line_break.h
+    // Bit 6:    East_Asian_Width is F, W or H (EastAsian in the rules LB19a and LB30)
+    // Bit 7:    Extended_Pictographic and General_Category is Cn (LB30b)
+
+    const uint32_t maxmap = 0x10FFFF; // Do not change!
+
+    std::map<uint32_t, uint32_t> gc;
+    std::map<uint32_t, uint32_t> ea;
+    std::map<uint32_t, uint32_t> ep;
+    std::map<uint32_t, uint32_t> map;
+
+    for (uint32_t i = 0; i <= maxmap; ++i)
+    {
+        gc[i] = 0;
+        ea[i] = 0;
+        ep[i] = 0;
+        map[i] = 0; // AL (default XX is resolved to AL by LB1)
+    }
+
+    new_generator_general_category(gc);
+    new_generator_east_asian_width(ea);
+    new_generator_prop2_binary(ep, "emoji-data.txt", "Extended_Pictographic", 1);
+
+    std::ifstream input("LineBreak.txt", std::ios::binary);
+    ASSERTX(input.is_open());
+
+    std::string line;
+    while (std::getline(input, line))
+    {
+        std::size_t hash = line.find('#');
+        if (hash != std::string::npos)
+            line.erase(hash);
+        std::size_t semicolon = line.find(';');
+        if (semicolon == std::string::npos)
+            continue;
+
+        std::string value = line.substr(semicolon + 1);
+        value.erase(0, value.find_first_not_of(" \t"));
+        value.erase(value.find_last_not_of(" \t\r") + 1);
+
+        uint32_t c1 = (uint32_t)strtoul(line.c_str(), 0, 16);
+        uint32_t c2 = c1;
+        std::size_t dots = line.find("..");
+        if (dots != std::string::npos && dots < semicolon)
+            c2 = (uint32_t)strtoul(line.c_str()+dots+2, 0, 16);
+
+        for (uint32_t i = c1; i <= c2; ++i)
+        {
+            const uint32_t g = gc.at(i);
+
+            // Must be the same as prop_LB_* in impl_segment_line_break.h
+            uint32_t prop = 0;
+            if      (value == "AL")  prop = 0;
+            else if (value == "AI")  prop = 0;  // LB1: AI -> AL
+            else if (value == "SG")  prop = 0;  // LB1: SG -> AL
+            else if (value == "XX")  prop = 0;  // LB1: XX -> AL
+            else if (value == "SA")  prop = (g == (('M' << 8) | 'n') || g == (('M' << 8) | 'c')) ? 7 : 0; // LB1: SA -> CM or AL
+            else if (value == "BK")  prop = 1;
+            else if (value == "CR")  prop = 2;
+            else if (value == "LF")  prop = 3;
+            else if (value == "NL")  prop = 4;
+            else if (value == "SP")  prop = 5;
+            else if (value == "ZW")  prop = 6;
+            else if (value == "CM")  prop = 7;
+            else if (value == "ZWJ") prop = 8;
+            else if (value == "WJ")  prop = 9;
+            else if (value == "GL")  prop = 10;
+            else if (value == "EX")  prop = 11;
+            else if (value == "CL")  prop = 12;
+            else if (value == "CP")  prop = 13;
+            else if (value == "SY")  prop = 14;
+            else if (value == "OP")  prop = 15;
+            else if (value == "QU")  prop = (g == (('P' << 8) | 'i')) ? 17 : (g == (('P' << 8) | 'f')) ? 18 : 16;
+            else if (value == "IS")  prop = 19;
+            else if (value == "NS")  prop = 20;
+            else if (value == "CJ")  prop = 20; // LB1: CJ -> NS
+            else if (value == "B2")  prop = 21;
+            else if (value == "CB")  prop = 22;
+            else if (value == "HY")  prop = 23;
+            else if (value == "HH")  prop = 24;
+            else if (value == "BA")  prop = 25;
+            else if (value == "BB")  prop = 26;
+            else if (value == "HL")  prop = 27;
+            else if (value == "IN")  prop = 28;
+            else if (value == "NU")  prop = 29;
+            else if (value == "PR")  prop = 30;
+            else if (value == "PO")  prop = 31;
+            else if (value == "ID")  prop = 32;
+            else if (value == "EB")  prop = 33;
+            else if (value == "EM")  prop = 34;
+            else if (value == "JL")  prop = 35;
+            else if (value == "JV")  prop = 36;
+            else if (value == "JT")  prop = 37;
+            else if (value == "H2")  prop = 38;
+            else if (value == "H3")  prop = 39;
+            else if (value == "AK")  prop = 40;
+            else if (value == "AP")  prop = 41;
+            else if (value == "AS")  prop = 42;
+            else if (value == "VF")  prop = 43;
+            else if (value == "VI")  prop = 44;
+            else if (value == "RI")  prop = 45;
+            else ASSERTX(false); // New Line_Break value, add it here and to impl_segment_line_break.h
+
+            map.at(i) = prop;
+        }
+    }
+
+    for (uint32_t i = 0; i <= maxmap; ++i)
+    {
+        const uint32_t e = ea.at(i);
+        if (e == 2 || e == 3 || e == 4) // H, W, F
+            map.at(i) |= 1 << 6;
+        if (ep.at(i) && gc.at(i) == (('C' << 8) | 'n'))
+            map.at(i) |= 1 << 7;
+    }
+
+    new_generator_output(file1, file2, 8, 8, true, map);
 }
 
 static void new_generator_case_locale(const std::string& file1, const std::string& file2)
@@ -2267,6 +2434,7 @@ static void new_generator()
     // PropertyValueAliases.txt
     // EastAsianWidth.txt
     // SentenceBreakProperty.txt
+    // LineBreak.txt
 
     // Download from:
     // Latest Unicode version:
@@ -2306,6 +2474,7 @@ static void new_generator()
     new_generator_segment_grapheme("new_stage1_segment_grapheme.txt", "new_stage2_segment_grapheme.txt");
     new_generator_segment_word("new_stage1_segment_word.txt", "new_stage2_segment_word.txt");
     new_generator_segment_sentence("new_stage1_segment_sentence.txt", "new_stage2_segment_sentence.txt");
+    new_generator_segment_line_break("new_stage1_segment_line_break.txt", "new_stage2_segment_line_break.txt");
 
     new_generator_script("new_stage1_script.txt", "new_stage2_script.txt", "new_stage3_script.txt");
     new_generator_script_ext("new_stage1_script_ext.txt", "new_stage2_script_ext.txt", "new_stage3_script_ext.txt");
@@ -2492,6 +2661,26 @@ static void new_merger()
 
     output1.open("data_segment_sentence.h");
     output2.open("extern_segment_sentence.h");
+    ASSERTX(output1.is_open() && output2.is_open());
+    output1 << data1;
+    output2 << data2;
+
+    input1.close(); output1.close();
+    input2.close(); output2.close();
+
+    input1.open("data_segment_line_break.h_blank");
+    input2.open("extern_segment_line_break.h_blank");
+    ASSERTX(input1.is_open() && input2.is_open());
+
+    data1 = std::string(std::istreambuf_iterator<char>(input1), std::istreambuf_iterator<char>());
+    data2 = std::string(std::istreambuf_iterator<char>(input2), std::istreambuf_iterator<char>());
+
+    new_merger_replace_string(data1, data2, "new_stage1_segment_line_break.txt");
+    new_merger_replace_string(data1, data2, "new_stage2_segment_line_break.txt");
+    new_merger_add_header(data1, data2);
+
+    output1.open("data_segment_line_break.h");
+    output2.open("extern_segment_line_break.h");
     ASSERTX(output1.is_open() && output2.is_open());
     output1 << data1;
     output2 << data2;

@@ -1,0 +1,9 @@
+UNI_ALGO_IMPL_NAMESPACE_BEGIN
+
+uaix_const_data uaix_data_array(unsigned char, stage1_segment_line_break, new_stage1_segment_line_break.111) = {
+new_stage1_segment_line_break.txt};
+
+uaix_const_data uaix_data_array(unsigned char, stage2_segment_line_break, new_stage2_segment_line_break.111) = {
+new_stage2_segment_line_break.txt};
+
+UNI_ALGO_IMPL_NAMESPACE_END
