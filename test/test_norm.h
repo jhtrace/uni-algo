@@ -948,6 +948,54 @@ test_constexpr bool test_norm_composition_chain()
     return true;
 }
 
+test_constexpr bool test_norm_ascii_fast_path()
+{
+    // ASCII code points are copied as is by a separate loop, but the last one
+    // must still compose or reorder with the next code points, test the boundaries.
+    // Ranges use another implementation so they are used as a reference too.
+
+    const std::u32string strs[] = {
+        U"abc",
+        U"e\x0301",
+        U"abce\x0301xyz",
+        U"abc\x0301\x0327xyz",
+        U"\x00E9\x0327xyz",
+        U"\x00C5x\x0301y",
+        U"A\x030A\x0301\x0323z",
+        U"\x1100\x1161\x11A8" U"abc\x1100\x1161",
+        U"\x0FB2\x0F80\x0F81z",
+        U"x\x00A8\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301"
+        U"\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301\x0301y",
+        U"\x044F\x0306 \x0439z\x0308",
+        U"\U0001611Eab\U0001611E\U0001611F",
+    };
+
+    for (const std::u32string& str : strs)
+    {
+        const std::string str8 = una::utf32to8(str);
+        const std::u16string str16 = una::utf32to16u(str);
+
+        TESTX(una::norm::to_nfc_utf8(str8) == to_nfc_utf8(str8));
+        TESTX(una::norm::to_nfd_utf8(str8) == to_nfd_utf8(str8));
+        TESTX(una::norm::to_nfkc_utf8(str8) == to_nfkc_utf8(str8));
+        TESTX(una::norm::to_nfkd_utf8(str8) == to_nfkd_utf8(str8));
+        TESTX(una::norm::to_nfc_utf16(str16) == to_nfc_utf16(str16));
+        TESTX(una::norm::to_nfd_utf16(str16) == to_nfd_utf16(str16));
+        TESTX(una::norm::to_nfkc_utf16(str16) == to_nfkc_utf16(str16));
+        TESTX(una::norm::to_nfkd_utf16(str16) == to_nfkd_utf16(str16));
+    }
+
+    TESTX(una::norm::to_nfc_utf8("abce\xCC\x81xyz") == "abc\xC3\xA9xyz");
+    TESTX(una::norm::to_nfc_utf16(u"abce\x0301xyz") == u"abc\x00E9xyz");
+    TESTX(una::norm::to_nfd_utf8("abc\xC3\xA9xyz") == "abce\xCC\x81xyz");
+    TESTX(una::norm::to_nfc_utf8("a\xCC\xA7\xCC\x81z") == "\xC3\xA1\xCC\xA7z");
+    TESTX(una::norm::to_nfc_utf8("e\xCC\x81\xCC\xA7") == "\xC8\xA9\xCC\x81");
+    TESTX(una::norm::to_unaccent_utf8("abce\xCC\x81xyz") == "abcexyz");
+    TESTX(una::norm::to_unaccent_utf16(u"abc\x00E9xyz") == u"abcexyz");
+
+    return true;
+}
+
 test_constexpr std::string to_nfc_utf8(std::string_view str)
 {
     return str | una::views::utf8 | una::views::norm::nfc | una::ranges::to_utf8<std::string>();

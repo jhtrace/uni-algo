@@ -828,6 +828,151 @@ uaix_static void norm_proc_buffer(struct norm_buffer* const buffer, struct norm_
     m->last_qc = 0;
 }
 
+/* The fast loop of all normalization functions.
+ * Precondition: m->size <= 1, so the buffer is empty or has only one code point.
+ * It reads code points while they have Quick_Check=Yes and Canonical_Combining_Class=0
+ * and writes them to the result, but always keeps the last one in the buffer because
+ * it can still be composed or reordered with the next code point.
+ * Returns true if the code point in codepoint must be processed by the slow loop
+ * (the buffer and the count of non-starters are up to date then) and false at the end of the data.
+ * ASCII is processed separately in a tighter loop because ASCII code points have
+ * Quick_Check=Yes, Canonical_Combining_Class=0 and no non-starters in NFKD in all normalization forms.
+ */
+
+#ifdef __cplusplus
+template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8>
+#endif
+uaix_always_inline_tmpl
+uaix_static bool norm_fast_utf8(it_in_utf8* const first, it_end_utf8 last, it_out_utf8* const result,
+                                struct norm_buffer* const buffer, struct norm_multi* const m,
+                                type_codept* const codepoint, type_codept norm_bit)
+{
+    it_in_utf8 src = *first;
+    it_out_utf8 dst = *result;
+
+    type_codept c = 0; // tag_can_be_uninitialized
+    type_codept prev = buffer->cps[0]; // Only valid if size == 1
+    size_t size = m->size;
+    size_t count_ns = m->count_ns;
+    bool slow = false;
+
+    while (src != last)
+    {
+        c = (*src & 0xFF);
+        if (c <= 0x7F) // ASCII
+        {
+            if (size == 1)
+                dst = codepoint_to_utf8(prev, dst);
+            ++src;
+            while (src != last)
+            {
+                const type_codept next = (*src & 0xFF);
+                if (next > 0x7F)
+                    break;
+                *dst++ = (type_char8)c;
+                c = next;
+                ++src;
+            }
+            prev = c;
+            size = 1;
+            count_ns = 0;
+            continue;
+        }
+
+        src = iter_utf8(src, last, &c, iter_replacement);
+        if (uaix_unlikely(!stages_qc_yes_ns(c, &count_ns, norm_bit)))
+        {
+            slow = true;
+            break;
+        }
+        if (size == 1)
+            dst = codepoint_to_utf8(prev, dst);
+        prev = c;
+        size = 1;
+    }
+
+    if (size == 1 && (m->size == 0 || prev != buffer->cps[0]))
+    {
+        buffer->cps[0] = prev;
+        buffer->ccc[0] = 0;
+    }
+    m->size = size;
+    m->count_ns = count_ns;
+
+    *codepoint = c;
+    *first = src;
+    *result = dst;
+    return slow;
+}
+
+#ifdef __cplusplus
+template<typename it_in_utf16, typename it_end_utf16, typename it_out_utf16>
+#endif
+uaix_always_inline_tmpl
+uaix_static bool norm_fast_utf16(it_in_utf16* const first, it_end_utf16 last, it_out_utf16* const result,
+                                 struct norm_buffer* const buffer, struct norm_multi* const m,
+                                 type_codept* const codepoint, type_codept norm_bit)
+{
+    // The same as norm_fast_utf8 but for UTF-16
+
+    it_in_utf16 src = *first;
+    it_out_utf16 dst = *result;
+
+    type_codept c = 0; // tag_can_be_uninitialized
+    type_codept prev = buffer->cps[0]; // Only valid if size == 1
+    size_t size = m->size;
+    size_t count_ns = m->count_ns;
+    bool slow = false;
+
+    while (src != last)
+    {
+        c = (*src & 0xFFFF);
+        if (c <= 0x7F) // ASCII
+        {
+            if (size == 1)
+                dst = codepoint_to_utf16(prev, dst);
+            ++src;
+            while (src != last)
+            {
+                const type_codept next = (*src & 0xFFFF);
+                if (next > 0x7F)
+                    break;
+                *dst++ = (type_char16)c;
+                c = next;
+                ++src;
+            }
+            prev = c;
+            size = 1;
+            count_ns = 0;
+            continue;
+        }
+
+        src = iter_utf16(src, last, &c, iter_replacement);
+        if (uaix_unlikely(!stages_qc_yes_ns(c, &count_ns, norm_bit)))
+        {
+            slow = true;
+            break;
+        }
+        if (size == 1)
+            dst = codepoint_to_utf16(prev, dst);
+        prev = c;
+        size = 1;
+    }
+
+    if (size == 1 && (m->size == 0 || prev != buffer->cps[0]))
+    {
+        buffer->cps[0] = prev;
+        buffer->ccc[0] = 0;
+    }
+    m->size = size;
+    m->count_ns = count_ns;
+
+    *codepoint = c;
+    *first = src;
+    *result = dst;
+    return slow;
+}
+
 #ifdef __cplusplus
 template<typename it_in_utf8, typename it_end_utf8, typename it_out_utf8>
 #endif
@@ -841,12 +986,10 @@ uaix_static size_t impl_norm_to_nfc_utf8(it_in_utf8 first, it_end_utf8 last, it_
     struct norm_buffer buffer = {{0}, {0}}; // tag_can_be_uninitialized
     struct norm_multi m = {0, 0, 0}; // tag_must_be_initialized
 
-    /* while (src != last) is the fast loop, any slow down there reduces the performance drastically,
+    /* norm_fast_utf8 is the fast loop, any slow down there reduces the performance drastically,
      * so everything moved outside this loop and we drop there if we actually need to do something.
      * Note that we always need to read 1 code point ahead in the algorithm that supports streams
-     * so our fast loop is not that fast, probably it can be optimized a bit more but it's fine. Anyway
-     * it's impossible to achieve the same speed of the fast loop as in an algorithm that doesn't support streams.
-     * ifs are written like that to avoid unnecessary jumps so it gives the best performance.
+     * so the last code point of the fast loop always stays in the buffer.
      * __builtin_expect is used because it achieves a better performance in GCC.
      * Other normalization functions are based on this function.
      */
@@ -855,21 +998,15 @@ uaix_static size_t impl_norm_to_nfc_utf8(it_in_utf8 first, it_end_utf8 last, it_
     {
         while (src != last)
         {
-            src = iter_utf8(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfc)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf8(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue; // Fast loop ends here
-                }
+                if (!norm_fast_utf8(&src, last, &dst, &buffer, &m, &c, norm_bit_nfc))
+                    break;
+            }
+            else
+            {
+                src = iter_utf8(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfc); // Only to count non-starters
             }
             if (norm_decomp_nfc(c, &buffer, &m))
                 break;
@@ -913,21 +1050,15 @@ uaix_static size_t impl_norm_to_nfd_utf8(it_in_utf8 first, it_end_utf8 last, it_
     {
         while (src != last)
         {
-            src = iter_utf8(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf8(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf8(&src, last, &dst, &buffer, &m, &c, norm_bit_nfd))
+                    break;
+            }
+            else
+            {
+                src = iter_utf8(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd); // Only to count non-starters
             }
             if (norm_decomp_nfd(c, &buffer, &m))
                 break;
@@ -969,21 +1100,15 @@ uaix_static size_t impl_norm_to_nfkc_utf8(it_in_utf8 first, it_end_utf8 last, it
     {
         while (src != last)
         {
-            src = iter_utf8(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkc)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf8(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf8(&src, last, &dst, &buffer, &m, &c, norm_bit_nfkc))
+                    break;
+            }
+            else
+            {
+                src = iter_utf8(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkc); // Only to count non-starters
             }
             if (norm_decomp_nfkc(c, &buffer, &m))
                 break;
@@ -1027,21 +1152,15 @@ uaix_static size_t impl_norm_to_nfkd_utf8(it_in_utf8 first, it_end_utf8 last, it
     {
         while (src != last)
         {
-            src = iter_utf8(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkd)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf8(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf8(&src, last, &dst, &buffer, &m, &c, norm_bit_nfkd))
+                    break;
+            }
+            else
+            {
+                src = iter_utf8(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkd); // Only to count non-starters
             }
             if (norm_decomp_nfkd(c, &buffer, &m))
                 break;
@@ -1085,21 +1204,15 @@ uaix_static size_t impl_norm_to_unaccent_utf8(it_in_utf8 first, it_end_utf8 last
     {
         while (src != last)
         {
-            src = iter_utf8(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf8(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf8(&src, last, &dst, &buffer, &m, &c, norm_bit_nfd))
+                    break;
+            }
+            else
+            {
+                src = iter_utf8(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd); // Only to count non-starters
             }
             if (norm_decomp_unaccent(c, &buffer, &m))
                 break;
@@ -1254,21 +1367,15 @@ uaix_static size_t impl_norm_to_nfc_utf16(it_in_utf16 first, it_end_utf16 last, 
     {
         while (src != last)
         {
-            src = iter_utf16(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfc)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf16(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue; // Fast loop ends here
-                }
+                if (!norm_fast_utf16(&src, last, &dst, &buffer, &m, &c, norm_bit_nfc))
+                    break;
+            }
+            else
+            {
+                src = iter_utf16(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfc); // Only to count non-starters
             }
             if (norm_decomp_nfc(c, &buffer, &m))
                 break;
@@ -1310,21 +1417,15 @@ uaix_static size_t impl_norm_to_nfd_utf16(it_in_utf16 first, it_end_utf16 last, 
     {
         while (src != last)
         {
-            src = iter_utf16(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf16(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf16(&src, last, &dst, &buffer, &m, &c, norm_bit_nfd))
+                    break;
+            }
+            else
+            {
+                src = iter_utf16(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd); // Only to count non-starters
             }
             if (norm_decomp_nfd(c, &buffer, &m))
                 break;
@@ -1364,21 +1465,15 @@ uaix_static size_t impl_norm_to_nfkc_utf16(it_in_utf16 first, it_end_utf16 last,
     {
         while (src != last)
         {
-            src = iter_utf16(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkc)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf16(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf16(&src, last, &dst, &buffer, &m, &c, norm_bit_nfkc))
+                    break;
+            }
+            else
+            {
+                src = iter_utf16(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkc); // Only to count non-starters
             }
             if (norm_decomp_nfkc(c, &buffer, &m))
                 break;
@@ -1420,21 +1515,15 @@ uaix_static size_t impl_norm_to_nfkd_utf16(it_in_utf16 first, it_end_utf16 last,
     {
         while (src != last)
         {
-            src = iter_utf16(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkd)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf16(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf16(&src, last, &dst, &buffer, &m, &c, norm_bit_nfkd))
+                    break;
+            }
+            else
+            {
+                src = iter_utf16(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfkd); // Only to count non-starters
             }
             if (norm_decomp_nfkd(c, &buffer, &m))
                 break;
@@ -1476,21 +1565,15 @@ uaix_static size_t impl_norm_to_unaccent_utf16(it_in_utf16 first, it_end_utf16 l
     {
         while (src != last)
         {
-            src = iter_utf16(src, last, &c, iter_replacement);
-            if (uaix_likely(stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd)))
+            if (uaix_likely(m.size <= 1))
             {
-                if (uaix_likely(m.size == 1))
-                {
-                    dst = codepoint_to_utf16(buffer.cps[0], dst);
-                    m.size = 0;
-                }
-                if (uaix_likely(m.size == 0))
-                {
-                    buffer.cps[0] = c;
-                    buffer.ccc[0] = 0;
-                    m.size = 1;
-                    continue;
-                }
+                if (!norm_fast_utf16(&src, last, &dst, &buffer, &m, &c, norm_bit_nfd))
+                    break;
+            }
+            else
+            {
+                src = iter_utf16(src, last, &c, iter_replacement);
+                (void)stages_qc_yes_ns(c, &m.count_ns, norm_bit_nfd); // Only to count non-starters
             }
             if (norm_decomp_unaccent(c, &buffer, &m))
                 break;
