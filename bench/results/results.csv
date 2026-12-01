@@ -1,0 +1,589 @@
+library,operation,file,mb_per_s,checksum
+uni-algo,validate,arabic.txt,874.2,1
+uni-algo,validate,chinese.txt,1141.6,1
+uni-algo,validate,emoji.txt,1679.6,1
+uni-algo,validate,english.txt,2575.0,1
+uni-algo,validate,french.txt,1461.9,1
+uni-algo,validate,german.txt,1847.9,1
+uni-algo,validate,hindi.txt,962.9,1
+uni-algo,validate,japanese.txt,1186.6,1
+uni-algo,validate,korean.txt,798.3,1
+uni-algo,validate,russian.txt,812.2,1
+uni-algo,validate,thai.txt,1355.5,1
+uni-algo,validate,vietnamese.txt,731.6,1
+uni-algo,utf8to16,arabic.txt,713.6,424844
+uni-algo,utf8to16,chinese.txt,829.6,137208
+uni-algo,utf8to16,emoji.txt,869.1,32770
+uni-algo,utf8to16,english.txt,1338.7,387509
+uni-algo,utf8to16,french.txt,1083.0,434867
+uni-algo,utf8to16,german.txt,1140.8,201215
+uni-algo,utf8to16,hindi.txt,748.3,273961
+uni-algo,utf8to16,japanese.txt,860.6,118891
+uni-algo,utf8to16,korean.txt,712.4,72918
+uni-algo,utf8to16,russian.txt,706.3,312037
+uni-algo,utf8to16,thai.txt,955.4,404758
+uni-algo,utf8to16,vietnamese.txt,666.4,282419
+uni-algo,utf8to32,arabic.txt,610.9,424844
+uni-algo,utf8to32,chinese.txt,735.9,137208
+uni-algo,utf8to32,emoji.txt,1042.8,16386
+uni-algo,utf8to32,english.txt,900.3,387509
+uni-algo,utf8to32,french.txt,754.1,434867
+uni-algo,utf8to32,german.txt,948.0,201215
+uni-algo,utf8to32,hindi.txt,645.1,273961
+uni-algo,utf8to32,japanese.txt,768.4,118891
+uni-algo,utf8to32,korean.txt,660.1,72918
+uni-algo,utf8to32,russian.txt,598.9,312037
+uni-algo,utf8to32,thai.txt,758.8,404758
+uni-algo,utf8to32,vietnamese.txt,539.6,282419
+uni-algo,nfc (from nfd),arabic.txt,363.5,533857
+uni-algo,nfc (from nfd),chinese.txt,466.5,181321
+uni-algo,nfc (from nfd),emoji.txt,589.3,65542
+uni-algo,nfc (from nfd),english.txt,560.2,390368
+uni-algo,nfc (from nfd),french.txt,465.3,446908
+uni-algo,nfc (from nfd),german.txt,518.5,205779
+uni-algo,nfc (from nfd),hindi.txt,397.4,396602
+uni-algo,nfc (from nfd),japanese.txt,414.8,164355
+uni-algo,nfc (from nfd),korean.txt,285.6,97859
+uni-algo,nfc (from nfd),russian.txt,357.1,407095
+uni-algo,nfc (from nfd),thai.txt,424.4,593589
+uni-algo,nfc (from nfd),vietnamese.txt,279.5,319029
+uni-algo,nfc (already nfc),arabic.txt,388.3,533857
+uni-algo,nfc (already nfc),chinese.txt,452.6,181321
+uni-algo,nfc (already nfc),emoji.txt,580.0,65542
+uni-algo,nfc (already nfc),english.txt,573.5,390368
+uni-algo,nfc (already nfc),french.txt,536.6,446908
+uni-algo,nfc (already nfc),german.txt,560.4,205779
+uni-algo,nfc (already nfc),hindi.txt,392.7,396602
+uni-algo,nfc (already nfc),japanese.txt,472.5,164355
+uni-algo,nfc (already nfc),korean.txt,417.2,97859
+uni-algo,nfc (already nfc),russian.txt,370.4,407095
+uni-algo,nfc (already nfc),thai.txt,421.9,593589
+uni-algo,nfc (already nfc),vietnamese.txt,400.9,319029
+uni-algo,nfd,arabic.txt,373.7,540124
+uni-algo,nfd,chinese.txt,515.5,181483
+uni-algo,nfd,emoji.txt,560.6,65542
+uni-algo,nfd,english.txt,623.2,390607
+uni-algo,nfd,french.txt,501.6,454061
+uni-algo,nfd,german.txt,600.8,207152
+uni-algo,nfd,hindi.txt,445.0,396779
+uni-algo,nfd,japanese.txt,460.3,169226
+uni-algo,nfd,korean.txt,244.9,146702
+uni-algo,nfd,russian.txt,373.0,409839
+uni-algo,nfd,thai.txt,482.3,593770
+uni-algo,nfd,vietnamese.txt,274.5,343652
+uni-algo,casefold,arabic.txt,465.3,533857
+uni-algo,casefold,chinese.txt,559.0,181321
+uni-algo,casefold,emoji.txt,620.8,65542
+uni-algo,casefold,english.txt,655.9,390368
+uni-algo,casefold,french.txt,576.5,446915
+uni-algo,casefold,german.txt,626.1,205779
+uni-algo,casefold,hindi.txt,517.2,396602
+uni-algo,casefold,japanese.txt,586.7,164355
+uni-algo,casefold,korean.txt,473.8,97859
+uni-algo,casefold,russian.txt,460.7,407095
+uni-algo,casefold,thai.txt,595.4,593589
+uni-algo,casefold,vietnamese.txt,426.5,319029
+uni-algo,uppercase,arabic.txt,484.5,533857
+uni-algo,uppercase,chinese.txt,595.8,181321
+uni-algo,uppercase,emoji.txt,617.4,65542
+uni-algo,uppercase,english.txt,724.7,390371
+uni-algo,uppercase,french.txt,620.4,446915
+uni-algo,uppercase,german.txt,672.4,205779
+uni-algo,uppercase,hindi.txt,536.5,396602
+uni-algo,uppercase,japanese.txt,601.5,164355
+uni-algo,uppercase,korean.txt,523.6,97859
+uni-algo,uppercase,russian.txt,472.6,407095
+uni-algo,uppercase,thai.txt,616.2,593589
+uni-algo,uppercase,vietnamese.txt,449.8,319029
+uni-algo,grapheme count,arabic.txt,153.4,424291
+uni-algo,grapheme count,chinese.txt,168.9,137058
+uni-algo,grapheme count,emoji.txt,303.0,16306
+uni-algo,grapheme count,english.txt,146.6,387359
+uni-algo,grapheme count,french.txt,146.3,434716
+uni-algo,grapheme count,german.txt,143.0,201065
+uni-algo,grapheme count,hindi.txt,167.5,248503
+uni-algo,grapheme count,japanese.txt,176.7,118741
+uni-algo,grapheme count,korean.txt,147.2,72768
+uni-algo,grapheme count,russian.txt,158.0,311883
+uni-algo,grapheme count,thai.txt,171.0,384379
+uni-algo,grapheme count,vietnamese.txt,138.6,282269
+uni-algo,word boundaries,arabic.txt,171.1,201452
+uni-algo,word boundaries,chinese.txt,171.2,82174
+uni-algo,word boundaries,emoji.txt,436.7,16305
+uni-algo,word boundaries,english.txt,148.7,143279
+uni-algo,word boundaries,french.txt,145.7,156931
+uni-algo,word boundaries,german.txt,155.4,69938
+uni-algo,word boundaries,hindi.txt,184.0,134875
+uni-algo,word boundaries,japanese.txt,179.1,71603
+uni-algo,word boundaries,korean.txt,168.4,38385
+uni-algo,word boundaries,russian.txt,177.2,142364
+uni-algo,word boundaries,thai.txt,185.3,241939
+uni-algo,word boundaries,vietnamese.txt,145.3,125173
+ICU,validate,arabic.txt,769.8,1
+ICU,validate,chinese.txt,1056.5,1
+ICU,validate,emoji.txt,1499.8,1
+ICU,validate,english.txt,2386.6,1
+ICU,validate,french.txt,1333.7,1
+ICU,validate,german.txt,1701.6,1
+ICU,validate,hindi.txt,888.5,1
+ICU,validate,japanese.txt,1085.0,1
+ICU,validate,korean.txt,839.0,1
+ICU,validate,russian.txt,727.2,1
+ICU,validate,thai.txt,1270.6,1
+ICU,validate,vietnamese.txt,702.2,1
+ICU,utf8to16,arabic.txt,360.0,424844
+ICU,utf8to16,chinese.txt,481.6,137208
+ICU,utf8to16,emoji.txt,389.7,32770
+ICU,utf8to16,english.txt,653.0,387509
+ICU,utf8to16,french.txt,537.0,434867
+ICU,utf8to16,german.txt,602.3,201215
+ICU,utf8to16,hindi.txt,429.8,273961
+ICU,utf8to16,japanese.txt,513.4,118891
+ICU,utf8to16,korean.txt,401.1,72918
+ICU,utf8to16,russian.txt,342.5,312037
+ICU,utf8to16,thai.txt,564.4,404758
+ICU,utf8to16,vietnamese.txt,326.5,282419
+ICU,utf8to32,arabic.txt,517.4,424844
+ICU,utf8to32,chinese.txt,635.8,137208
+ICU,utf8to32,emoji.txt,1022.8,16386
+ICU,utf8to32,english.txt,765.5,387509
+ICU,utf8to32,french.txt,681.0,434867
+ICU,utf8to32,german.txt,753.3,201215
+ICU,utf8to32,hindi.txt,571.9,273961
+ICU,utf8to32,japanese.txt,671.1,118891
+ICU,utf8to32,korean.txt,557.0,72918
+ICU,utf8to32,russian.txt,501.4,312037
+ICU,utf8to32,thai.txt,705.9,404758
+ICU,utf8to32,vietnamese.txt,482.8,282419
+ICU,nfc (from nfd),arabic.txt,461.2,533857
+ICU,nfc (from nfd),chinese.txt,850.5,181321
+ICU,nfc (from nfd),emoji.txt,679.7,65542
+ICU,nfc (from nfd),english.txt,1483.4,390368
+ICU,nfc (from nfd),french.txt,471.6,446908
+ICU,nfc (from nfd),german.txt,799.2,205779
+ICU,nfc (from nfd),hindi.txt,652.9,396602
+ICU,nfc (from nfd),japanese.txt,467.1,164355
+ICU,nfc (from nfd),korean.txt,308.3,97859
+ICU,nfc (from nfd),russian.txt,504.2,407095
+ICU,nfc (from nfd),thai.txt,799.8,593589
+ICU,nfc (from nfd),vietnamese.txt,136.7,319029
+ICU,nfc (already nfc),arabic.txt,680.7,533857
+ICU,nfc (already nfc),chinese.txt,949.7,181321
+ICU,nfc (already nfc),emoji.txt,685.8,65542
+ICU,nfc (already nfc),english.txt,1779.1,390368
+ICU,nfc (already nfc),french.txt,1839.8,446908
+ICU,nfc (already nfc),german.txt,1876.9,205779
+ICU,nfc (already nfc),hindi.txt,695.4,396602
+ICU,nfc (already nfc),japanese.txt,977.9,164355
+ICU,nfc (already nfc),korean.txt,762.9,97859
+ICU,nfc (already nfc),russian.txt,618.7,407095
+ICU,nfc (already nfc),thai.txt,834.8,593589
+ICU,nfc (already nfc),vietnamese.txt,1011.0,319029
+ICU,nfd,arabic.txt,507.2,540124
+ICU,nfd,chinese.txt,814.1,181483
+ICU,nfd,emoji.txt,704.0,65542
+ICU,nfd,english.txt,1241.1,390607
+ICU,nfd,french.txt,574.1,454061
+ICU,nfd,german.txt,835.3,207152
+ICU,nfd,hindi.txt,594.9,396779
+ICU,nfd,japanese.txt,535.4,169226
+ICU,nfd,korean.txt,134.2,146702
+ICU,nfd,russian.txt,553.6,409839
+ICU,nfd,thai.txt,684.8,593770
+ICU,nfd,vietnamese.txt,204.7,343652
+ICU,casefold,arabic.txt,259.5,533857
+ICU,casefold,chinese.txt,291.3,181321
+ICU,casefold,emoji.txt,657.2,65542
+ICU,casefold,english.txt,360.8,390368
+ICU,casefold,french.txt,350.5,446915
+ICU,casefold,german.txt,331.6,205779
+ICU,casefold,hindi.txt,284.1,396602
+ICU,casefold,japanese.txt,313.6,164355
+ICU,casefold,korean.txt,254.6,97859
+ICU,casefold,russian.txt,182.1,407095
+ICU,casefold,thai.txt,324.4,593589
+ICU,casefold,vietnamese.txt,260.9,319029
+ICU,uppercase,arabic.txt,247.5,533857
+ICU,uppercase,chinese.txt,254.4,181321
+ICU,uppercase,emoji.txt,649.8,65542
+ICU,uppercase,english.txt,118.9,390371
+ICU,uppercase,french.txt,113.4,446915
+ICU,uppercase,german.txt,111.2,205779
+ICU,uppercase,hindi.txt,265.3,396602
+ICU,uppercase,japanese.txt,290.1,164355
+ICU,uppercase,korean.txt,229.0,97859
+ICU,uppercase,russian.txt,139.7,407095
+ICU,uppercase,thai.txt,293.5,593589
+ICU,uppercase,vietnamese.txt,124.8,319029
+ICU,grapheme count,arabic.txt,52.5,424294
+ICU,grapheme count,chinese.txt,56.6,137061
+ICU,grapheme count,emoji.txt,91.7,16306
+ICU,grapheme count,english.txt,52.4,387362
+ICU,grapheme count,french.txt,49.2,434719
+ICU,grapheme count,german.txt,49.6,201068
+ICU,grapheme count,hindi.txt,56.9,248506
+ICU,grapheme count,japanese.txt,58.1,118744
+ICU,grapheme count,korean.txt,54.5,72771
+ICU,grapheme count,russian.txt,51.8,311886
+ICU,grapheme count,thai.txt,59.5,384382
+ICU,grapheme count,vietnamese.txt,46.5,282272
+ICU,word boundaries,arabic.txt,53.7,201779
+ICU,word boundaries,chinese.txt,17.7,75166
+ICU,word boundaries,emoji.txt,85.8,16305
+ICU,word boundaries,english.txt,54.2,144069
+ICU,word boundaries,french.txt,50.9,157649
+ICU,word boundaries,german.txt,55.1,70317
+ICU,word boundaries,hindi.txt,56.1,135043
+ICU,word boundaries,japanese.txt,15.6,66396
+ICU,word boundaries,korean.txt,34.2,38667
+ICU,word boundaries,russian.txt,55.7,142682
+ICU,word boundaries,thai.txt,30.4,192459
+ICU,word boundaries,vietnamese.txt,47.0,125938
+simdutf,validate,arabic.txt,18222.4,1
+simdutf,validate,chinese.txt,16412.3,1
+simdutf,validate,emoji.txt,13905.3,1
+simdutf,validate,english.txt,55766.2,1
+simdutf,validate,french.txt,19665.3,1
+simdutf,validate,german.txt,24750.9,1
+simdutf,validate,hindi.txt,17965.5,1
+simdutf,validate,japanese.txt,16274.4,1
+simdutf,validate,korean.txt,15861.8,1
+simdutf,validate,russian.txt,16868.9,1
+simdutf,validate,thai.txt,19076.5,1
+simdutf,validate,vietnamese.txt,16612.6,1
+simdutf,utf8to16,arabic.txt,5354.3,424844
+simdutf,utf8to16,chinese.txt,3310.4,137208
+simdutf,utf8to16,emoji.txt,2829.1,32770
+simdutf,utf8to16,english.txt,7216.6,387509
+simdutf,utf8to16,french.txt,5156.6,434867
+simdutf,utf8to16,german.txt,5467.7,201215
+simdutf,utf8to16,hindi.txt,3605.9,273961
+simdutf,utf8to16,japanese.txt,3363.3,118891
+simdutf,utf8to16,korean.txt,3297.3,72918
+simdutf,utf8to16,russian.txt,4787.0,312037
+simdutf,utf8to16,thai.txt,3620.7,404758
+simdutf,utf8to16,vietnamese.txt,3027.0,282419
+simdutf,utf8to32,arabic.txt,2512.3,424844
+simdutf,utf8to32,chinese.txt,2576.7,137208
+simdutf,utf8to32,emoji.txt,2661.8,16386
+simdutf,utf8to32,english.txt,3789.1,387509
+simdutf,utf8to32,french.txt,2621.1,434867
+simdutf,utf8to32,german.txt,3264.5,201215
+simdutf,utf8to32,hindi.txt,2817.6,273961
+simdutf,utf8to32,japanese.txt,2634.5,118891
+simdutf,utf8to32,korean.txt,2549.2,72918
+simdutf,utf8to32,russian.txt,2553.4,312037
+simdutf,utf8to32,thai.txt,2795.6,404758
+simdutf,utf8to32,vietnamese.txt,2468.3,282419
+utf8proc,validate,arabic.txt,480.8,1
+utf8proc,validate,chinese.txt,526.5,1
+utf8proc,validate,emoji.txt,1233.4,1
+utf8proc,validate,english.txt,595.1,1
+utf8proc,validate,french.txt,575.6,1
+utf8proc,validate,german.txt,588.7,1
+utf8proc,validate,hindi.txt,508.2,1
+utf8proc,validate,japanese.txt,552.4,1
+utf8proc,validate,korean.txt,441.0,1
+utf8proc,validate,russian.txt,474.0,1
+utf8proc,validate,thai.txt,649.8,1
+utf8proc,validate,vietnamese.txt,405.9,1
+utf8proc,utf8to32,arabic.txt,398.5,424844
+utf8proc,utf8to32,chinese.txt,462.6,137208
+utf8proc,utf8to32,emoji.txt,1011.0,16386
+utf8proc,utf8to32,english.txt,432.2,387509
+utf8proc,utf8to32,french.txt,379.8,434867
+utf8proc,utf8to32,german.txt,434.7,201215
+utf8proc,utf8to32,hindi.txt,428.4,273961
+utf8proc,utf8to32,japanese.txt,474.2,118891
+utf8proc,utf8to32,korean.txt,389.6,72918
+utf8proc,utf8to32,russian.txt,400.9,312037
+utf8proc,utf8to32,thai.txt,517.0,404758
+utf8proc,utf8to32,vietnamese.txt,354.3,282419
+utf8proc,nfc (from nfd),arabic.txt,45.6,533857
+utf8proc,nfc (from nfd),chinese.txt,49.5,181321
+utf8proc,nfc (from nfd),emoji.txt,151.3,65542
+utf8proc,nfc (from nfd),english.txt,41.3,390368
+utf8proc,nfc (from nfd),french.txt,39.6,446908
+utf8proc,nfc (from nfd),german.txt,41.1,205779
+utf8proc,nfc (from nfd),hindi.txt,53.2,396602
+utf8proc,nfc (from nfd),japanese.txt,51.2,164355
+utf8proc,nfc (from nfd),korean.txt,58.6,97859
+utf8proc,nfc (from nfd),russian.txt,45.3,407095
+utf8proc,nfc (from nfd),thai.txt,58.1,593589
+utf8proc,nfc (from nfd),vietnamese.txt,36.0,319029
+utf8proc,nfc (already nfc),arabic.txt,43.5,533857
+utf8proc,nfc (already nfc),chinese.txt,48.9,181321
+utf8proc,nfc (already nfc),emoji.txt,150.3,65542
+utf8proc,nfc (already nfc),english.txt,40.2,390368
+utf8proc,nfc (already nfc),french.txt,37.4,446908
+utf8proc,nfc (already nfc),german.txt,39.5,205779
+utf8proc,nfc (already nfc),hindi.txt,53.0,396602
+utf8proc,nfc (already nfc),japanese.txt,48.8,164355
+utf8proc,nfc (already nfc),korean.txt,41.6,97859
+utf8proc,nfc (already nfc),russian.txt,44.0,407095
+utf8proc,nfc (already nfc),thai.txt,56.7,593589
+utf8proc,nfc (already nfc),vietnamese.txt,31.2,319029
+utf8proc,nfd,arabic.txt,60.0,540124
+utf8proc,nfd,chinese.txt,63.9,181483
+utf8proc,nfd,emoji.txt,177.3,65542
+utf8proc,nfd,english.txt,56.4,390607
+utf8proc,nfd,french.txt,52.8,454061
+utf8proc,nfd,german.txt,55.1,207152
+utf8proc,nfd,hindi.txt,68.3,396779
+utf8proc,nfd,japanese.txt,64.3,169226
+utf8proc,nfd,korean.txt,56.1,146702
+utf8proc,nfd,russian.txt,60.5,409839
+utf8proc,nfd,thai.txt,75.6,593770
+utf8proc,nfd,vietnamese.txt,42.3,343652
+utf8proc,casefold,arabic.txt,55.8,533857
+utf8proc,casefold,chinese.txt,57.8,181321
+utf8proc,casefold,emoji.txt,187.9,65542
+utf8proc,casefold,english.txt,54.8,390368
+utf8proc,casefold,french.txt,54.4,446915
+utf8proc,casefold,german.txt,53.2,205779
+utf8proc,casefold,hindi.txt,61.6,396602
+utf8proc,casefold,japanese.txt,60.8,164355
+utf8proc,casefold,korean.txt,54.4,97859
+utf8proc,casefold,russian.txt,55.7,407095
+utf8proc,casefold,thai.txt,68.1,593589
+utf8proc,casefold,vietnamese.txt,49.3,319029
+utf8proc,uppercase (simple),arabic.txt,113.2,533857
+utf8proc,uppercase (simple),chinese.txt,121.3,181321
+utf8proc,uppercase (simple),emoji.txt,323.4,65542
+utf8proc,uppercase (simple),english.txt,85.4,390371
+utf8proc,uppercase (simple),french.txt,81.4,446908
+utf8proc,uppercase (simple),german.txt,87.4,205940
+utf8proc,uppercase (simple),hindi.txt,131.8,396602
+utf8proc,uppercase (simple),japanese.txt,128.5,164355
+utf8proc,uppercase (simple),korean.txt,117.8,97859
+utf8proc,uppercase (simple),russian.txt,118.4,407095
+utf8proc,uppercase (simple),thai.txt,137.9,593589
+utf8proc,uppercase (simple),vietnamese.txt,92.0,319029
+utf8proc,grapheme count,arabic.txt,104.4,424291
+utf8proc,grapheme count,chinese.txt,111.7,137058
+utf8proc,grapheme count,emoji.txt,247.4,16306
+utf8proc,grapheme count,english.txt,86.8,387359
+utf8proc,grapheme count,french.txt,88.7,434716
+utf8proc,grapheme count,german.txt,87.7,201065
+utf8proc,grapheme count,hindi.txt,104.6,248503
+utf8proc,grapheme count,japanese.txt,116.4,118741
+utf8proc,grapheme count,korean.txt,101.1,72768
+utf8proc,grapheme count,russian.txt,106.7,311883
+utf8proc,grapheme count,thai.txt,108.3,384379
+utf8proc,grapheme count,vietnamese.txt,91.1,282269
+cpp-unicodelib,utf8to16,arabic.txt,151.4,424844
+cpp-unicodelib,utf8to16,chinese.txt,294.2,137208
+cpp-unicodelib,utf8to16,emoji.txt,345.2,32770
+cpp-unicodelib,utf8to16,english.txt,259.6,387509
+cpp-unicodelib,utf8to16,french.txt,139.8,434867
+cpp-unicodelib,utf8to16,german.txt,261.8,201215
+cpp-unicodelib,utf8to16,hindi.txt,278.6,273961
+cpp-unicodelib,utf8to16,japanese.txt,310.5,118891
+cpp-unicodelib,utf8to16,korean.txt,278.5,72918
+cpp-unicodelib,utf8to16,russian.txt,261.7,312037
+cpp-unicodelib,utf8to16,thai.txt,178.2,404758
+cpp-unicodelib,utf8to16,vietnamese.txt,221.7,282419
+cpp-unicodelib,utf8to32,arabic.txt,192.6,424844
+cpp-unicodelib,utf8to32,chinese.txt,496.2,137208
+cpp-unicodelib,utf8to32,emoji.txt,1055.7,16386
+cpp-unicodelib,utf8to32,english.txt,515.6,387509
+cpp-unicodelib,utf8to32,french.txt,184.5,434867
+cpp-unicodelib,utf8to32,german.txt,472.9,201215
+cpp-unicodelib,utf8to32,hindi.txt,442.3,273961
+cpp-unicodelib,utf8to32,japanese.txt,505.0,118891
+cpp-unicodelib,utf8to32,korean.txt,437.2,72918
+cpp-unicodelib,utf8to32,russian.txt,413.7,312037
+cpp-unicodelib,utf8to32,thai.txt,236.2,404758
+cpp-unicodelib,utf8to32,vietnamese.txt,361.9,282419
+cpp-unicodelib,nfc (from nfd),arabic.txt,4.4,533857
+cpp-unicodelib,nfc (from nfd),chinese.txt,10.5,181321
+cpp-unicodelib,nfc (from nfd),emoji.txt,67.8,65542
+cpp-unicodelib,nfc (from nfd),english.txt,4.5,390368
+cpp-unicodelib,nfc (from nfd),french.txt,3.2,446908
+cpp-unicodelib,nfc (from nfd),german.txt,6.6,205779
+cpp-unicodelib,nfc (from nfd),hindi.txt,8.1,396602
+cpp-unicodelib,nfc (from nfd),japanese.txt,11.5,164355
+cpp-unicodelib,nfc (from nfd),korean.txt,20.0,97859
+cpp-unicodelib,nfc (from nfd),russian.txt,6.9,407095
+cpp-unicodelib,nfc (from nfd),thai.txt,6.1,593589
+cpp-unicodelib,nfc (from nfd),vietnamese.txt,6.2,319029
+cpp-unicodelib,nfc (already nfc),arabic.txt,4.3,533857
+cpp-unicodelib,nfc (already nfc),chinese.txt,10.4,181321
+cpp-unicodelib,nfc (already nfc),emoji.txt,69.5,65542
+cpp-unicodelib,nfc (already nfc),english.txt,4.4,390368
+cpp-unicodelib,nfc (already nfc),french.txt,3.0,446908
+cpp-unicodelib,nfc (already nfc),german.txt,6.5,205779
+cpp-unicodelib,nfc (already nfc),hindi.txt,8.1,396602
+cpp-unicodelib,nfc (already nfc),japanese.txt,10.9,164355
+cpp-unicodelib,nfc (already nfc),korean.txt,12.7,97859
+cpp-unicodelib,nfc (already nfc),russian.txt,6.8,407095
+cpp-unicodelib,nfc (already nfc),thai.txt,6.2,593589
+cpp-unicodelib,nfc (already nfc),vietnamese.txt,5.6,319029
+cpp-unicodelib,nfd,arabic.txt,98.9,540124
+cpp-unicodelib,nfd,chinese.txt,116.0,181483
+cpp-unicodelib,nfd,emoji.txt,291.9,65542
+cpp-unicodelib,nfd,english.txt,104.0,390607
+cpp-unicodelib,nfd,french.txt,89.2,454061
+cpp-unicodelib,nfd,german.txt,103.8,207152
+cpp-unicodelib,nfd,hindi.txt,120.9,396779
+cpp-unicodelib,nfd,japanese.txt,115.3,169226
+cpp-unicodelib,nfd,korean.txt,87.7,146702
+cpp-unicodelib,nfd,russian.txt,106.1,409839
+cpp-unicodelib,nfd,thai.txt,124.3,593770
+cpp-unicodelib,nfd,vietnamese.txt,71.8,343652
+cpp-unicodelib,casefold,arabic.txt,101.9,533857
+cpp-unicodelib,casefold,chinese.txt,114.3,181321
+cpp-unicodelib,casefold,emoji.txt,304.7,65542
+cpp-unicodelib,casefold,english.txt,115.4,390368
+cpp-unicodelib,casefold,french.txt,107.2,446915
+cpp-unicodelib,casefold,german.txt,109.5,205779
+cpp-unicodelib,casefold,hindi.txt,123.0,396602
+cpp-unicodelib,casefold,japanese.txt,119.6,164355
+cpp-unicodelib,casefold,korean.txt,111.2,97859
+cpp-unicodelib,casefold,russian.txt,103.3,407095
+cpp-unicodelib,casefold,thai.txt,131.1,593589
+cpp-unicodelib,casefold,vietnamese.txt,96.3,319029
+cpp-unicodelib,uppercase,arabic.txt,79.6,533857
+cpp-unicodelib,uppercase,chinese.txt,87.0,181321
+cpp-unicodelib,uppercase,emoji.txt,319.2,65542
+cpp-unicodelib,uppercase,english.txt,75.2,390371
+cpp-unicodelib,uppercase,french.txt,69.9,446915
+cpp-unicodelib,uppercase,german.txt,71.4,205779
+cpp-unicodelib,uppercase,hindi.txt,95.5,396602
+cpp-unicodelib,uppercase,japanese.txt,95.4,164355
+cpp-unicodelib,uppercase,korean.txt,83.8,97859
+cpp-unicodelib,uppercase,russian.txt,84.0,407095
+cpp-unicodelib,uppercase,thai.txt,105.8,593589
+cpp-unicodelib,uppercase,vietnamese.txt,70.5,319029
+cpp-unicodelib,grapheme count,arabic.txt,133.7,424291
+cpp-unicodelib,grapheme count,chinese.txt,147.4,137058
+cpp-unicodelib,grapheme count,emoji.txt,293.5,16306
+cpp-unicodelib,grapheme count,english.txt,110.0,387359
+cpp-unicodelib,grapheme count,french.txt,110.1,434716
+cpp-unicodelib,grapheme count,german.txt,118.7,201065
+cpp-unicodelib,grapheme count,hindi.txt,123.9,248503
+cpp-unicodelib,grapheme count,japanese.txt,156.3,118741
+cpp-unicodelib,grapheme count,korean.txt,118.4,72768
+cpp-unicodelib,grapheme count,russian.txt,139.7,311883
+cpp-unicodelib,grapheme count,thai.txt,147.4,384379
+cpp-unicodelib,grapheme count,vietnamese.txt,122.6,282269
+cpp-unicodelib,word boundaries,arabic.txt,80.9,201452
+cpp-unicodelib,word boundaries,chinese.txt,89.4,82174
+cpp-unicodelib,word boundaries,emoji.txt,230.7,16305
+cpp-unicodelib,word boundaries,english.txt,85.5,143279
+cpp-unicodelib,word boundaries,french.txt,79.4,156931
+cpp-unicodelib,word boundaries,german.txt,86.1,69938
+cpp-unicodelib,word boundaries,hindi.txt,89.1,134875
+cpp-unicodelib,word boundaries,japanese.txt,88.8,71603
+cpp-unicodelib,word boundaries,korean.txt,81.8,38385
+cpp-unicodelib,word boundaries,russian.txt,84.1,142364
+cpp-unicodelib,word boundaries,thai.txt,95.0,241939
+cpp-unicodelib,word boundaries,vietnamese.txt,71.2,125173
+libunicode,utf8to16,arabic.txt,471.7,424844
+libunicode,utf8to16,chinese.txt,506.8,137208
+libunicode,utf8to16,emoji.txt,448.3,32770
+libunicode,utf8to16,english.txt,1116.8,387509
+libunicode,utf8to16,french.txt,946.7,434867
+libunicode,utf8to16,german.txt,1030.9,201215
+libunicode,utf8to16,hindi.txt,467.7,273961
+libunicode,utf8to16,japanese.txt,513.2,118891
+libunicode,utf8to16,korean.txt,469.0,72918
+libunicode,utf8to16,russian.txt,431.0,312037
+libunicode,utf8to16,thai.txt,492.1,404758
+libunicode,utf8to16,vietnamese.txt,528.4,282419
+libunicode,utf8to32,arabic.txt,520.2,424844
+libunicode,utf8to32,chinese.txt,657.1,137208
+libunicode,utf8to32,emoji.txt,593.6,16386
+libunicode,utf8to32,english.txt,1019.0,387509
+libunicode,utf8to32,french.txt,867.8,434867
+libunicode,utf8to32,german.txt,962.3,201215
+libunicode,utf8to32,hindi.txt,566.5,273961
+libunicode,utf8to32,japanese.txt,653.7,118891
+libunicode,utf8to32,korean.txt,562.9,72918
+libunicode,utf8to32,russian.txt,495.3,312037
+libunicode,utf8to32,thai.txt,665.1,404758
+libunicode,utf8to32,vietnamese.txt,531.1,282419
+libunicode,nfc (from nfd),arabic.txt,15.5,533857
+libunicode,nfc (from nfd),chinese.txt,17.0,181321
+libunicode,nfc (from nfd),emoji.txt,66.1,65542
+libunicode,nfc (from nfd),english.txt,11.9,390368
+libunicode,nfc (from nfd),french.txt,11.3,446908
+libunicode,nfc (from nfd),german.txt,11.7,205779
+libunicode,nfc (from nfd),hindi.txt,18.1,396602
+libunicode,nfc (from nfd),japanese.txt,16.8,164355
+libunicode,nfc (from nfd),korean.txt,22.3,97859
+libunicode,nfc (from nfd),russian.txt,15.0,407095
+libunicode,nfc (from nfd),thai.txt,18.4,593589
+libunicode,nfc (from nfd),vietnamese.txt,12.6,319029
+libunicode,nfc (already nfc),arabic.txt,14.8,533857
+libunicode,nfc (already nfc),chinese.txt,17.2,181321
+libunicode,nfc (already nfc),emoji.txt,67.5,65542
+libunicode,nfc (already nfc),english.txt,11.8,390368
+libunicode,nfc (already nfc),french.txt,10.9,446908
+libunicode,nfc (already nfc),german.txt,11.4,205779
+libunicode,nfc (already nfc),hindi.txt,17.9,396602
+libunicode,nfc (already nfc),japanese.txt,16.4,164355
+libunicode,nfc (already nfc),korean.txt,15.8,97859
+libunicode,nfc (already nfc),russian.txt,15.0,407095
+libunicode,nfc (already nfc),thai.txt,18.3,593589
+libunicode,nfc (already nfc),vietnamese.txt,11.4,319029
+libunicode,nfd,arabic.txt,31.9,540124
+libunicode,nfd,chinese.txt,41.7,181483
+libunicode,nfd,emoji.txt,123.2,65542
+libunicode,nfd,english.txt,35.8,390607
+libunicode,nfd,french.txt,34.2,454061
+libunicode,nfd,german.txt,35.0,207152
+libunicode,nfd,hindi.txt,41.2,396779
+libunicode,nfd,japanese.txt,38.5,169226
+libunicode,nfd,korean.txt,37.3,146702
+libunicode,nfd,russian.txt,36.5,409839
+libunicode,nfd,thai.txt,39.8,593770
+libunicode,nfd,vietnamese.txt,29.3,343652
+libunicode,casefold,arabic.txt,42.1,533857
+libunicode,casefold,chinese.txt,45.4,181321
+libunicode,casefold,emoji.txt,133.4,65542
+libunicode,casefold,english.txt,38.2,390368
+libunicode,casefold,french.txt,32.8,446915
+libunicode,casefold,german.txt,37.7,205779
+libunicode,casefold,hindi.txt,48.6,396602
+libunicode,casefold,japanese.txt,47.2,164355
+libunicode,casefold,korean.txt,44.7,97859
+libunicode,casefold,russian.txt,41.6,407095
+libunicode,casefold,thai.txt,52.7,593589
+libunicode,casefold,vietnamese.txt,37.5,319029
+libunicode,uppercase,arabic.txt,52.3,533857
+libunicode,uppercase,chinese.txt,54.6,181321
+libunicode,uppercase,emoji.txt,155.3,65542
+libunicode,uppercase,english.txt,52.3,390371
+libunicode,uppercase,french.txt,42.4,446915
+libunicode,uppercase,german.txt,52.5,205779
+libunicode,uppercase,hindi.txt,59.7,396602
+libunicode,uppercase,japanese.txt,59.2,164355
+libunicode,uppercase,korean.txt,54.1,97859
+libunicode,uppercase,russian.txt,43.2,407095
+libunicode,uppercase,thai.txt,64.2,593589
+libunicode,uppercase,vietnamese.txt,45.7,319029
+libunicode,grapheme count,arabic.txt,58.1,424291
+libunicode,grapheme count,chinese.txt,63.4,137058
+libunicode,grapheme count,emoji.txt,145.2,16306
+libunicode,grapheme count,english.txt,51.5,387359
+libunicode,grapheme count,french.txt,51.6,434716
+libunicode,grapheme count,german.txt,51.8,201065
+libunicode,grapheme count,hindi.txt,68.9,248503
+libunicode,grapheme count,japanese.txt,66.0,118741
+libunicode,grapheme count,korean.txt,61.6,72768
+libunicode,grapheme count,russian.txt,59.9,311883
+libunicode,grapheme count,thai.txt,70.6,384379
+libunicode,grapheme count,vietnamese.txt,54.0,282269
+libunicode,word boundaries,arabic.txt,86.8,201452
+libunicode,word boundaries,chinese.txt,88.0,82174
+libunicode,word boundaries,emoji.txt,225.3,16305
+libunicode,word boundaries,english.txt,80.6,143279
+libunicode,word boundaries,french.txt,80.6,156931
+libunicode,word boundaries,german.txt,84.0,69938
+libunicode,word boundaries,hindi.txt,95.0,134875
+libunicode,word boundaries,japanese.txt,89.6,71603
+libunicode,word boundaries,korean.txt,85.3,38385
+libunicode,word boundaries,russian.txt,88.1,142364
+libunicode,word boundaries,thai.txt,97.3,241939
+libunicode,word boundaries,vietnamese.txt,77.8,125173

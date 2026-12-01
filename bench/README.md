@@ -10,16 +10,39 @@ this project a baseline to improve on. The comparison includes the cases where
 uni-algo is slower, and the notes below describe where the libraries do
 different amounts of work.
 
+## Summary (2026-12-01, uni-algo 1.3.1, GCC 13 -O3, Xeon 2.1 GHz VM)
+
+Where uni-algo is slower:
+
+- **UTF-8 validation and conversion**: simdutf is about 16x faster at validation and
+  about 4x faster at conversion to UTF-16 and UTF-32. It uses SIMD instructions; uni-algo is
+  scalar code. uni-algo is close to ICU at validation and about 1.9x faster at UTF-8 to UTF-16.
+- **Normalization**: ICU is faster at all three measured forms: 1.3x for NFC from NFD,
+  1.2x for NFD, and 2.1x for NFC of text that is already NFC (about 3.3x on English, French and German,
+  where ICU skips quickly over text that cannot change).
+
+Where uni-algo is faster:
+
+- **Case mapping**: about 1.8x faster than ICU at case folding and 2.8x at uppercase.
+- **Segmentation**: about 2.9x faster than ICU at counting grapheme clusters and about 3x
+  at word boundaries (more on Thai, Chinese and Japanese, see the notes below).
+- Among the small libraries (utf8proc, cpp-unicodelib, libunicode) it was the fastest in
+  every operation measured, with the largest margins in NFC normalization (8x or more).
+- **Size**: the smallest program for NFC plus grapheme counting, 195 KB of code and data,
+  against 352-524 KB for the other small libraries. This needs `--gc-sections` (see the notes).
+
+Exact numbers for every text: [results/README.md](results/README.md).
+
 ## Libraries
 
-| Library | Version | Kind |
-|---|---|---|
-| uni-algo | this repository | UTF-8/16 conversion, normalization, case, segmentation |
-| [ICU](https://icu.unicode.org/) | system package (74 in the published run) | the full-featured reference implementation |
-| [simdutf](https://github.com/simdutf/simdutf) | v9.5.1 | SIMD UTF-8/16/32 validation and transcoding only |
-| [utf8proc](https://github.com/JuliaStrings/utf8proc) | v2.12.0 | small C library: normalization, case folding, graphemes |
-| [cpp-unicodelib](https://github.com/yhirose/cpp-unicodelib) | v18.0.0 | header-only C++17, works on UTF-32 |
-| [libunicode](https://github.com/contour-terminal/libunicode) | v0.9.5 | C++20, used by the Contour terminal |
+| Library | Version | Unicode | Kind |
+|---|---|---|---|
+| uni-algo | this repository | 18.0 | UTF-8/16 conversion, normalization, case, segmentation |
+| [ICU](https://icu.unicode.org/) | system package (74.2 in the published run) | 15.1 | the full-featured reference implementation |
+| [simdutf](https://github.com/simdutf/simdutf) | v9.5.1 | - | SIMD UTF-8/16/32 validation and transcoding only |
+| [utf8proc](https://github.com/JuliaStrings/utf8proc) | v2.12.0 | 18.0 | small C library: normalization, case folding, graphemes |
+| [cpp-unicodelib](https://github.com/yhirose/cpp-unicodelib) | v18.0.0 | 18.0 | header-only C++17, works on UTF-32 |
+| [libunicode](https://github.com/contour-terminal/libunicode) | v0.9.5 | 17.0 | C++20, used by the Contour terminal |
 
 The versions are pinned in [CMakeLists.txt](CMakeLists.txt). ICU comes from the system
 because building it from source is a project of its own.
@@ -71,7 +94,14 @@ geometric mean over the twelve texts.
   for the published results). The other libraries are scalar.
 - The binary size comparison links ICU dynamically (its data library alone is 29 MB),
   so its size is not comparable with the statically linked libraries.
-- Results come from one machine, a cloud VM. Expect a few percent of noise between runs,
+- Everything is built with `-ffunction-sections -fdata-sections` and linked with
+  `--gc-sections` (CMake option `BENCH_GC_SECTIONS`, on by default). This matters for
+  uni-algo's size: it keeps all its tables in one object file, so without these flags the
+  linker keeps every table and the same program is 726 KB (utf8proc 355 KB,
+  cpp-unicodelib 352 KB, libunicode 5.7 MB).
+- The libraries implement different Unicode versions (see the table above), which can change
+  a few results, for example grapheme boundaries in Indic scripts.
+- Results come from one machine, a cloud VM. Between two runs some numbers moved by up to 10%,
   and different ratios on other CPUs and compilers. Please run it yourself before relying
   on a number.
 

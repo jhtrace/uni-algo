@@ -1,0 +1,6 @@
+library,code_and_data_bytes,linked_libraries
+uni_algo,199348,
+utf8proc,361297,
+cpp_unicodelib,360882,
+libunicode,536979,
+icu,12579,libicuuc.so.74 libicudata.so.74 

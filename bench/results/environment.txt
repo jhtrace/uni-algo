@@ -1,0 +1,16 @@
+date: 2026-12-01
+uni-algo: v1.3.1-1-g53c0886
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+cores: 4
+os: Ubuntu 24.04.5 LTS (6.18.44-fc-v1045)
+BENCH_GC_SECTIONS: ON
+CMAKE_BUILD_TYPE: Release
+CMAKE_CXX_COMPILER: /usr/bin/c++
+CMAKE_CXX_FLAGS: 
+CMAKE_CXX_FLAGS_RELEASE: -O3 -DNDEBUG
+compiler version: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+SIMDUTF: v9.5.1
+UTF8PROC: v2.12.0
+CPP_UNICODELIB: v18.0.0
+LIBUNICODE: v0.9.5
+ICU: 74.2
