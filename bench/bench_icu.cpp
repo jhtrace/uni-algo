@@ -38,6 +38,7 @@ int main(int argc, char** argv)
     std::unique_ptr<icu::BreakIterator> gb(icu::BreakIterator::createCharacterInstance(icu::Locale::getRoot(), e));
     std::unique_ptr<icu::BreakIterator> wb(icu::BreakIterator::createWordInstance(icu::Locale::getRoot(), e));
     std::unique_ptr<icu::BreakIterator> sb(icu::BreakIterator::createSentenceInstance(icu::Locale::getRoot(), e));
+    std::unique_ptr<icu::BreakIterator> lb(icu::BreakIterator::createLineInstance(icu::Locale::getRoot(), e));
     if (U_FAILURE(e)) { std::fprintf(stderr, "ICU init failed: %s\n", u_errorName(e)); return 1; }
 
     b.run("validate", input::nfc, [](const std::string& s) {
@@ -95,6 +96,8 @@ int main(int argc, char** argv)
     // so for those texts it does much more work than plain UAX #29.
     b.run("word boundaries", input::nfc, [&wb](const std::string& s) { return count_breaks(s, wb.get()); });
     b.run("sentence boundaries", input::nfc, [&sb](const std::string& s) { return count_breaks(s, sb.get()); });
+    // Note: ICU line breaking uses dictionaries for Thai, so for that text it does more work than plain UAX #14.
+    b.run("line breaks", input::nfc, [&lb](const std::string& s) { return count_breaks(s, lb.get()); });
 
     ucasemap_close(cm);
 }

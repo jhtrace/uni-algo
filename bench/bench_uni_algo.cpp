@@ -10,6 +10,7 @@
 #include "uni_algo/ranges_grapheme.h"
 #include "uni_algo/ranges_word.h"
 #include "uni_algo/ranges_sentence.h"
+#include "uni_algo/ranges_line_break.h"
 #include "uni_algo/width.h"
 
 int main(int argc, char** argv)
@@ -41,6 +42,12 @@ int main(int argc, char** argv)
     b.run("sentence boundaries", input::nfc, [](const std::string& s) {
         std::size_t n = 0;
         auto v = una::views::sentence::utf8(s);
+        for (auto it = v.begin(); it != v.end(); ++it) ++n;
+        return n;
+    });
+    b.run("line breaks", input::nfc, [](const std::string& s) {
+        std::size_t n = 0;
+        auto v = una::views::line_break::utf8(s);
         for (auto it = v.begin(); it != v.end(); ++it) ++n;
         return n;
     });

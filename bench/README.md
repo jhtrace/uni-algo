@@ -10,30 +10,32 @@ this project a baseline to improve on. The comparison includes the cases where
 uni-algo is slower, and the notes below describe where the libraries do
 different amounts of work.
 
-## Summary (2026-12-01, uni-algo 1.3.1 with the unreleased changes, GCC 13 -O3, Xeon 2.3 GHz VM)
+## Summary (2026-12-01, uni-algo 1.3.1 with the unreleased changes, GCC 13 -O3, Xeon 2.1 GHz VM)
 
 Where uni-algo is slower:
 
-- **UTF-8 validation and conversion**: simdutf is about 11x faster at validation,
+- **UTF-8 validation and conversion**: simdutf is about 10x faster at validation,
   4x faster at conversion to UTF-16 and 3x faster at conversion to UTF-32. It uses SIMD instructions; uni-algo is
-  portable scalar code that handles runs of ASCII 8 bytes at a time. uni-algo is about 1.5x faster than ICU
-  at validation (5x on English), 2.1x at UTF-8 to UTF-16 and 1.4x at UTF-8 to UTF-32.
-- **Normalization**: ICU is 1.6x faster for NFC of text that is already NFC (about 1.9x on English and German
-  and 2.6x on French, where ICU skips quickly over text that cannot change). NFC from NFD and NFD are about even
-  (ICU is 1.04x faster on average).
+  portable scalar code that handles runs of ASCII 8 bytes at a time. uni-algo is about 1.7x faster than ICU
+  at validation (6x on English), 2.2x at UTF-8 to UTF-16 and 1.5x at UTF-8 to UTF-32.
+- **Normalization**: ICU is 1.24x faster for NFC of text that is already NFC (about 1.7x on German
+  and 2x on French, where ICU skips quickly over text that cannot change). uni-algo is about 1.16x faster
+  at NFC from NFD and 1.1x at NFD.
 
 Where uni-algo is faster:
 
-- **Case mapping**: about 3.1x faster than ICU at case folding and 4.3x at uppercase
-  (8x or more on English and German, where most of the text is ASCII).
-- **Segmentation**: about 4.6x faster than ICU at counting grapheme clusters and about 4.2x
-  at word boundaries (2.8x on English, French and German; ICU does more work for Thai, Chinese and Japanese,
-  see the notes below). Sentence boundaries are about 1.24x faster than ICU and 5.3x faster than
-  cpp-unicodelib, which finds the same boundaries on every text.
-- **Display width**: about 6.3x faster than libunicode and slightly faster than utf8proc, which
+- **Case mapping**: about 3.3x faster than ICU at case folding and 4.9x at uppercase
+  (9x or more on English and German, where most of the text is ASCII).
+- **Segmentation**: about 4.7x faster than ICU at counting grapheme clusters and about 4.5x
+  at word boundaries (3x on English, French and German; ICU does more work for Thai, Chinese and Japanese,
+  see the notes below). Sentence boundaries are about 1.4x faster than ICU and 6x faster than
+  cpp-unicodelib, which finds the same boundaries on every text. Line breaks (UAX #14) are about 1.5x
+  faster than ICU (1.1x-1.45x on most texts; ICU uses a dictionary for Thai, see the notes); none of the
+  other small libraries has line breaking.
+- **Display width**: about 6.6x faster than libunicode and 1.2x faster than utf8proc, which
   sums code point widths without looking at grapheme clusters.
 - Among the small libraries (utf8proc, cpp-unicodelib, libunicode) it was the fastest in
-  every operation measured, with the largest margins in NFC normalization (11x or more).
+  every operation measured, with the largest margins in NFC normalization (4x or more on every text).
 - **Size**: the smallest program for NFC plus grapheme counting, 196 KB of code and data,
   against 352-524 KB for the other small libraries. This needs `--gc-sections` (see the notes).
 
@@ -79,6 +81,7 @@ contains three code points that are not in NFC; the others already are.)
 | grapheme count | count extended grapheme clusters (UAX #29) |
 | word boundaries | iterate over word boundaries (UAX #29) |
 | sentence boundaries | iterate over sentence boundaries (UAX #29) |
+| line breaks | iterate over line break opportunities (UAX #14) |
 | display width | columns a string takes in a terminal (grapheme clusters, East Asian Width, emoji) |
 
 Speed is reported as MB/s of input: each function is called repeatedly for at
@@ -98,6 +101,11 @@ geometric mean over the twelve texts.
   implement, so ICU's word numbers for those three texts are not a like-for-like comparison.
 - ICU 74 has Unicode 15.1 data, where `;` does not have the SContinue sentence break property it has
   in Unicode 18.0, so its sentence counts differ slightly from uni-algo and cpp-unicodelib.
+- ICU's line break iterator also uses a dictionary for Thai, which has no spaces between words,
+  so it finds many more break opportunities there (45,123 against 26,841) and is about 3.5x slower on that text.
+  On the other texts the two libraries find almost the same breaks: the differences come from the Unicode
+  version: U+00B7 MIDDLE DOT is IS in Unicode 18.0 (no break before it, it was AI before) and quotation marks
+  next to ideographs follow rule LB19a, which is newer than the Unicode 15.1 rules in ICU 74.
 - ICU case mapping writes into a buffer sized for the worst case (3x the input), so it
   needs one call instead of two.
 - simdutf picks the best SIMD kernel for the CPU at run time (AVX-512 on the machine used

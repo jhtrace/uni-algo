@@ -10,7 +10,8 @@ from collections import defaultdict
 
 LIBS = ["uni-algo", "ICU", "simdutf", "utf8proc", "cpp-unicodelib", "libunicode"]
 OPS = ["validate", "utf8to16", "utf8to32", "nfc (from nfd)", "nfc (already nfc)", "nfd",
-       "casefold", "uppercase", "grapheme count", "word boundaries"]
+       "casefold", "uppercase", "grapheme count", "word boundaries", "sentence boundaries",
+       "line breaks", "display width"]
 SIZE_NAMES = {"uni_algo": "uni-algo", "utf8proc": "utf8proc", "cpp_unicodelib": "cpp-unicodelib",
               "libunicode": "libunicode", "icu": "ICU"}
 
