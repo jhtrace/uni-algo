@@ -6,7 +6,7 @@ Conversion, normalization, case mapping, text segmentation and display width, al
 </p>
 
 <p align="center">
-<a href="https://github.com/jhtrace/uni-algo/releases/tag/v1.4.1"><img alt="Version" src="https://img.shields.io/badge/Version-1.4.1-blue"></a>
+<a href="https://github.com/jhtrace/uni-algo/releases/tag/v1.5.0"><img alt="Version" src="https://img.shields.io/badge/Version-1.5.0-blue"></a>
 <a href="https://www.unicode.org/versions/Unicode18.0.0/"><img alt="Unicode" src="https://img.shields.io/badge/Unicode-18.0.0-blue"></a>
 <a href="https://en.wikipedia.org/wiki/C%2B%2B#Standardization"><img alt="Language" src="https://img.shields.io/badge/C%2B%2B-17/20/23-blue.svg"></a>
 <a href="https://opensource.org/licenses/MIT"><img alt="License" src="https://img.shields.io/badge/License-Unlicense/MIT-darkorchid.svg"></a>
@@ -24,8 +24,8 @@ Conversion, normalization, case mapping, text segmentation and display width, al
 
 - **Fast**: the fastest of the six libraries we measured at case mapping, segmentation and display width,
   for example 3x-5x faster than ICU at case mapping and grapheme and word segmentation. ICU is faster at
-  normalizing text that is already NFC (1.6x) and at NFD (1.1x), and simdutf at UTF-8 validation and
-  conversion. [Benchmarks](bench/README.md)
+  normalizing text that is already NFC (1.75x) and at NFD (1.1x), and simdutf at UTF-8 conversion;
+  UTF-8 validation uses SIMD (AVX2/NEON) and is on par with simdutf. [Benchmarks](bench/README.md)
 - **Safe**: never produces ill-formed UTF-8/16/32 from any input, and follows the Unicode Standard exactly
   (Unicode 18.0, checked with the official test files).
 - **Small**: only the C++ standard library; 196 KB for a program that normalizes and counts grapheme clusters.
@@ -37,7 +37,7 @@ Conversion, normalization, case mapping, text segmentation and display width, al
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(uni-algo URL https://github.com/jhtrace/uni-algo/archive/v1.4.1.tar.gz)
+FetchContent_Declare(uni-algo URL https://github.com/jhtrace/uni-algo/archive/v1.5.0.tar.gz)
 FetchContent_MakeAvailable(uni-algo)
 target_link_libraries(${PROJECT_NAME} PRIVATE uni-algo::uni-algo)
 ```

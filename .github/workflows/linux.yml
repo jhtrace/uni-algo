@@ -28,6 +28,50 @@ jobs:
           cd build
           ctest --verbose --output-on-failure
 
+  # AArch64: runs the vectorized UTF-8 validation with NEON (x86-64 jobs run it with AVX2)
+  Linux-ARM64:
+    name: Linux ARM64 (${{matrix.cxx}})
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [g++, clang++]
+    env:
+        CXX: ${{matrix.cxx}}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install compiler
+        run: command -v $CXX || (sudo apt-get update && sudo apt-get install -y clang)
+      - name: CMake
+        run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release" -DDOWNLOAD_UNICODE_TEST_FILES=ON
+      - name: Build
+        run: cmake --build build
+      - name: Run tests
+        run: |
+          cd build
+          ctest --verbose --output-on-failure
+
+  # The same tests with the portable UTF-8 validation only
+  Linux-No-SIMD:
+    name: Linux without SIMD
+    runs-on: ubuntu-24.04
+    env:
+        CXX: g++-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: CMake
+        run: cmake -S test -B build -DCMAKE_BUILD_TYPE="Release" -DCMAKE_CXX_FLAGS="-DUNI_ALGO_DISABLE_SIMD"
+      - name: Build
+        run: cmake --build build
+      - name: Run tests
+        run: |
+          cd build
+          ctest --verbose --output-on-failure
+
   Linux-Ubuntu-22:
     name: Linux Ubuntu 22
     runs-on: ubuntu-22.04

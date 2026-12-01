@@ -49,7 +49,8 @@ done
 
 {
     echo "date: $(date -u +%Y-%m-%d)"
-    echo "uni-algo: $(git -C "$HERE/.." describe --tags --always --dirty 2>/dev/null || echo unknown)"
+    # The version in CMakeLists.txt, because the release tag is made after the benchmark run
+    echo "uni-algo: v$(sed -n 's/^project("uni-algo" VERSION \([0-9.]*\).*/\1/p' "$HERE/../CMakeLists.txt") (git $(git -C "$HERE/.." describe --tags --always --dirty 2>/dev/null || echo unknown))"
     echo "cpu: $(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2- | sed 's/^ //')"
     echo "cores: $(nproc 2>/dev/null || echo unknown)"
     echo "os: $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME" || uname -s) ($(uname -r))"

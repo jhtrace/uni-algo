@@ -50,7 +50,7 @@ L 378.72 106.56
 L 378.72 126.72 
 L 298.08 126.72 
 z
-" clip-path="url(#p45d618971d)" style="fill: #4a2614"/>
+" clip-path="url(#p45d618971d)" style="fill: #21262d"/>
    </g>
    <g id="patch_5">
     <path d="M 383.04 106.56 
@@ -186,7 +186,7 @@ L 293.76 180
 L 293.76 200.16 
 L 213.12 200.16 
 z
-" clip-path="url(#p45d618971d)" style="fill: #21262d"/>
+" clip-path="url(#p45d618971d)" style="fill: #4a2614"/>
    </g>
    <g id="patch_22">
     <path d="M 298.08 180 
@@ -680,28 +680,28 @@ z
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="119.367949" transform="rotate(-0 8.64 119.367949)">validate</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="119.107773" transform="rotate(-0 168.48 119.107773)">2,053 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="119.107773" transform="rotate(-0 168.48 119.107773)">19,116 MB/s</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="119.108145" transform="rotate(-0 253.44 119.108145)">1.7x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="119.108145" transform="rotate(-0 253.44 119.108145)">14x slower</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="338.4" y="119.108145" transform="rotate(-0 338.4 119.108145)">10x faster</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="338.4" y="119.108145" transform="rotate(-0 338.4 119.108145)">about the same</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="119.108145" transform="rotate(-0 423.36 119.108145)">2.8x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="119.108145" transform="rotate(-0 423.36 119.108145)">25x slower</text>
    </g>
    <g id="text_14">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="143.847949" transform="rotate(-0 8.64 143.847949)">utf8to16</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="143.587773" transform="rotate(-0 168.48 143.587773)">1,130 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="143.587773" transform="rotate(-0 168.48 143.587773)">1,172 MB/s</text>
    </g>
    <g id="text_16">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="143.588145" transform="rotate(-0 253.44 143.588145)">2.1x slower</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="338.4" y="143.588145" transform="rotate(-0 338.4 143.588145)">3.9x faster</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="338.4" y="143.588145" transform="rotate(-0 338.4 143.588145)">4.0x faster</text>
    </g>
    <g id="text_18">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="143.588145" transform="rotate(-0 508.32 143.588145)">4.1x slower</text>
@@ -713,73 +713,73 @@ z
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="168.327949" transform="rotate(-0 8.64 168.327949)">utf8to32</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="168.067773" transform="rotate(-0 168.48 168.067773)">976 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="168.067773" transform="rotate(-0 168.48 168.067773)">1,055 MB/s</text>
    </g>
    <g id="text_22">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="168.068145" transform="rotate(-0 253.44 168.068145)">1.4x slower</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="338.4" y="168.068145" transform="rotate(-0 338.4 168.068145)">2.7x faster</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="338.4" y="168.068145" transform="rotate(-0 338.4 168.068145)">2.6x faster</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="168.068145" transform="rotate(-0 423.36 168.068145)">2.0x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="168.068145" transform="rotate(-0 423.36 168.068145)">2.1x slower</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="168.068145" transform="rotate(-0 508.32 168.068145)">2.2x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="168.068145" transform="rotate(-0 508.32 168.068145)">2.4x slower</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="168.068145" transform="rotate(-0 593.28 168.068145)">1.3x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="168.068145" transform="rotate(-0 593.28 168.068145)">1.4x slower</text>
    </g>
    <g id="text_27">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="192.807949" transform="rotate(-0 8.64 192.807949)">nfc (from nfd)</text>
    </g>
    <g id="text_28">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="192.547773" transform="rotate(-0 168.48 192.547773)">662 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="192.547773" transform="rotate(-0 168.48 192.547773)">647 MB/s</text>
    </g>
    <g id="text_29">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="192.548145" transform="rotate(-0 253.44 192.548145)">about the same</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="192.548145" transform="rotate(-0 253.44 192.548145)">1.1x faster</text>
    </g>
    <g id="text_30">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="192.548145" transform="rotate(-0 423.36 192.548145)">11x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="192.548145" transform="rotate(-0 423.36 192.548145)">10x slower</text>
    </g>
    <g id="text_31">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="192.548145" transform="rotate(-0 508.32 192.548145)">67x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="192.548145" transform="rotate(-0 508.32 192.548145)">65x slower</text>
    </g>
    <g id="text_32">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="192.548145" transform="rotate(-0 593.28 192.548145)">34x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="192.548145" transform="rotate(-0 593.28 192.548145)">30x slower</text>
    </g>
    <g id="text_33">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="217.287949" transform="rotate(-0 8.64 217.287949)">nfc (already nfc)</text>
    </g>
    <g id="text_34">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="217.027773" transform="rotate(-0 168.48 217.027773)">762 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="217.027773" transform="rotate(-0 168.48 217.027773)">731 MB/s</text>
    </g>
    <g id="text_35">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="217.028145" transform="rotate(-0 253.44 217.028145)">1.6x faster</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="217.028145" transform="rotate(-0 253.44 217.028145)">1.8x faster</text>
    </g>
    <g id="text_36">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="217.028145" transform="rotate(-0 423.36 217.028145)">15x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="217.028145" transform="rotate(-0 423.36 217.028145)">12x slower</text>
    </g>
    <g id="text_37">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="217.028145" transform="rotate(-0 508.32 217.028145)">84x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="217.028145" transform="rotate(-0 508.32 217.028145)">78x slower</text>
    </g>
    <g id="text_38">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="217.028145" transform="rotate(-0 593.28 217.028145)">41x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="217.028145" transform="rotate(-0 593.28 217.028145)">38x slower</text>
    </g>
    <g id="text_39">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="241.767949" transform="rotate(-0 8.64 241.767949)">nfd</text>
    </g>
    <g id="text_40">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="241.507773" transform="rotate(-0 168.48 241.507773)">639 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="241.507773" transform="rotate(-0 168.48 241.507773)">677 MB/s</text>
    </g>
    <g id="text_41">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="241.508145" transform="rotate(-0 253.44 241.508145)">1.1x faster</text>
    </g>
    <g id="text_42">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="241.508145" transform="rotate(-0 423.36 241.508145)">8.0x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="241.508145" transform="rotate(-0 423.36 241.508145)">8.3x slower</text>
    </g>
    <g id="text_43">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="241.508145" transform="rotate(-0 508.32 241.508145)">4.7x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="241.508145" transform="rotate(-0 508.32 241.508145)">4.9x slower</text>
    </g>
    <g id="text_44">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="241.508145" transform="rotate(-0 593.28 241.508145)">14x slower</text>
@@ -788,34 +788,34 @@ z
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="266.247949" transform="rotate(-0 8.64 266.247949)">casefold</text>
    </g>
    <g id="text_46">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="265.987773" transform="rotate(-0 168.48 265.987773)">1,036 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="265.987773" transform="rotate(-0 168.48 265.987773)">1,077 MB/s</text>
    </g>
    <g id="text_47">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="265.988145" transform="rotate(-0 253.44 265.988145)">3.4x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="265.988145" transform="rotate(-0 253.44 265.988145)">3.2x slower</text>
    </g>
    <g id="text_48">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="265.988145" transform="rotate(-0 423.36 265.988145)">14x slower</text>
    </g>
    <g id="text_49">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="265.988145" transform="rotate(-0 508.32 265.988145)">7.2x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="265.988145" transform="rotate(-0 508.32 265.988145)">7.1x slower</text>
    </g>
    <g id="text_50">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="265.988145" transform="rotate(-0 593.28 265.988145)">23x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="265.988145" transform="rotate(-0 593.28 265.988145)">22x slower</text>
    </g>
    <g id="text_51">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="290.727539" transform="rotate(-0 8.64 290.727539)">uppercase</text>
    </g>
    <g id="text_52">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="290.467773" transform="rotate(-0 168.48 290.467773)">1,019 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="290.467773" transform="rotate(-0 168.48 290.467773)">1,072 MB/s</text>
    </g>
    <g id="text_53">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="290.468145" transform="rotate(-0 253.44 290.468145)">4.3x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="290.468145" transform="rotate(-0 253.44 290.468145)">4.4x slower</text>
    </g>
    <g id="text_54">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="290.468145" transform="rotate(-0 423.36 290.468145)">6.9x slower</text>
    </g>
    <g id="text_55">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="290.468145" transform="rotate(-0 508.32 290.468145)">9.0x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="290.468145" transform="rotate(-0 508.32 290.468145)">9.2x slower</text>
    </g>
    <g id="text_56">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="290.468145" transform="rotate(-0 593.28 290.468145)">18x slower</text>
@@ -824,52 +824,52 @@ z
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="315.207949" transform="rotate(-0 8.64 315.207949)">grapheme count</text>
    </g>
    <g id="text_58">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="314.947773" transform="rotate(-0 168.48 314.947773)">290 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="314.947773" transform="rotate(-0 168.48 314.947773)">300 MB/s</text>
    </g>
    <g id="text_59">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="314.948145" transform="rotate(-0 253.44 314.948145)">4.7x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="314.948145" transform="rotate(-0 253.44 314.948145)">4.6x slower</text>
    </g>
    <g id="text_60">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="314.948145" transform="rotate(-0 423.36 314.948145)">2.2x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="314.948145" transform="rotate(-0 423.36 314.948145)">2.1x slower</text>
    </g>
    <g id="text_61">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="314.948145" transform="rotate(-0 508.32 314.948145)">1.7x slower</text>
    </g>
    <g id="text_62">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="314.948145" transform="rotate(-0 593.28 314.948145)">4.1x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="314.948145" transform="rotate(-0 593.28 314.948145)">3.9x slower</text>
    </g>
    <g id="text_63">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="339.687949" transform="rotate(-0 8.64 339.687949)">word boundaries</text>
    </g>
    <g id="text_64">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="339.427773" transform="rotate(-0 168.48 339.427773)">203 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="339.427773" transform="rotate(-0 168.48 339.427773)">228 MB/s</text>
    </g>
    <g id="text_65">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="339.428145" transform="rotate(-0 253.44 339.428145)">4.1x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="339.428145" transform="rotate(-0 253.44 339.428145)">4.5x slower</text>
    </g>
    <g id="text_66">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="339.428145" transform="rotate(-0 508.32 339.428145)">1.9x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="339.428145" transform="rotate(-0 508.32 339.428145)">2.1x slower</text>
    </g>
    <g id="text_67">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="339.428145" transform="rotate(-0 593.28 339.428145)">1.9x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="339.428145" transform="rotate(-0 593.28 339.428145)">2.0x slower</text>
    </g>
    <g id="text_68">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="364.167949" transform="rotate(-0 8.64 364.167949)">sentence boundaries</text>
    </g>
    <g id="text_69">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="363.907773" transform="rotate(-0 168.48 363.907773)">225 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="363.907773" transform="rotate(-0 168.48 363.907773)">226 MB/s</text>
    </g>
    <g id="text_70">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="363.908145" transform="rotate(-0 253.44 363.908145)">1.4x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="363.908145" transform="rotate(-0 253.44 363.908145)">1.3x slower</text>
    </g>
    <g id="text_71">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="363.908145" transform="rotate(-0 508.32 363.908145)">5.8x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="508.32" y="363.908145" transform="rotate(-0 508.32 363.908145)">5.5x slower</text>
    </g>
    <g id="text_72">
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="388.647949" transform="rotate(-0 8.64 388.647949)">line breaks</text>
    </g>
    <g id="text_73">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="388.387773" transform="rotate(-0 168.48 388.387773)">136 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="388.387773" transform="rotate(-0 168.48 388.387773)">144 MB/s</text>
    </g>
    <g id="text_74">
     <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="253.44" y="388.388145" transform="rotate(-0 253.44 388.388145)">1.5x slower</text>
@@ -878,13 +878,13 @@ z
     <text style="font-size: 10.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #efefef" x="8.64" y="413.127949" transform="rotate(-0 8.64 413.127949)">display width</text>
    </g>
    <g id="text_76">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="412.867773" transform="rotate(-0 168.48 412.867773)">428 MB/s</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="168.48" y="412.867773" transform="rotate(-0 168.48 412.867773)">484 MB/s</text>
    </g>
    <g id="text_77">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="412.868145" transform="rotate(-0 423.36 412.868145)">1.1x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="423.36" y="412.868145" transform="rotate(-0 423.36 412.868145)">1.2x slower</text>
    </g>
    <g id="text_78">
-    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="412.868145" transform="rotate(-0 593.28 412.868145)">6.2x slower</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #efefef" x="593.28" y="412.868145" transform="rotate(-0 593.28 412.868145)">6.8x slower</text>
    </g>
    <g id="text_79">
     <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #9c9c9c" x="8.64" y="446.578242" transform="rotate(-0 8.64 446.578242)">Geometric mean of 12 texts; GCC 13.3.0 -O3. utf8proc's uppercase is simple (one-to-one) mapping, less work than full uppercase.</text>

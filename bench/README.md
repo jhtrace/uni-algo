@@ -10,7 +10,7 @@ this project a baseline to improve on. The comparison includes the cases where
 uni-algo is slower, and the notes below describe where the libraries do
 different amounts of work.
 
-## Summary (2026-12-01, uni-algo 1.4.1, GCC 13.3 -O3, Xeon 2.1 GHz VM, ICU 74.2)
+## Summary (2026-12-01, uni-algo 1.5.0, GCC 13.3 -O3, Xeon 2.1 GHz VM, ICU 74.2)
 
 All ratios are geometric means over the twelve texts, from one run in which every
 library, including the older uni-algo release, was measured on the same machine.
@@ -22,30 +22,30 @@ library, including the older uni-algo release, was measured on the same machine.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/speedup-dark.svg">
-  <img alt="Speed of uni-algo 1.4.1 relative to 1.3.0 for each operation" src="results/charts/speedup.svg">
+  <img alt="Speed of uni-algo 1.5.0 relative to 1.3.0 for each operation" src="results/charts/speedup.svg">
 </picture>
 
 **Compared with uni-algo 1.3.0** (built from the tag with the same settings):
-case folding and uppercase are about 1.7x faster, grapheme clusters 1.55x,
-UTF-8 validation 1.5x, NFC 1.4x (both from NFD and on text that is already NFC),
-NFD 1.2x and UTF-8 to UTF-32 1.2x. Text that is mostly ASCII gains the most:
-on English, validation, case folding and uppercase are about 5x faster and NFC 2x.
-UTF-8 to UTF-16 and word boundaries did not change (the differences are within the
-noise between runs). Sentence and line break segmentation and display width are new in 1.4.0.
+UTF-8 validation is about 12x faster (it uses SIMD instructions since 1.5.0, see below),
+case folding and uppercase about 1.65x, grapheme clusters 1.45x, NFC 1.3x (both from NFD and on
+text that is already NFC), UTF-8 to UTF-32 1.25x and NFD 1.2x. Text that is mostly ASCII gains the most:
+on English, case folding and uppercase are about 5x faster and NFC 2x.
+UTF-8 to UTF-16 and word boundaries did not change much (1.06x, close to the noise between runs).
+Sentence and line break segmentation and display width are new in 1.4.0.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/vs-icu-dark.svg">
   <img alt="Speed of uni-algo relative to ICU for each operation" src="results/charts/vs-icu.svg">
 </picture>
 
-**Compared with ICU**, uni-algo is faster at case mapping (3.4x case folding, 4.3x uppercase),
-segmentation (4.7x grapheme clusters, 4.1x word boundaries, 1.4x sentence boundaries,
-1.5x line breaks) and UTF-8 validation and conversion (1.4x-2.1x).
-ICU is faster at normalization of text that is already NFC, by about 1.6x
-(2.4x on French, 1.9x on English and Vietnamese): it skips quickly over text that cannot change.
-NFC from NFD is about even overall and ICU is about 1.1x faster at NFD, but both depend on the
-language: for NFC from NFD uni-algo is faster on French, German, Japanese and Vietnamese,
-and ICU on English, Thai and Hindi.
+**Compared with ICU**, uni-algo is faster at case mapping (3.2x case folding, 4.4x uppercase),
+segmentation (4.6x grapheme clusters, 4.5x word boundaries, 1.35x sentence boundaries,
+1.5x line breaks) and UTF-8 validation and conversion (14x validation, 1.4x-2x conversion).
+ICU is faster at normalization of text that is already NFC, by about 1.75x
+(2.8x on French, 2.2x on Vietnamese and 1.8x on English): it skips quickly over text that cannot change.
+ICU is also about 1.1x faster at NFC from NFD and at NFD overall, but both depend on the language:
+for NFC from NFD uni-algo is faster on French, German, Japanese and Vietnamese, for NFD on French,
+Korean and Vietnamese, and ICU on the other texts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/vs-small-dark.svg">
@@ -53,18 +53,20 @@ and ICU on English, Thai and Hindi.
 </picture>
 
 **Compared with the other small libraries** (utf8proc, cpp-unicodelib, libunicode), uni-algo was the
-fastest at every operation, from about 1.1x (display width against utf8proc, which sums code point widths
-without looking at grapheme clusters, so it does less work and is faster on emoji) to 11x-15x (NFC against utf8proc).
+fastest at every operation, from about 1.2x (display width against utf8proc, which sums code point widths
+without looking at grapheme clusters, so it does less work and is faster on emoji) to 10x-12x (NFC against utf8proc) and 25x (UTF-8 validation).
 It also builds the smallest program for NFC plus grapheme counting: 196 KB of code and data against
 352-524 KB (this needs `--gc-sections`, see the notes).
 
 **Where uni-algo is slower**: besides NFC on already normalized text (ICU, above), simdutf is
-about 10x faster at UTF-8 validation, 3.9x at conversion to UTF-16 and 2.7x at conversion to UTF-32.
-It uses SIMD instructions; uni-algo is portable scalar code that handles runs of ASCII 8 bytes at a time.
+about 4x faster at conversion to UTF-16 and 2.6x at conversion to UTF-32. Both libraries use SIMD
+instructions for UTF-8 validation and are about even there (simdutf 1.03x, with AVX-512 on this machine
+against AVX2 in uni-algo). uni-algo converts with portable scalar code that handles runs of ASCII
+8 bytes at a time: it is a general Unicode library, while simdutf specializes in fast transcoding.
 
 Exact numbers for every text: [results/README.md](results/README.md).
 Earlier versions of this summary said uni-algo was about 1.15x faster than ICU at NFC from NFD
-and NFD; in this run, with every library measured together, those two are even or slightly in ICU's favour.
+and NFD; in the runs with every library measured together, those two are even or slightly in ICU's favour.
 
 ## Libraries
 
@@ -134,7 +136,8 @@ geometric mean over the twelve texts.
 - ICU case mapping writes into a buffer sized for the worst case (3x the input), so it
   needs one call instead of two.
 - simdutf picks the best SIMD kernel for the CPU at run time (AVX-512 on the machine used
-  for the published results). The other libraries are scalar.
+  for the published results). uni-algo uses AVX2 for UTF-8 validation (NEON on ARM) and scalar
+  code for everything else; the other libraries are scalar.
 - The binary size comparison links ICU dynamically (its data library alone is 29 MB),
   so its size is not comparable with the statically linked libraries.
 - Everything is built with `-ffunction-sections -fdata-sections` and linked with

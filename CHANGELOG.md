@@ -2,6 +2,12 @@
 Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
+## [v1.5.0](https://github.com/jhtrace/uni-algo/tree/v1.5.0) (2026-12-01)
+- Faster UTF-8 validation: `una::is_valid_utf8` checks strings of 32 bytes and longer with SIMD instructions, AVX2 on x86-64 (detected at run time, so the same program still runs on CPUs without AVX2) and NEON on AArch64. The checks follow J. Keiser and D. Lemire, [Validating UTF-8 In Less Than One Instruction Per Byte](https://arxiv.org/abs/2010.03090) (2021). With the benchmark in `bench` validation is about 9x faster than 1.4.1 on average (12x faster than 1.3.0), from 3.5x on English to 14x-17x on Russian, Arabic and Korean, and within a few percent of simdutf. Shorter strings, other CPUs and constant evaluation use the portable code as before. The results are the same, including the error position of `is_valid_utf8(source, error)`: for ill-formed text the portable code finds the position.
+- New define `UNI_ALGO_DISABLE_SIMD` to use the portable code only.
+- UTF-8/16/32 conversion is not vectorized: it stays portable code.
+- No ABI change: only header code changed.
+
 ## [v1.4.1](https://github.com/jhtrace/uni-algo/tree/v1.4.1) (2026-12-01)
 - Fixed `cursor` of the word range inside a word with a middle character: in "can't", "3.14" or "a.b" a cursor right after the apostrophe or the dot returned only that character instead of the whole word (the word rules WB6, WB7b and WB12 look one code point ahead). Iterating the range was not affected.
 - Fixed `compare_utf8`/`collate_utf8` (case-sensitive and caseless) for a string that ends with a truncated UTF-8 sequence that is also the start of the other string, for example `"\xEF"` and `"\xEF\xBF\xBD"`: the truncated sequence is U+FFFD like everywhere else, so these are equal now. Well-formed strings were not affected.

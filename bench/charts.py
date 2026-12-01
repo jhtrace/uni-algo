@@ -211,7 +211,7 @@ def main():
             if (op, "uni-algo " + base) in g:
                 r = g[(op, "uni-algo")] / g[(op, "uni-algo " + base)]
                 rows.append((op, r, "no change" if same(r) else ratio_label(r)))
-        version = env.get("uni-algo", "this version").split("-")[0]
+        version = env.get("uni-algo", "this version").split()[0].split("-")[0]
         charts.append(("speedup", "uni-algo %s compared with %s" % (version, base),
                        "Speed relative to %s, higher is better. Gray: within run-to-run noise (geometric mean of 12 texts; %s)" % (base, where),
                        rows, False, None))

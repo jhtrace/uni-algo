@@ -7,11 +7,13 @@
 
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <cassert>
 
 #include "config.h"
 #include "internal/safe_layer.h"
 #include "internal/error.h"
+#include "internal/simd_utf8.h"
 
 #include "impl/impl_conv.h"
 
@@ -441,10 +443,41 @@ inline uaiw_constexpr std::u16string utf32to16u(std::wstring_view source, una::e
 
 } // namespace strict
 
+namespace detail {
+
+// Vectorized check for longer strings, see internal/simd_utf8.h
+// Returns false if it was not used (the result is then undefined)
+template<typename UTF8>
+uaiw_constexpr bool t_valid_utf8_simd([[maybe_unused]] std::basic_string_view<UTF8> source, [[maybe_unused]] bool& valid)
+{
+#ifdef UNI_ALGO_INTERNAL_SIMD_UTF8
+    if constexpr (sizeof(UTF8) == 1)
+    {
+#ifdef UNI_ALGO_CONSTEXPR
+        if (std::is_constant_evaluated())
+            return false;
+#endif
+        if (source.size() >= simd::utf8_min_size)
+        {
+            bool done = false;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+            valid = simd::is_valid_utf8(reinterpret_cast<const char*>(source.data()), source.size(), done);
+            return done;
+        }
+    }
+#endif
+    return false;
+}
+
+} // namespace detail
+
 template<typename UTF8>
 uaiw_constexpr bool is_valid_utf8(std::basic_string_view<UTF8> source)
 {
     static_assert(std::is_integral_v<UTF8>);
+
+    if (bool valid = false; detail::t_valid_utf8_simd(source, valid))
+        return valid;
 
     return detail::t_valid<std::basic_string_view<UTF8>, detail::impl_is_valid_utf8>(source);
 }
@@ -469,6 +502,13 @@ template<typename UTF8>
 uaiw_constexpr bool is_valid_utf8(std::basic_string_view<UTF8> source, una::error& error)
 {
     static_assert(std::is_integral_v<UTF8>);
+
+    // Well-formed text is the common case; for ill-formed text the code below finds the position
+    if (bool valid = false; detail::t_valid_utf8_simd(source, valid) && valid)
+    {
+        error.reset();
+        return true;
+    }
 
     return detail::t_valid<std::basic_string_view<UTF8>, detail::impl_is_valid_utf8>(source, error);
 }

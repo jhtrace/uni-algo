@@ -134,6 +134,7 @@
 #ifndef TEST_MODE_CONSTEXPR
 #include "test_random.h"
 #endif
+#include "test_simd_utf8.h"
 
 #include "test_ascii.h"
 #include "test_translit.h"
@@ -338,6 +339,20 @@ int main7()
 #ifndef TEST_MODE_CONSTEXPR
     test_random();
     std::cout << "DONE: Random text invariants" << '\n';
+#endif
+
+    STATIC_TESTX(test_simd_utf8_long());
+#ifndef TEST_MODE_CONSTEXPR
+    test_simd_utf8_sequences();
+    test_simd_utf8_all_pairs();
+    test_simd_utf8_random();
+#endif
+#if defined(UNI_ALGO_INTERNAL_SIMD_UTF8_AVX2)
+    std::cout << "DONE: Vectorized UTF-8 validation (AVX2 " << (una::detail::simd::use_avx2() ? "used" : "not supported by this CPU, portable code tested") << ")" << '\n';
+#elif defined(UNI_ALGO_INTERNAL_SIMD_UTF8_NEON)
+    std::cout << "DONE: Vectorized UTF-8 validation (NEON)" << '\n';
+#else
+    std::cout << "DONE: Vectorized UTF-8 validation (not available, portable code tested)" << '\n';
 #endif
 
     STATIC_TESTX(test_ascii_prop());

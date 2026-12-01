@@ -86,6 +86,13 @@ then strict conversion instead of lenient.
 Validation and strict functions support `una::error` that<br>
 can be used to find out the position where an error occured.
 
+`una::is_valid_utf8` checks strings of 32 bytes and longer with SIMD instructions:
+AVX2 on x86-64 when the CPU supports it (detected at run time), NEON on AArch64.
+Shorter strings, other CPUs and constant evaluation use the portable code. The results,
+including the error position, are always the same. Define `UNI_ALGO_DISABLE_SIMD` to use
+the portable code only. The method is from J. Keiser and D. Lemire,
+[Validating UTF-8 In Less Than One Instruction Per Byte](https://arxiv.org/abs/2010.03090) (2021).
+
 ---
 
 <a id="anchor-case"></a>

@@ -158,6 +158,16 @@ inline void check_conversion(std::string_view s8)
         // Everything before the error is valid
         INVARIANT(una::is_valid_utf8(s8.substr(0, error.pos())));
     }
+
+    // Validation reports the same error position as the strict conversion
+    // (longer strings go through the vectorized validation, see internal/simd_utf8.h)
+    una::error valid_error;
+    INVARIANT(una::is_valid_utf8(s8, valid_error) == !error);
+    if (error)
+        INVARIANT(valid_error.pos() == error.pos());
+    // and the same result as the portable validation called directly
+    const bool portable = una::detail::t_valid<std::string_view, una::detail::impl_is_valid_utf8>(s8);
+    INVARIANT(una::is_valid_utf8(s8) == portable);
 }
 
 inline void check_conversion16(std::u16string_view s16)

@@ -69,6 +69,11 @@
 // it might be better to disable it and do the call manually only when needed.
 // Note that ranges (una::ranges::to_utf8/to_utf16 and such) never do shring_to_fit() call.
 
+//#define UNI_ALGO_DISABLE_SIMD
+// Disable the vectorized UTF-8 validation that una::is_valid_utf8 uses for strings of 32 bytes and longer
+// (AVX2 on x86-64 when the CPU supports it, NEON on AArch64) and always use the portable code.
+// The results are the same either way. See internal/simd_utf8.h
+
 //#define UNI_ALGO_STATIC_DATA
 // Note that with CMake use UNI_ALGO_HEADER_ONLY=ON option instead.
 // The define can be used for header-only version of the library.
