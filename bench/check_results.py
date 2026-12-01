@@ -55,6 +55,8 @@ def main():
         expected = []
         if any(lib.startswith("uni-algo ") for lib in libs):
             expected.append("speedup")
+        if libs & {"ICU", "simdutf", "utf8proc", "cpp-unicodelib", "libunicode"}:
+            expected.append("overview")
         if "ICU" in libs:
             expected.append("vs-icu")
         if libs & {"utf8proc", "cpp-unicodelib", "libunicode"}:

@@ -16,6 +16,11 @@ All ratios are geometric means over the twelve texts, from one run in which ever
 library, including the older uni-algo release, was measured on the same machine.
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/charts/overview-dark.svg">
+  <img alt="uni-algo compared with every library in the benchmark" src="results/charts/overview.svg">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/speedup-dark.svg">
   <img alt="Speed of uni-algo 1.4.1 relative to 1.3.0 for each operation" src="results/charts/speedup.svg">
 </picture>

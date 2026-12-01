@@ -41,7 +41,7 @@ z
      <g id="line2d_1">
       <path d="M 118.08 326.16 
 L 118.08 68.4 
-" clip-path="url(#pbd12f27f98)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb664a3941)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_2"/>
      <g id="text_1">
@@ -52,7 +52,7 @@ L 118.08 68.4
      <g id="line2d_3">
       <path d="M 323.981125 326.16 
 L 323.981125 68.4 
-" clip-path="url(#pbd12f27f98)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb664a3941)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_4"/>
      <g id="text_2">
@@ -63,7 +63,7 @@ L 323.981125 68.4
      <g id="line2d_5">
       <path d="M 529.88225 326.16 
 L 529.88225 68.4 
-" clip-path="url(#pbd12f27f98)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcb664a3941)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6"/>
      <g id="text_3">
@@ -139,7 +139,7 @@ L 421.53688 80.116364
 L 421.53688 95.218537 
 L 118.08 95.218537 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_4">
     <path d="M 118.08 104.474708 
@@ -147,7 +147,7 @@ L 335.211444 104.474708
 L 335.211444 119.576881 
 L 118.08 119.576881 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #9c9c9c"/>
+" clip-path="url(#pcb664a3941)" style="fill: #9c9c9c"/>
    </g>
    <g id="patch_5">
     <path d="M 118.08 128.833052 
@@ -155,7 +155,7 @@ L 359.749985 128.833052
 L 359.749985 143.935226 
 L 118.08 143.935226 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_6">
     <path d="M 118.08 153.191397 
@@ -163,7 +163,7 @@ L 401.492846 153.191397
 L 401.492846 168.29357 
 L 118.08 168.29357 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_7">
     <path d="M 118.08 177.549741 
@@ -171,7 +171,7 @@ L 415.531989 177.549741
 L 415.531989 192.651915 
 L 118.08 192.651915 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_8">
     <path d="M 118.08 201.908085 
@@ -179,7 +179,7 @@ L 367.711914 201.908085
 L 367.711914 217.010259 
 L 118.08 217.010259 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_9">
     <path d="M 118.08 226.26643 
@@ -187,7 +187,7 @@ L 473.2425 226.26643
 L 473.2425 241.368603 
 L 118.08 241.368603 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_10">
     <path d="M 118.08 250.624774 
@@ -195,7 +195,7 @@ L 458.896478 250.624774
 L 458.896478 265.726948 
 L 118.08 265.726948 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_11">
     <path d="M 118.08 274.983119 
@@ -203,7 +203,7 @@ L 437.260873 274.983119
 L 437.260873 290.085292 
 L 118.08 290.085292 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #257de0"/>
+" clip-path="url(#pcb664a3941)" style="fill: #257de0"/>
    </g>
    <g id="patch_12">
     <path d="M 118.08 299.341463 
@@ -211,7 +211,7 @@ L 322.024399 299.341463
 L 322.024399 314.443636 
 L 118.08 314.443636 
 z
-" clip-path="url(#pbd12f27f98)" style="fill: #9c9c9c"/>
+" clip-path="url(#pcb664a3941)" style="fill: #9c9c9c"/>
    </g>
    <g id="text_14">
     <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="426.992176" y="90.265107" transform="rotate(-0 426.992176 90.265107)">1.5x</text>
@@ -246,7 +246,7 @@ z
    <g id="line2d_17">
     <path d="M 323.981125 326.16 
 L 323.981125 68.4 
-" clip-path="url(#pbd12f27f98)" style="fill: none; stroke: #666666; stroke-linecap: square"/>
+" clip-path="url(#pcb664a3941)" style="fill: none; stroke: #666666; stroke-linecap: square"/>
    </g>
   </g>
   <g id="text_24">
@@ -257,7 +257,7 @@ L 323.981125 68.4
   </g>
  </g>
  <defs>
-  <clipPath id="pbd12f27f98">
+  <clipPath id="pcb664a3941">
    <rect x="118.08" y="68.4" width="454.608" height="257.76"/>
   </clipPath>
  </defs>

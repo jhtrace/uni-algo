@@ -2,6 +2,7 @@
 # Draws the summary charts from the output of run.sh as SVG files:
 #   <out>/charts/<name>.svg and <out>/charts/<name>-dark.svg (for dark themes)
 #
+#   overview.svg    every library compared with uni-algo, one row per operation
 #   speedup.svg     this version compared with the BENCH_UNI_ALGO_BASELINE release
 #   vs-icu.svg      uni-algo compared with ICU
 #   vs-small.svg    uni-algo compared with the fastest of utf8proc, cpp-unicodelib, libunicode
@@ -25,12 +26,15 @@ OPS = ["validate", "utf8to16", "utf8to32", "nfc (from nfd)", "nfc (already nfc)"
        "casefold", "uppercase", "grapheme count", "word boundaries", "sentence boundaries",
        "line breaks", "display width"]
 SMALL = ["utf8proc", "cpp-unicodelib", "libunicode"]
+OTHERS = ["ICU", "simdutf"] + SMALL
 
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#191919", "muted": "#666666", "grid": "#e4e4e4",
-              "faster": "#257de0", "slower": "#f47230", "same": "#9c9c9c"},
+              "faster": "#257de0", "slower": "#f47230", "same": "#9c9c9c",
+              "tint_win": "#dcebfb", "tint_lose": "#fde3d4", "tint_same": "#eeeeee", "tint_none": "#ffffff"},
     "dark": {"surface": "#0d1117", "text": "#efefef", "muted": "#9c9c9c", "grid": "#30363d",
-             "faster": "#338ced", "slower": "#e76624", "same": "#6e7681"},
+             "faster": "#338ced", "slower": "#e76624", "same": "#6e7681",
+             "tint_win": "#13304f", "tint_lose": "#4a2614", "tint_same": "#21262d", "tint_none": "#0d1117"},
 }
 
 
@@ -126,6 +130,64 @@ def draw(path, theme, title, subtitle, rows, log, note=None, room=2.2):
     plt.close(fig)
 
 
+def draw_overview(path, theme, g, libs, ops, note):
+    """A grid: one row per operation, one column per library. The uni-algo column
+    shows MB/s, the others show how that library compares with uni-algo."""
+    t = THEMES[theme]
+    plt.rcParams.update({"font.family": "sans-serif",
+                         "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
+                         "svg.fonttype": "none", "font.size": 11})
+    label_w, col_w, row_h, head_h, top_h, foot_h = 1.75, 1.18, 0.34, 0.5, 0.95, 0.75
+    width = label_w + col_w * len(libs) + 0.15
+    height = top_h + head_h + row_h * len(ops) + foot_h
+    fig = plt.figure(figsize=(width, height))
+    fig.patch.set_facecolor(t["surface"])
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    ax.axis("off")
+
+    ax.text(0.12, 0.3, "uni-algo compared with every library in the benchmark", fontsize=13.5,
+            fontweight="bold", color=t["text"], va="center")
+    ax.text(0.12, 0.62, "Blue: uni-algo is faster.  Orange: the other library is faster.  "
+            "Gray: within 6%.  Empty: no such function.", fontsize=10, color=t["muted"], va="center")
+
+    y0 = top_h + head_h
+    for j, lib in enumerate(libs):
+        x = label_w + col_w * j + col_w / 2
+        ax.text(x, top_h + head_h / 2, lib, ha="center", va="center", fontsize=10.5,
+                fontweight="bold", color=t["text"])
+    for i, op in enumerate(ops):
+        y = y0 + row_h * i
+        ax.text(0.12, y + row_h / 2, op, va="center", fontsize=10.5, color=t["text"])
+        ua = g.get((op, "uni-algo"))
+        for j, lib in enumerate(libs):
+            x = label_w + col_w * j
+            v = g.get((op, lib))
+            if lib == "uni-algo":
+                fill, text, color = t["tint_same"], "%s MB/s" % format(round(ua), ","), t["text"]
+            elif v is None or ua is None:
+                fill, text, color = t["tint_none"], "", t["muted"]
+            else:
+                r = ua / v
+                if same(r):
+                    fill, text = t["tint_same"], "about the same"
+                elif r > 1:
+                    fill, text = t["tint_win"], ratio_label(r) + " slower"
+                else:
+                    fill, text = t["tint_lose"], ratio_label(1 / r) + " faster"
+                color = t["text"]
+            ax.add_patch(plt.Rectangle((x + 0.03, y + 0.03), col_w - 0.06, row_h - 0.06,
+                                       facecolor=fill, edgecolor="none"))
+            ax.text(x + col_w / 2, y + row_h / 2, text, ha="center", va="center", fontsize=9.5, color=color)
+    ax.text(0.12, y0 + row_h * len(ops) + 0.3, note, fontsize=9, color=t["muted"], va="center")
+    ax.text(0.12, y0 + row_h * len(ops) + 0.55,
+            "Each cell: that library's speed relative to uni-algo, e.g. \"4.7x slower\" means uni-algo is 4.7x faster.",
+            fontsize=9, color=t["muted"], va="center")
+    fig.savefig(path, facecolor=t["surface"], metadata={"Date": None})
+    plt.close(fig)
+
+
 def main():
     out = sys.argv[1]
     g = load(out)
@@ -182,6 +244,14 @@ def main():
                        "utf8proc's uppercase is simple (one-to-one) mapping, less work than full uppercase."))
 
     os.makedirs(os.path.join(out, "charts"), exist_ok=True)
+    libs = ["uni-algo"] + [lib for lib in OTHERS if any((op, lib) in g for op in OPS)]
+    if len(libs) > 1:
+        ops = [op for op in OPS if (op, "uni-algo") in g]
+        note = ("Geometric mean of 12 texts; %s. utf8proc's uppercase is simple (one-to-one) mapping, "
+                "less work than full uppercase." % where)
+        for theme in THEMES:
+            suffix = "" if theme == "light" else "-dark"
+            draw_overview(os.path.join(out, "charts", "overview" + suffix + ".svg"), theme, g, libs, ops, note)
     for name, title, subtitle, rows, log, note in charts:
         for theme in THEMES:
             suffix = "" if theme == "light" else "-dark"

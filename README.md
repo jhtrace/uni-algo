@@ -16,15 +16,16 @@ Conversion, normalization, case mapping, text segmentation and display width, al
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/vs-icu-dark.svg">
-  <img alt="Speed of uni-algo relative to ICU for each operation" src="bench/results/charts/vs-icu.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/overview-dark.svg">
+  <img alt="uni-algo compared with ICU, simdutf, utf8proc, cpp-unicodelib and libunicode for each operation" src="bench/results/charts/overview.svg">
 </picture>
 
 ## Why uni-algo
 
-- **Fast**: 3x-5x faster than ICU at case mapping and grapheme and word segmentation, and faster than
-  utf8proc, cpp-unicodelib and libunicode at everything we measured. ICU is still faster at normalizing
-  text that is already NFC, and simdutf at UTF-8 validation. [Benchmarks](bench/README.md)
+- **Fast**: the fastest of the six libraries we measured at case mapping, segmentation and display width,
+  for example 3x-5x faster than ICU at case mapping and grapheme and word segmentation. ICU is faster at
+  normalizing text that is already NFC (1.6x) and at NFD (1.1x), and simdutf at UTF-8 validation and
+  conversion. [Benchmarks](bench/README.md)
 - **Safe**: never produces ill-formed UTF-8/16/32 from any input, and follows the Unicode Standard exactly
   (Unicode 18.0, checked with the official test files).
 - **Small**: only the C++ standard library; 196 KB for a program that normalizes and counts grapheme clusters.

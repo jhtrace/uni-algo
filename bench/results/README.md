@@ -28,6 +28,11 @@ ICU: 74.2
 ## Summary
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/overview-dark.svg">
+  <img alt="uni-algo compared with every library in the benchmark" src="charts/overview.svg">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/vs-icu-dark.svg">
   <img alt="uni-algo compared with ICU" src="charts/vs-icu.svg">
 </picture>

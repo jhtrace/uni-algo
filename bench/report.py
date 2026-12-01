@@ -63,7 +63,8 @@ def main():
     w("")
     w("## Summary")
     w("")
-    for name, alt in (("vs-icu", "uni-algo compared with ICU"),
+    for name, alt in (("overview", "uni-algo compared with every library in the benchmark"),
+                      ("vs-icu", "uni-algo compared with ICU"),
                       ("vs-small", "uni-algo compared with utf8proc, cpp-unicodelib and libunicode")):
         if os.path.exists(os.path.join(out, "charts", name + ".svg")):
             w("<picture>")
