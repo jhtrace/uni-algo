@@ -311,6 +311,14 @@ to_unaccent_utf16(std::basic_string_view<UTF16> source, const Alloc& alloc = All
 }
 #endif // UNI_ALGO_DISABLE_PROP
 
+// Normalization detection functions use the Quick_Check properties from the Unicode Standard (UAX #15).
+// true is always reliable: the string is normalized (and is valid UTF and stream-safe).
+// For NFC and NFKC false means "not known to be normalized": a string that contains a code point
+// with NFC_Quick_Check=Maybe or NFKC_Quick_Check=Maybe (for example "x" followed by U+0301)
+// returns false even if it is normalized, compare with to_nfc/to_nfkc when an exact answer is needed.
+// For NFD and NFKD the answer is exact for valid stream-safe text because those forms have no Maybe.
+// All of them return false for ill-formed UTF and for text that is not stream-safe (UAX #15 Stream-Safe Text Format).
+
 template<typename UTF8>
 uaiw_constexpr bool is_nfc_utf8(std::basic_string_view<UTF8> source)
 {

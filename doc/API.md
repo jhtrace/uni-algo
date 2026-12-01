@@ -159,6 +159,18 @@ una::norm::to_unaccent_utf8 - remove all accents and normalize a string to NFC
 Normalization detection functions support `una::error`<br>
 that can be used to get extended error information.
 
+The detection functions are quick checks based on the Quick_Check properties
+([UAX #15](https://unicode.org/reports/tr15/#Detecting_Normalization_Forms)), so:
+- `true` is always reliable: the string is normalized.
+- For `is_nfc` and `is_nfkc`, `false` means "not known to be normalized". A string that contains
+a code point with NFC_Quick_Check=Maybe or NFKC_Quick_Check=Maybe (mostly combining marks that can
+compose with the character before them, for example `"x\u0301"`) returns `false` even if it is
+normalized. If you need an exact answer, compare the string with the result of `to_nfc`/`to_nfkc`,
+or just normalize it.
+- For `is_nfd` and `is_nfkd` the answer is exact, these forms have no Maybe values.
+- All of them return `false` for ill-formed UTF and for text that is not in the Stream-Safe Text Format
+(more than 30 non-starters in a row), with `una::error` you can tell these cases apart.
+
 ---
 
 <a id="anchor-ranges"></a>
