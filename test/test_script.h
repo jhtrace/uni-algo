@@ -268,8 +268,31 @@ test_constexpr bool test_script()
     TESTX(una::codepoint::get_script(0x11F00) == una::locale::script{"Kawi"}); // Kawi
     TESTX(una::codepoint::get_script(0x1E4D0) == una::locale::script{"Nagm"}); // Nag_Mundari
 
-    // Number of scripts in Unicode 15.0.0: 161 + 3 special scripts: Unknown (Zzzz), Common (Zyyy), Inherited (Zinh)
-    //static_assert(una::detail::stage3_script.size() == 161 + 3);
+    // Unicode 16.0.0
+
+    TESTX(una::codepoint::get_script(0x10D40) == una::locale::script{"Gara"}); // Garay
+    TESTX(una::codepoint::get_script(0x16100) == una::locale::script{"Gukh"}); // Gurung_Khema
+    TESTX(una::codepoint::get_script(0x16D40) == una::locale::script{"Krai"}); // Kirat_Rai
+    TESTX(una::codepoint::get_script(0x1E5D0) == una::locale::script{"Onao"}); // Ol_Onal
+    TESTX(una::codepoint::get_script(0x11BC0) == una::locale::script{"Sunu"}); // Sunuwar
+    TESTX(una::codepoint::get_script(0x105C0) == una::locale::script{"Todr"}); // Todhri
+    TESTX(una::codepoint::get_script(0x11380) == una::locale::script{"Tutg"}); // Tulu_Tigalari
+
+    // Unicode 17.0.0
+
+    TESTX(una::codepoint::get_script(0x16EA0) == una::locale::script{"Berf"}); // Beria_Erfe
+    TESTX(una::codepoint::get_script(0x10940) == una::locale::script{"Sidt"}); // Sidetic
+    TESTX(una::codepoint::get_script(0x1E6C0) == una::locale::script{"Tayo"}); // Tai_Yo
+    TESTX(una::codepoint::get_script(0x11DB0) == una::locale::script{"Tols"}); // Tolong_Siki
+
+    // Unicode 18.0.0
+
+    TESTX(una::codepoint::get_script(0x18E00) == una::locale::script{"Jurc"}); // Jurchen
+    TESTX(una::codepoint::get_script(0x125A8) == una::locale::script{"Pcun"}); // Proto_Cuneiform
+    TESTX(una::codepoint::get_script(0x3D000) == una::locale::script{"Seal"}); // Seal
+
+    // Number of scripts in Unicode 18.0.0: 175 + 3 special scripts: Unknown (Zzzz), Common (Zyyy), Inherited (Zinh)
+    //static_assert(una::detail::stage3_script.size() == 175 + 3);
 
     return true;
 }
@@ -440,6 +463,32 @@ test_constexpr bool test_script_ext()
     TESTX(una::codepoint::has_script(0x0965, una::locale::script{"Tirh"}));
     TESTX(!una::codepoint::has_script(0x0965, una::locale::script{"Latn"}));
     TESTX(!una::codepoint::has_script(0x0965, una::locale::script{"Zzzz"}));
+
+    // PART 2
+
+    // Since Unicode 16.0.0 ScriptExtensions.txt pads the list of scripts with spaces
+    // and the generator used to read past the end of the list, so these code points
+    // got scripts from the next columns. Make sure they only have their own scripts.
+
+    // U+02C7 (Bopo Latn)
+    TESTX(una::codepoint::has_script(0x02C7, una::locale::script{"Bopo"}));
+    TESTX(una::codepoint::has_script(0x02C7, una::locale::script{"Latn"}));
+    TESTX(!una::codepoint::has_script(0x02C7, una::locale::script{"Perm"}));
+    TESTX(!una::codepoint::has_script(0x02C7, una::locale::script{"Shaw"}));
+
+    // U+0966..U+096F (Deva Dogr Kthi Mahj)
+    for (char32_t c = 0x0966; c <= 0x096F; ++c)
+    {
+        TESTX(una::codepoint::has_script(c, una::locale::script{"Deva"}));
+        TESTX(una::codepoint::has_script(c, una::locale::script{"Dogr"}));
+        TESTX(una::codepoint::has_script(c, una::locale::script{"Kthi"}));
+        TESTX(una::codepoint::has_script(c, una::locale::script{"Mahj"}));
+        TESTX(!una::codepoint::has_script(c, una::locale::script{"Sylo"}));
+        TESTX(!una::codepoint::has_script(c, una::locale::script{"Takr"}));
+        TESTX(!una::codepoint::has_script(c, una::locale::script{"Taml"}));
+        TESTX(!una::codepoint::has_script(c, una::locale::script{"Telu"}));
+        TESTX(!una::codepoint::has_script(c, una::locale::script{"Tirh"}));
+    }
 
     return true;
 }
