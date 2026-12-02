@@ -1,7 +1,8 @@
 date: 2026-12-01
-uni-algo: v1.5.0 (git v1.4.1-6-gaf7ec5e-dirty)
+uni-algo: v1.5.0 (the code of commit b1ada0c, measured before it was committed)
 cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
 cores: 4
+cpu simd: sse4_2 avx avx2 avx512f avx512bw avx512vl 
 os: Ubuntu 24.04.5 LTS (6.18.44-fc-v1045)
 BENCH_GC_SECTIONS: ON
 BENCH_UNI_ALGO_BASELINE: v1.3.0

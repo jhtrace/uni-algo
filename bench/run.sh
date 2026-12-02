@@ -53,6 +53,8 @@ done
     echo "uni-algo: v$(sed -n 's/^project("uni-algo" VERSION \([0-9.]*\).*/\1/p' "$HERE/../CMakeLists.txt") (git $(git -C "$HERE/.." describe --tags --always --dirty 2>/dev/null || echo unknown))"
     echo "cpu: $(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2- | sed 's/^ //')"
     echo "cores: $(nproc 2>/dev/null || echo unknown)"
+    # SIMD instruction sets of the CPU: simdutf and uni-algo pick their code paths from these at run time
+    echo "cpu simd: $( (grep -m1 -E '^(flags|Features)' /proc/cpuinfo 2>/dev/null || sysctl -n machdep.cpu.features machdep.cpu.leaf7_features 2>/dev/null) | tr ' ' '\n' | tr 'A-Z' 'a-z' | grep -E '^(sse4_2|sse4\.2|avx|avx2|avx512f|avx512bw|avx512vl|asimd)$' | tr '\n' ' ')"
     echo "os: $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME" || uname -s) ($(uname -r))"
     grep -E '^CMAKE_CXX_COMPILER:|^CMAKE_BUILD_TYPE:|^CMAKE_CXX_FLAGS:|^CMAKE_CXX_FLAGS_RELEASE:|^BENCH_GC_SECTIONS:|^BENCH_UNI_ALGO_BASELINE:' "$BUILD/CMakeCache.txt" | sed 's/:[A-Z]*=/: /'
     echo "compiler version: $($(grep '^CMAKE_CXX_COMPILER:' "$BUILD/CMakeCache.txt" | cut -d= -f2) --version | head -1)"

@@ -60,13 +60,39 @@ It also builds the smallest program for NFC plus grapheme counting: 196 KB of co
 
 **Where uni-algo is slower**: besides NFC on already normalized text (ICU, above), simdutf is
 about 4x faster at conversion to UTF-16 and 2.6x at conversion to UTF-32. Both libraries use SIMD
-instructions for UTF-8 validation and are about even there (simdutf 1.03x, with AVX-512 on this machine
-against AVX2 in uni-algo). uni-algo converts with portable scalar code that handles runs of ASCII
+instructions for UTF-8 validation and are close there: simdutf was 1.03x faster in this run and 1.17x
+in the [second run](results/repeat/README.md) (it uses AVX-512 on this machine, uni-algo AVX2). uni-algo converts with portable scalar code that handles runs of ASCII
 8 bytes at a time: it is a general Unicode library, while simdutf specializes in fast transcoding.
 
 Exact numbers for every text: [results/README.md](results/README.md).
 Earlier versions of this summary said uni-algo was about 1.15x faster than ICU at NFC from NFD
 and NFD; in the runs with every library measured together, those two are even or slightly in ICU's favour.
+
+## Checking these numbers
+
+Everything the summary and the charts are made from is in this repository:
+
+- **Raw results**: [results/results.csv](results/results.csv) has one line per library, operation and text
+  (MB/s and a checksum: the output length or count, so the libraries can be seen to do the same work).
+  [results/README.md](results/README.md) shows every number in tables, and the charts are drawn from the
+  same file by [charts.py](charts.py).
+- **Machine and versions**: [results/environment.txt](results/environment.txt) lists the CPU and its SIMD
+  instruction sets, the OS, the compiler and flags, and the exact version of every library
+  (the versions are pinned in [CMakeLists.txt](CMakeLists.txt), ICU is the Ubuntu 24.04 package).
+- **Inputs**: [fetch_data.sh](fetch_data.sh) downloads the texts from a pinned commit, and
+  [make_inputs.cpp](make_inputs.cpp) makes the NFC and NFD versions.
+- **Method**: the code of every measured call is in `bench_<library>.cpp`, and the timing loop is
+  in [harness.h](harness.h) (see Operations below).
+- **How much runs differ**: a [second run](results/repeat/README.md) of the same programs on another
+  machine of the same type, compared with [compare_runs.py](compare_runs.py). Most numbers moved by
+  less than 10%, so read the ratios with a margin of about 10-20%.
+- **Same results as before**: `check_results.py` checks that uni-algo and the older release give the same
+  checksums, and the tests in `test/` compare the SIMD validation with the portable code on every kind of
+  well-formed and ill-formed input.
+- **Reproduce**: the commands in [Running it](#running-it) below build everything and rewrite
+  `results/` (about 10 minutes); CI builds and runs a short version on every change
+  ([bench.yml](../.github/workflows/bench.yml)). Absolute speeds depend on the machine,
+  the ratios between libraries are what should carry over.
 
 ## Libraries
 
