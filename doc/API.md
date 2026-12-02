@@ -227,6 +227,13 @@ una::views::grapheme::utf8 - requires integral UTF-8 range produces UTF-8 std::s
 The algorithm uses [UAX #29: Unicode Text Segmentation -> Grapheme Cluster Boundary Rules](https://unicode.org/reports/tr29/#Grapheme_Cluster_Boundaries)<br>
 The grapheme range supports cursor. For details see [doc/CURSOR.md](CURSOR.md)
 
+Going forward through a contiguous UTF-8 range (`std::string`, `std::string_view`, `std::vector<char>`
+and such) finds the boundaries 64 bytes at a time with SIMD instructions: AVX-512 (VBMI2) or AVX2 on x86-64,
+whichever the CPU supports (detected at run time), and NEON on AArch64. The text must be at least 72 bytes
+from the current position for this; ill-formed UTF-8, Prepend, Regional_Indicator and Hangul L/V/T characters
+and constant evaluation use the portable code. The results are always the same.
+Define `UNI_ALGO_DISABLE_SIMD` to use the portable code only.
+
 ---
 
 <a id="anchor-ranges-word"></a>

@@ -11,6 +11,9 @@
 
 #include <string_view>
 #include <cassert>
+#include <cstddef>
+#include <cstdint>
+#include <type_traits>
 
 #include "config.h"
 #include "internal/safe_layer.h"
@@ -18,6 +21,7 @@
 
 #include "impl/impl_iter.h"
 #include "impl/impl_segment_grapheme.h"
+#include "internal/simd_grapheme.h"
 
 namespace una {
 
@@ -42,6 +46,99 @@ private:
 
         detail::impl_segment_grapheme_state state{};
 
+#ifdef UNI_ALGO_INTERNAL_SIMD_GRAPHEME
+        // Vectorized boundaries (see internal/simd_grapheme.h) for contiguous ranges of 1-byte characters.
+        // simd_bounds: boundaries found but not reached yet, bit i is a boundary at simd_base + i.
+        // it_next and state are always exact, so the portable loop below can continue from them.
+        using is_simd = std::bool_constant<detail::rng::is_range_contiguous<Range>::value &&
+            std::is_same_v<Iter, Sent> && sizeof(detail::rng::iter_value_t<Iter>) == 1>;
+
+        std::uint64_t simd_bounds = 0;
+        Iter simd_base = Iter{};
+        std::size_t simd_wait = 0; // offset before which the portable code is used after a window was not possible
+        bool simd_never = false; // no more windows: no SIMD on this CPU or too close to the end
+
+        // Called once per window at most, kept out of line so the portable loop below stays as it was
+#if defined(__GNUC__) || defined(__clang__)
+        __attribute__((noinline))
+#elif defined(_MSC_VER)
+        __declspec(noinline)
+#endif
+        bool iter_func_segment_grapheme_simd_utf8()
+        {
+            const int level = detail::simd::grapheme_simd_level();
+            if (level == 0)
+            {
+                simd_never = true;
+                return false;
+            }
+
+            const auto first = std::begin(parent->range);
+            const auto* data = reinterpret_cast<const unsigned char*>(std::data(parent->range)); // NOLINT
+            const auto size = static_cast<std::size_t>(std::end(parent->range) - first);
+
+            for (;;)
+            {
+                const auto offset = static_cast<std::size_t>(it_next - first);
+                if (size - offset < detail::simd::grapheme_window_read)
+                {
+                    simd_never = true; // too close to the end
+                    return false;
+                }
+                if (!detail::simd::grapheme_state_ok(&state))
+                    return false;
+
+                std::uint64_t bounds = 0;
+                std::size_t window = 0;
+                if (!detail::simd::grapheme_window(data + offset, &state, bounds, window, level)) // NOLINT
+                {
+                    // Something in this window needs the portable code, try again after it
+                    simd_wait = offset + 64;
+                    return false;
+                }
+
+                simd_base = it_next;
+                it_next += static_cast<detail::rng::iter_difference_t<Iter>>(window);
+                if (bounds)
+                {
+                    it_pos = simd_base + detail::simd::grapheme_ctz(bounds);
+                    simd_bounds = bounds & (bounds - 1);
+                    return true;
+                }
+            }
+        }
+#endif
+
+        uaiw_constexpr void iter_func_next_segment_grapheme_utf8()
+        {
+#ifdef UNI_ALGO_INTERNAL_SIMD_GRAPHEME
+            if constexpr (is_simd::value)
+            {
+                // The usual case when the boundaries are already known, small enough to be inlined
+                if (simd_bounds)
+                {
+                    it_begin = it_pos;
+                    it_pos = simd_base + detail::simd::grapheme_ctz(simd_bounds);
+                    simd_bounds &= simd_bounds - 1;
+                    return;
+                }
+#ifdef UNI_ALGO_CONSTEXPR
+                if (!std::is_constant_evaluated())
+#endif
+                {
+                    // Cheap checks first: no windows left, or the portable code is used in a part
+                    // that a window could not handle
+                    if (!simd_never && static_cast<std::size_t>(it_next - std::begin(parent->range)) >= simd_wait)
+                    {
+                        it_begin = it_pos;
+                        if (iter_func_segment_grapheme_simd_utf8())
+                            return;
+                    }
+                }
+            }
+#endif
+            iter_func_segment_grapheme_utf8();
+        }
         uaiw_constexpr void iter_func_segment_grapheme_utf8()
         {
             it_begin = it_pos;
@@ -61,6 +158,11 @@ private:
         uaiw_constexpr void iter_func_segment_grapheme_rev_utf8()
         {
             detail::impl_segment_grapheme_state_reset(&state);
+#ifdef UNI_ALGO_INTERNAL_SIMD_GRAPHEME
+            simd_bounds = 0;
+            simd_wait = 0;
+            simd_never = false;
+#endif
             it_pos = it_begin;
 
             while (it_begin != std::begin(parent->range))
@@ -92,7 +194,7 @@ private:
             it_pos = it_begin;
             it_next = it_begin;
 
-            iter_func_segment_grapheme_utf8();
+            iter_func_next_segment_grapheme_utf8();
         }
 
         using is_contiguous = detail::rng::is_range_contiguous<Range>;
@@ -114,7 +216,7 @@ private:
 
             detail::impl_segment_grapheme_state_reset(&state);
 
-            iter_func_segment_grapheme_utf8();
+            iter_func_next_segment_grapheme_utf8();
         }
         uaiw_constexpr explicit utf8(utf8_view& p, Iter begin, Sent, Iter pos)
             : parent{std::addressof(p)}, it_begin{begin}, it_pos{begin}, it_next{begin}
@@ -130,7 +232,7 @@ private:
         uaiw_constexpr Iter end() const noexcept { return it_pos; }
         uaiw_constexpr utf8& operator++()
         {
-            iter_func_segment_grapheme_utf8();
+            iter_func_next_segment_grapheme_utf8();
 
             return *this;
         }

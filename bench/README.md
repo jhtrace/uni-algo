@@ -10,7 +10,7 @@ this project a baseline to improve on. The comparison includes the cases where
 uni-algo is slower, and the notes below describe where the libraries do
 different amounts of work.
 
-## Summary (2026-12-01, uni-algo 1.5.0, GCC 13.3 -O3, Xeon 2.1 GHz VM, ICU 74.2)
+## Summary (2026-12-02, uni-algo 1.6.0, GCC 13.3 -O3, Xeon 2.3 GHz VM with AVX-512, ICU 74.2)
 
 All ratios are geometric means over the twelve texts, from one run in which every
 library, including the older uni-algo release, was measured on the same machine.
@@ -22,30 +22,48 @@ library, including the older uni-algo release, was measured on the same machine.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/speedup-dark.svg">
-  <img alt="Speed of uni-algo 1.5.0 relative to 1.3.0 for each operation" src="results/charts/speedup.svg">
+  <img alt="Speed of uni-algo 1.6.0 relative to 1.3.0 for each operation" src="results/charts/speedup.svg">
 </picture>
 
 **Compared with uni-algo 1.3.0** (built from the tag with the same settings):
-UTF-8 validation is about 12x faster (it uses SIMD instructions since 1.5.0, see below),
-case folding and uppercase about 1.65x, grapheme clusters 1.45x, NFC 1.3x (both from NFD and on
-text that is already NFC), UTF-8 to UTF-32 1.25x and NFD 1.2x. Text that is mostly ASCII gains the most:
-on English, case folding and uppercase are about 5x faster and NFC 2x.
-UTF-8 to UTF-16 and word boundaries did not change much (1.06x, close to the noise between runs).
+UTF-8 validation is about 12x faster (SIMD since 1.5.0), grapheme clusters 3.4x (SIMD since 1.6.0, see below),
+case folding about 1.75x, uppercase 1.55x, NFC 1.35x (both from NFD and on
+text that is already NFC), UTF-8 to UTF-32 1.15x and NFD 1.2x. Text that is mostly ASCII gains the most:
+on English, case folding is about 5.5x faster and grapheme clusters 5x.
+UTF-8 to UTF-16 and word boundaries did not change (1.03x and 0.97x, within the noise between runs).
 Sentence and line break segmentation and display width are new in 1.4.0.
+
+**Grapheme clusters depend on the CPU** since 1.6.0. The published run uses AVX-512 (with VBMI2);
+the same program was also run with `BENCH_GRAPHEME_LEVEL` set to use only what an older CPU has
+([results/grapheme-levels.csv](results/grapheme-levels.csv)):
+
+| CPU | Grapheme clusters, MB/s | vs 1.3.0 | Range over the texts |
+|---|---:|---:|---|
+| AVX-512 VBMI2 (Intel Ice Lake and later, AMD Zen 4 and later) | 809 | 3.4x | 2.1x (emoji) - 5.1x (English) |
+| AVX2 only | 628 | 2.6x | 1.2x (emoji) - 5.1x (English) |
+| x86-64 without AVX2 | 342 | 1.45x | the portable code, as in 1.5.0 |
+
+Compared with 1.5.0 (commit 7f434d3) in a separate run on the same machine, with both programs
+alternating: 2.3x faster with AVX-512, 1.8x with AVX2, and about 5% slower on a CPU without AVX2
+(the cost of checking for the SIMD code on every step). AArch64 uses NEON like the AVX2 code;
+it is tested in CI but was not measured here. The gain is smaller than the speed of the SIMD code itself
+(1.4-1.6 GB/s for the non-Latin texts, about 7 GB/s for English, with AVX-512) because the range
+still returns one grapheme cluster at a time. The SIMD code adds about 32 KB to a program that uses
+grapheme clusters (an 18 KB table and the code for the three instruction sets);
+`UNI_ALGO_DISABLE_SIMD` removes it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/vs-icu-dark.svg">
   <img alt="Speed of uni-algo relative to ICU for each operation" src="results/charts/vs-icu.svg">
 </picture>
 
-**Compared with ICU**, uni-algo is faster at case mapping (3.2x case folding, 4.4x uppercase),
-segmentation (4.6x grapheme clusters, 4.5x word boundaries, 1.35x sentence boundaries,
-1.5x line breaks) and UTF-8 validation and conversion (14x validation, 1.4x-2x conversion).
-ICU is faster at normalization of text that is already NFC, by about 1.75x
-(2.8x on French, 2.2x on Vietnamese and 1.8x on English): it skips quickly over text that cannot change.
-ICU is also about 1.1x faster at NFC from NFD and at NFD overall, but both depend on the language:
-for NFC from NFD uni-algo is faster on French, German, Japanese and Vietnamese, for NFD on French,
-Korean and Vietnamese, and ICU on the other texts.
+**Compared with ICU**, uni-algo is faster at segmentation (10x grapheme clusters, 4x word boundaries,
+1.25x sentence boundaries, 1.5x line breaks), case mapping (3.3x case folding, 4x uppercase)
+and UTF-8 validation and conversion (14x validation, 1.4x-2x conversion).
+ICU is faster at normalization of text that is already NFC, by about 1.65x:
+it skips quickly over text that cannot change.
+ICU is also about 1.1x faster at NFD and even at NFC from NFD, but both depend on the language:
+uni-algo is faster on some texts (French, German, Japanese, Vietnamese for NFC from NFD) and ICU on the others.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/vs-small-dark.svg">
@@ -53,15 +71,15 @@ Korean and Vietnamese, and ICU on the other texts.
 </picture>
 
 **Compared with the other small libraries** (utf8proc, cpp-unicodelib, libunicode), uni-algo was the
-fastest at every operation, from about 1.2x (display width against utf8proc, which sums code point widths
-without looking at grapheme clusters, so it does less work and is faster on emoji) to 10x-12x (NFC against utf8proc) and 25x (UTF-8 validation).
-It also builds the smallest program for NFC plus grapheme counting: 196 KB of code and data against
-352-524 KB (this needs `--gc-sections`, see the notes).
+fastest at every operation, from about 1.1x (display width against utf8proc, which sums code point widths
+without looking at grapheme clusters, so it does less work and is faster on emoji) to 10x-12x (NFC against utf8proc) and 24x (UTF-8 validation).
+It also builds the smallest program for NFC plus grapheme counting: 228 KB of code and data against
+352-524 KB (this needs `--gc-sections`, see the notes; 196 KB with `UNI_ALGO_DISABLE_SIMD`).
 
 **Where uni-algo is slower**: besides NFC on already normalized text (ICU, above), simdutf is
-about 4x faster at conversion to UTF-16 and 2.6x at conversion to UTF-32. Both libraries use SIMD
-instructions for UTF-8 validation and are close there: simdutf was 1.03x faster in this run and 1.17x
-in the [second run](results/repeat/README.md) (it uses AVX-512 on this machine, uni-algo AVX2). uni-algo converts with portable scalar code that handles runs of ASCII
+about 4x faster at conversion to UTF-16 and 2.8x at conversion to UTF-32. Both libraries use SIMD
+instructions for UTF-8 validation and are close there: simdutf was 1.03x, 1.17x and 1.19x faster in three runs
+(it uses AVX-512 on this machine, uni-algo AVX2). uni-algo converts with portable scalar code that handles runs of ASCII
 8 bytes at a time: it is a general Unicode library, while simdutf specializes in fast transcoding.
 
 Exact numbers for every text: [results/README.md](results/README.md).
@@ -83,12 +101,16 @@ Everything the summary and the charts are made from is in this repository:
   [make_inputs.cpp](make_inputs.cpp) makes the NFC and NFD versions.
 - **Method**: the code of every measured call is in `bench_<library>.cpp`, and the timing loop is
   in [harness.h](harness.h) (see Operations below).
-- **How much runs differ**: a [second run](results/repeat/README.md) of the same programs on another
+- **How much runs differ**: a [second run](results/repeat/README.md) of the 1.5.0 programs on another
   machine of the same type, compared with [compare_runs.py](compare_runs.py). Most numbers moved by
-  less than 10%, so read the ratios with a margin of about 10-20%.
+  less than 10%, so read the ratios with a margin of about 10-20%. Only grapheme clusters changed
+  in 1.6.0. The 1.6.0 run had a faster machine (2.3 GHz instead of 2.1 GHz), so every absolute number is
+  higher; relative to 1.3.0 in the same run, the other uni-algo operations moved by less than 10% from the 1.5.0 run.
 - **Same results as before**: `check_results.py` checks that uni-algo and the older release give the same
-  checksums, and the tests in `test/` compare the SIMD validation with the portable code on every kind of
-  well-formed and ill-formed input.
+  checksums (for grapheme clusters, the count of clusters), and the tests in `test/` compare the SIMD code with the portable code:
+  validation on every kind of well-formed and ill-formed input, grapheme clusters on the class of every code point,
+  random strings of difficult code points and ill-formed UTF-8 at every position in a 64-byte block,
+  and GraphemeBreakTest.txt, with each instruction set the test machine has.
 - **Reproduce**: the commands in [Running it](#running-it) below build everything and rewrite
   `results/` (about 10 minutes); CI builds and runs a short version on every change
   ([bench.yml](../.github/workflows/bench.yml)). Absolute speeds depend on the machine,

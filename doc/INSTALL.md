@@ -108,7 +108,7 @@ Add to your CMakeLists.txt:
 include(FetchContent)
 
 FetchContent_Declare(uni-algo
-  URL https://github.com/jhtrace/uni-algo/archive/v1.5.0.tar.gz
+  URL https://github.com/jhtrace/uni-algo/archive/v1.6.0.tar.gz
   FIND_PACKAGE_ARGS 1.4 CONFIG) # Download only if find_package(uni-algo 1.4 CONFIG)
                                 # is unsuccessful (requires CMake 3.24 or higher)
 
@@ -116,7 +116,7 @@ FetchContent_Declare(uni-algo
 # FetchContent_Declare(uni-algo
 #   GIT_REPOSITORY https://github.com/jhtrace/uni-algo.git
 #   GIT_SHALLOW ON  # Download the branch without its history
-#   GIT_TAG v1.5.0) # The version you want to download
+#   GIT_TAG v1.6.0) # The version you want to download
 
 # Be aware that FetchContent_MakeAvailable requires CMake 3.14 or higher
 FetchContent_MakeAvailable(uni-algo)

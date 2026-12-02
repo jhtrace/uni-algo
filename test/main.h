@@ -135,6 +135,7 @@
 #include "test_random.h"
 #endif
 #include "test_simd_utf8.h"
+#include "test_simd_grapheme.h"
 
 #include "test_ascii.h"
 #include "test_translit.h"
@@ -353,6 +354,24 @@ int main7()
     std::cout << "DONE: Vectorized UTF-8 validation (NEON)" << '\n';
 #else
     std::cout << "DONE: Vectorized UTF-8 validation (not available, portable code tested)" << '\n';
+#endif
+
+#ifndef TEST_MODE_CONSTEXPR
+    test_simd_grapheme_table();
+    test_simd_grapheme_random();
+    test_simd_grapheme_positions();
+    test_simd_grapheme_mixed();
+    test_simd_grapheme_test_file();
+#endif
+#if defined(UNI_ALGO_INTERNAL_SIMD_GRAPHEME_X86)
+    std::cout << "DONE: Vectorized grapheme boundaries (" <<
+        (una::detail::simd::grapheme_simd_level() == 2 ? "AVX-512 and AVX2 used" :
+         una::detail::simd::grapheme_simd_level() == 1 ? "AVX2 used, AVX-512 not supported by this CPU" :
+         "not supported by this CPU, portable code tested") << ")" << '\n';
+#elif defined(UNI_ALGO_INTERNAL_SIMD_GRAPHEME_NEON)
+    std::cout << "DONE: Vectorized grapheme boundaries (NEON)" << '\n';
+#else
+    std::cout << "DONE: Vectorized grapheme boundaries (not available, portable code tested)" << '\n';
 #endif
 
     STATIC_TESTX(test_ascii_prop());

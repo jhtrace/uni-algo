@@ -28,8 +28,16 @@
 #define BENCH_LIBRARY_NAME "uni-algo"
 #endif
 
+#include <cstdlib>
+
 int main(int argc, char** argv)
 {
+#ifdef UNI_ALGO_INTERNAL_SIMD_GRAPHEME
+    // BENCH_GRAPHEME_LEVEL=1 measures grapheme segmentation as on a CPU with AVX2 but without AVX-512,
+    // 0 as on a CPU without AVX2 (x86 only; a level the CPU does not have is ignored)
+    if (const char* level = std::getenv("BENCH_GRAPHEME_LEVEL"))
+        una::detail::simd::grapheme_test_level = std::atoi(level);
+#endif
     bench::runner b(BENCH_LIBRARY_NAME, argc, argv);
     using bench::input;
 
