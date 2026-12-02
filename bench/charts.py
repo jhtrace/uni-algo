@@ -2,7 +2,7 @@
 # Draws the summary charts from the output of run.sh as SVG files:
 #   <out>/charts/<name>.svg and <out>/charts/<name>-dark.svg (for dark themes)
 #
-#   overview.svg    every library compared with uni-algo, one row per operation
+#   overview.svg    how much faster uni-algo is than every library, one row per operation
 #   speedup.svg     this version compared with the BENCH_UNI_ALGO_BASELINE release
 #   vs-icu.svg      uni-algo compared with ICU
 #   vs-small.svg    uni-algo compared with the fastest of utf8proc, cpp-unicodelib, libunicode
@@ -134,12 +134,13 @@ def draw(path, theme, title, subtitle, rows, log, note=None, room=2.2):
 
 def draw_overview(path, theme, g, libs, ops, note):
     """A grid: one row per operation, one column per library. The uni-algo column
-    shows MB/s, the others show how that library compares with uni-algo."""
+    shows MB/s, the others show how much faster uni-algo is than that library
+    (or how much slower, where that library is faster)."""
     t = THEMES[theme]
     plt.rcParams.update({"font.family": "sans-serif",
                          "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
                          "svg.fonttype": "none", "font.size": 11})
-    label_w, col_w, row_h, head_h, top_h, foot_h = 1.75, 1.18, 0.34, 0.5, 0.95, 0.75
+    label_w, col_w, row_h, head_h, top_h, foot_h = 1.75, 1.18, 0.34, 0.62, 1.0, 0.75
     # The title, legend and notes are single lines, so keep at least the width of the full grid
     width = max(label_w + col_w * len(libs) + 0.15, 9.0)
     height = top_h + head_h + row_h * len(ops) + foot_h
@@ -150,16 +151,29 @@ def draw_overview(path, theme, g, libs, ops, note):
     ax.set_ylim(height, 0)
     ax.axis("off")
 
-    ax.text(0.12, 0.3, "uni-algo compared with every library in the benchmark", fontsize=13.5,
+    cells = []
+    for op in ops:
+        ua = g.get((op, "uni-algo"))
+        for lib in libs[1:]:
+            v = g.get((op, lib))
+            if v is not None and ua is not None:
+                cells.append(ua / v)
+    wins = sum(1 for r in cells if r >= NOISE)
+    losses = sum(1 for r in cells if r <= 1 / NOISE)
+
+    ax.text(0.12, 0.3, "How much faster uni-algo is than each library", fontsize=13.5,
             fontweight="bold", color=t["text"], va="center")
-    ax.text(0.12, 0.62, "Blue: uni-algo is faster.  Orange: the other library is faster.  "
-            "Gray: within 6%.  Empty: no such function.", fontsize=10, color=t["muted"], va="center")
+    ax.text(0.12, 0.64, "uni-algo is faster in %d of %d comparisons, the other library in %d.  "
+            "Blue: uni-algo is faster.  Orange: the other library is faster.  Gray: within 6%%."
+            % (wins, len(cells), losses), fontsize=10, color=t["muted"], va="center")
 
     y0 = top_h + head_h
     for j, lib in enumerate(libs):
         x = label_w + col_w * j + col_w / 2
-        ax.text(x, top_h + head_h / 2, lib, ha="center", va="center", fontsize=10.5,
+        ax.text(x, top_h + head_h * 0.36, lib, ha="center", va="center", fontsize=10.5,
                 fontweight="bold", color=t["text"])
+        ax.text(x, top_h + head_h * 0.76, "speed" if lib == "uni-algo" else "uni-algo is", ha="center",
+                va="center", fontsize=8.5, color=t["muted"])
     for i, op in enumerate(ops):
         y = y0 + row_h * i
         ax.text(0.12, y + row_h / 2, op, va="center", fontsize=10.5, color=t["text"])
@@ -167,6 +181,7 @@ def draw_overview(path, theme, g, libs, ops, note):
         for j, lib in enumerate(libs):
             x = label_w + col_w * j
             v = g.get((op, lib))
+            weight, edge = "normal", "none"
             if lib == "uni-algo":
                 fill, text, color = t["tint_same"], "%s MB/s" % format(round(ua), ","), t["text"]
             elif v is None or ua is None:
@@ -174,18 +189,20 @@ def draw_overview(path, theme, g, libs, ops, note):
             else:
                 r = ua / v
                 if same(r):
-                    fill, text = t["tint_same"], "about the same"
+                    fill, text, color = t["tint_same"], "about the same", t["text"]
                 elif r > 1:
-                    fill, text = t["tint_win"], ratio_label(r) + " slower"
+                    fill, text, color, weight = t["faster"], ratio_label(r) + " faster", "#ffffff", "bold"
                 else:
-                    fill, text = t["tint_lose"], ratio_label(1 / r) + " faster"
-                color = t["text"]
+                    fill, text, color, weight = t["tint_lose"], ratio_label(1 / r) + " slower", t["text"], "bold"
+                    edge = t["slower"]
             ax.add_patch(plt.Rectangle((x + 0.03, y + 0.03), col_w - 0.06, row_h - 0.06,
-                                       facecolor=fill, edgecolor="none"))
-            ax.text(x + col_w / 2, y + row_h / 2, text, ha="center", va="center", fontsize=9.5, color=color)
+                                       facecolor=fill, edgecolor=edge, linewidth=1.2))
+            ax.text(x + col_w / 2, y + row_h / 2, text, ha="center", va="center", fontsize=9.5, color=color,
+                    fontweight=weight)
     ax.text(0.12, y0 + row_h * len(ops) + 0.3, note, fontsize=9, color=t["muted"], va="center")
     ax.text(0.12, y0 + row_h * len(ops) + 0.55,
-            "Each cell: that library's speed relative to uni-algo, e.g. \"4.7x slower\" means uni-algo is 4.7x faster.",
+            "Each cell: uni-algo's speed relative to that library (\"4.0x slower\": that library is 4.0x faster). "
+            "Empty: no such function.",
             fontsize=9, color=t["muted"], va="center")
     fig.savefig(path, facecolor=t["surface"], metadata={"Date": None})
     plt.close(fig)

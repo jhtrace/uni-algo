@@ -17,7 +17,7 @@ Conversion, normalization, case mapping, text segmentation and display width, al
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="bench/results/charts/overview-dark.svg">
-  <img alt="uni-algo compared with ICU, simdutf, utf8proc, cpp-unicodelib and libunicode for each operation" src="bench/results/charts/overview.svg">
+  <img alt="How much faster uni-algo is than ICU, simdutf, utf8proc, cpp-unicodelib and libunicode for each operation (blue: uni-algo faster, orange: the other library faster)" src="bench/results/charts/overview.svg">
 </picture>
 
 <sub>One run on a 4-core Xeon 2.3 GHz VM (AVX-512), GCC 13.3 -O3, 12 texts. Raw data, machine details, a second run

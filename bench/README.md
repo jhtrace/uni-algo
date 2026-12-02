@@ -17,7 +17,7 @@ library, including the older uni-algo release, was measured on the same machine.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/overview-dark.svg">
-  <img alt="uni-algo compared with every library in the benchmark" src="results/charts/overview.svg">
+  <img alt="How much faster uni-algo is than every library in the benchmark (blue: uni-algo faster, orange: the other library faster)" src="results/charts/overview.svg">
 </picture>
 
 <picture>
