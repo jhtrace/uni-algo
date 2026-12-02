@@ -74,6 +74,7 @@ which has not been updated since January 2024. It keeps the same API, the `una::
 If the original project becomes active again, the changes here are meant to go back upstream.
 All credit for the original design and implementation goes to the original author and contributors.
 Bug reports, questions and pull requests are welcome in [issues](https://github.com/jhtrace/uni-algo/issues).
+Please report security problems privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
