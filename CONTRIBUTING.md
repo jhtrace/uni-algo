@@ -40,6 +40,8 @@ The GitHub Actions workflows in `.github/workflows` run all of the above on:
 - libFuzzer for 2 minutes per target (`test/fuzz`), 30 minutes once a week
 - every `UNI_ALGO_DISABLE_*` define on its own (`test/config/disabled_modules.cpp`)
 - the generated data tables compared with the output of the generator (`gen/check_data.sh`)
+- every C++ example in README.md compiled, run and its output compared with the `// Output:` comment
+  (`test/readme/check_examples.py README.md`)
 - Clang-Tidy
 
 ## Rules for changes

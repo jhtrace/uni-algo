@@ -180,6 +180,22 @@ jobs:
             done
           done
 
+  # Compile and run every C++ example in README.md and compare the output
+  # with its "// Output:" comment, so the examples always work
+  Linux-README-Examples:
+    name: Linux README examples (${{matrix.cxx}})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [g++-14, clang++-18]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check examples
+        run: python3 test/readme/check_examples.py README.md --cxx ${{matrix.cxx}}
+
   # Regenerate the data tables from the Unicode Character Database and compare them
   # with include/uni_algo/impl/data so the tables always match the generator
   Linux-Generated-Data:
