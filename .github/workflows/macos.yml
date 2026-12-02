@@ -6,13 +6,14 @@ on:
   pull_request:
 
 jobs:
+  # macos-26 and macos-15 are Apple Silicon (NEON), macos-15-intel is x86-64 (AVX2)
   macOS-Xcode:
     name: macOS ${{matrix.os}}
     runs-on: ${{matrix.os}}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15]
+        os: [macos-26, macos-15, macos-15-intel]
 
     steps:
       - name: Checkout

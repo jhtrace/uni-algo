@@ -36,9 +36,14 @@ inline bool test_simd_utf8_check(std::string_view s)
     if (!ref && error.pos() != ref_pos)
         return false;
 
-    const std::basic_string<unsigned char> u{s.begin(), s.end()};
-    if (una::is_valid_utf8(std::basic_string_view<unsigned char>{u}) != ref)
+#ifdef __cpp_char8_t
+    // Another 1-byte character type (std::char_traits<unsigned char> is deprecated in libc++)
+    std::u8string u(s.size(), u8'\0');
+    for (std::size_t i = 0; i < s.size(); ++i)
+        u[i] = static_cast<char8_t>(s[i]);
+    if (una::is_valid_utf8(std::u8string_view{u}) != ref)
         return false;
+#endif
 
     return true;
 }
