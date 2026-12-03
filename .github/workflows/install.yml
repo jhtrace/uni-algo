@@ -1,0 +1,82 @@
+name: Install
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+# Builds and installs the library like a package manager does (one set of headers
+# for the Debug and the Release library), then builds a program that uses only the
+# installed include directory and library file, without any defines from the build.
+
+jobs:
+  Linux:
+    name: Linux install (${{matrix.shared == 'ON' && 'shared' || 'static'}})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shared: [OFF, ON]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and install
+        run: |
+          for config in Release Debug; do
+            cmake -S . -B build-$config -DCMAKE_BUILD_TYPE=$config -DBUILD_SHARED_LIBS=${{matrix.shared}} -DUNI_ALGO_INSTALL=ON
+            cmake --build build-$config
+            cmake --install build-$config --prefix install-$config
+          done
+      - name: Use the installed library
+        run: |
+          # Every combination of the library configuration and NDEBUG in the program
+          ext=${{matrix.shared == 'ON' && 'so' || 'a'}}
+          for config in Release Debug; do
+            lib=$(ls install-$config/lib/libuni-algo*.$ext)
+            for flags in "-O2 -DNDEBUG" "-O0"; do
+              echo "Library $config ($lib), program $flags"
+              g++ -std=c++17 -Wall -Wextra -Werror $flags test/install/consumer.cpp \
+                -Iinstall-$config/include $lib -o consumer
+              LD_LIBRARY_PATH=install-$config/lib ./consumer
+            done
+          done
+
+  Windows:
+    name: Windows install (${{matrix.shared == 'ON' && 'shared' || 'static'}})
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        shared: [OFF, ON]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and install
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_SHARED_LIBS=${{matrix.shared}} -DUNI_ALGO_INSTALL=ON
+          foreach ($config in "Release", "Debug") {
+            cmake --build build --config $config
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            cmake --install build --config $config --prefix install-$config
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Set up the compiler
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Use the installed library
+        run: |
+          # Every combination of the library configuration and NDEBUG in the program
+          # (the C runtime must match the library: /MD for Release, /MDd for Debug)
+          foreach ($config in "Release", "Debug") {
+            $crt = if ($config -eq "Release") { "/MD" } else { "/MDd" }
+            $lib = (Get-ChildItem "install-$config\lib\uni-algo*.lib").FullName
+            foreach ($flags in @("/O2", "/DNDEBUG"), @("/Od")) {
+              Write-Host "Library $config ($lib), program $flags"
+              cl /nologo /std:c++17 /EHsc /utf-8 /W4 /WX $crt @flags test\install\consumer.cpp /I"install-$config\include" /Fe:consumer.exe /link $lib
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+              $env:PATH = "$PWD\install-$config\bin;" + $env:PATH
+              .\consumer.exe
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+            }
+          }

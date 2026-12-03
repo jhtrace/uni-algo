@@ -23,6 +23,11 @@ Safe iterators are different the checks are done in operator* and it is not poss
 to optimize the checks out in many cases so the performance impact is around 0-20%.<br>
 If the safe layer catches a problem it calls std::abort instead of try to read of write to a memory that is not supposed to.
 
+Safe arrays check the Unicode data arrays in the header-only version (`UNI_ALGO_HEADER_ONLY`/`UNI_ALGO_STATIC_DATA`).
+When the library is built (static or shared), the data is compiled into it and uses `std::array`
+whatever the safe layer is, so a program built with or without `NDEBUG` can link to the same library build.
+The safe iterators work the same in both versions.
+
 Note that ranges only partially use the safe layer for now. They use only safe arrays part.
 Because it is very ineffective to use safe iterators in every range view so it will be handled differently in the future.
 

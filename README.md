@@ -6,7 +6,7 @@ Conversion, normalization, case mapping, text segmentation and display width, al
 </p>
 
 <p align="center">
-<a href="https://github.com/jhtrace/uni-algo/releases/tag/v1.6.0"><img alt="Version" src="https://img.shields.io/badge/Version-1.6.0-blue"></a>
+<a href="https://github.com/jhtrace/uni-algo/releases/tag/v1.7.0"><img alt="Version" src="https://img.shields.io/badge/Version-1.7.0-blue"></a>
 <a href="https://www.unicode.org/versions/Unicode18.0.0/"><img alt="Unicode" src="https://img.shields.io/badge/Unicode-18.0.0-blue"></a>
 <a href="https://en.wikipedia.org/wiki/C%2B%2B#Standardization"><img alt="Language" src="https://img.shields.io/badge/C%2B%2B-17/20/23-blue.svg"></a>
 <a href="https://opensource.org/licenses/MIT"><img alt="License" src="https://img.shields.io/badge/License-Unlicense/MIT-darkorchid.svg"></a>
@@ -43,7 +43,7 @@ and how to reproduce: [Checking these numbers](bench/README.md#checking-these-nu
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(uni-algo URL https://github.com/jhtrace/uni-algo/archive/v1.6.0.tar.gz)
+FetchContent_Declare(uni-algo URL https://github.com/jhtrace/uni-algo/archive/v1.7.0.tar.gz)
 FetchContent_MakeAvailable(uni-algo)
 target_link_libraries(${PROJECT_NAME} PRIVATE uni-algo::uni-algo)
 ```
@@ -73,7 +73,7 @@ Apple Clang and MSVC. With MSVC, compile with `/utf-8` so that string literals l
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(uni-algo URL https://github.com/jhtrace/uni-algo/archive/v1.6.0.tar.gz)
+FetchContent_Declare(uni-algo URL https://github.com/jhtrace/uni-algo/archive/v1.7.0.tar.gz)
 FetchContent_MakeAvailable(uni-algo)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE uni-algo::uni-algo)

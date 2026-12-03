@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.12...3.28)
 
-project("uni-algo" VERSION 1.6.0 LANGUAGES CXX)
+project("uni-algo" VERSION 1.7.0 LANGUAGES CXX)
 
 option(BUILD_SHARED_LIBS "Build shared libs" OFF)
 option(UNI_ALGO_HEADER_ONLY "Header-only" OFF)
@@ -100,11 +100,32 @@ install(FILES "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
               "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake"
         DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_NAME}/cmake")
 
+if(BUILD_SHARED_LIBS AND NOT UNI_ALGO_HEADER_ONLY)
+    # The installed headers are used with the shared library only, so make them define
+    # UNI_ALGO_DLL_IMPORT by themselves. Then programs that do not use CMake can link to
+    # the installed shared library without extra defines (needed on Windows for the data).
+    set(UNI_ALGO_CONFIG_H "${PROJECT_SOURCE_DIR}/include/uni_algo/config.h")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${UNI_ALGO_CONFIG_H}")
+    file(READ "${UNI_ALGO_CONFIG_H}" UNI_ALGO_CONFIG_H_TEXT)
+    string(REPLACE
+        "//#define UNI_ALGO_DLL_IMPORT\n"
+        "// Defined by CMake install because the library was built as a shared library\n#ifndef UNI_ALGO_DLL_IMPORT\n#define UNI_ALGO_DLL_IMPORT\n#endif\n"
+        UNI_ALGO_CONFIG_H_INSTALL "${UNI_ALGO_CONFIG_H_TEXT}")
+    if(UNI_ALGO_CONFIG_H_INSTALL STREQUAL UNI_ALGO_CONFIG_H_TEXT)
+        message(FATAL_ERROR "uni-algo: UNI_ALGO_DLL_IMPORT line not found in config.h")
+    endif()
+    file(WRITE "${PROJECT_BINARY_DIR}/uni-algo-install/config.h" "${UNI_ALGO_CONFIG_H_INSTALL}")
+    install(FILES "${PROJECT_BINARY_DIR}/uni-algo-install/config.h"
+            DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/uni_algo")
+    set(UNI_ALGO_INSTALL_EXCLUDE_CONFIG_H PATTERN "config.h" EXCLUDE)
+endif()
+
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/include/uni_algo"
         DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
         FILES_MATCHING PATTERN "*.h"
         PATTERN "example" EXCLUDE # include/uni_algo/impl/example
-        PATTERN "doc" EXCLUDE) # include/uni_algo/impl/doc
+        PATTERN "doc" EXCLUDE # include/uni_algo/impl/doc
+        ${UNI_ALGO_INSTALL_EXCLUDE_CONFIG_H})
 
 endif() # UNI_ALGO_INSTALL
 

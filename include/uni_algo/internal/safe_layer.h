@@ -5,10 +5,8 @@
 #ifndef UNI_ALGO_INTERNAL_SAFE_LAYER_H_UAIH
 #define UNI_ALGO_INTERNAL_SAFE_LAYER_H_UAIH
 
-#include <cstdlib>
-#ifndef UNI_ALGO_ENABLE_SAFE_LAYER
 #include <array>
-#endif
+#include <cstdlib>
 
 #include "../config.h" // detail::type_codept
 
@@ -201,6 +199,12 @@ using type_array = safe::array<T, N>;
 template<typename T, std::size_t N>
 using type_array = std::array<T, N>;
 #endif
+
+// Type of the Unicode data that is compiled into the library (see uaix_data_array).
+// It must not depend on NDEBUG or the safe layer because the data is shared by all
+// translation units, including those built with other settings than the library.
+template<typename T, std::size_t N>
+using type_data_array = std::array<T, N>;
 
 } // namespace una::detail
 

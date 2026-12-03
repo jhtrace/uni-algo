@@ -421,6 +421,12 @@ uaiw_simd_target_g_avx512 inline std::uint64_t avx512_range(__m512i x, unsigned 
                                   _mm512_set1_epi8(static_cast<char>(hi - lo)));
 }
 
+// Without optimization GCC defines the gather intrinsics as macros that pass the
+// 0xFFFF mask to a builtin taking a signed short, which -Wsign-conversion reports
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wsign-conversion"
+#endif
 uaiw_simd_target_g_avx512 uaiw_simd_no_asan inline bool avx512_grapheme_window(const unsigned char* p, impl_segment_grapheme_state* st,
                                                                                 std::uint64_t& bounds, std::size_t& size) noexcept
 {
@@ -562,6 +568,9 @@ uaiw_simd_target_g_avx512 uaiw_simd_no_asan inline bool avx512_grapheme_window(c
     bounds = grapheme_rules(k, lead, size, st);
     return true;
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic pop
+#endif
 
 #undef uaiw_simd_target_g_avx2
 #undef uaiw_simd_target_g_avx512

@@ -102,14 +102,26 @@
 #define uaix_array(type, var, size) type_array<type, size> var
 #define uaix_array2(type, var, size1, size2) type_array<type_array<type, size2>, size1> var
 // This helper is needed to trigger brace ellison for multidimensional array: https://stackoverflow.com/a/53308148
+#ifdef UNI_ALGO_STATIC_DATA
 #define uaix_array_brace_ellison(type, size) type_array<type, size>
+#define uaix_data_array uaix_array
+#define uaix_data_array2 uaix_array2
+#else
+// Data compiled into the library (not header-only) must have the same type in every
+// translation unit, so it uses type_data_array that does not depend on NDEBUG or the
+// safe layer. Otherwise a program built without NDEBUG could not link to a release build
+// of the library (MSVC includes the type in the symbol name) and the other way around.
+#define uaix_array_brace_ellison(type, size) type_data_array<type, size>
+#define uaix_data_array(type, var, size) type_data_array<type, size> var
+#define uaix_data_array2(type, var, size1, size2) type_data_array<type_data_array<type, size2>, size1> var
+#endif
 #else
 #define uaix_array(type, var, size) type var[size]
 #define uaix_array2(type, var, size1, size2) type var[size1][size2]
 #define uaix_array_brace_ellison(type, size)
-#endif
 #define uaix_data_array uaix_array
 #define uaix_data_array2 uaix_array2
+#endif
 
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
