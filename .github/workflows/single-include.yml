@@ -1,0 +1,182 @@
+name: Single header
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Also attach the single header to the release with this tag (for example v1.7.0). Leave empty to only build and test.'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  # Generate uni_algo.h and uni_algo_ext.h from the sources with tools/single_include.py
+  Generate:
+    name: Single header generate
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Generate
+        run: python3 tools/single_include.py --output-dir single_include
+      - name: Check that the output is the same every time
+        run: |
+          python3 tools/single_include.py --output-dir single_include_again
+          cmp single_include/uni_algo.h single_include_again/uni_algo.h
+          cmp single_include/uni_algo_ext.h single_include_again/uni_algo_ext.h
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: single-header
+          path: |
+            single_include/uni_algo.h
+            single_include/uni_algo_ext.h
+          if-no-files-found: error
+
+  # The whole test suite with the single header (test/CMakeLists.txt option TEST_SINGLE_INCLUDE)
+  Test:
+    name: Single header tests (${{matrix.name}})
+    needs: Generate
+    runs-on: ${{matrix.os}}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC, Unicode test files
+            os: ubuntu-24.04
+            cxx: g++-14
+            flags: "-DCMAKE_BUILD_TYPE=Release -DDOWNLOAD_UNICODE_TEST_FILES=ON"
+          - name: Clang, C++17
+            os: ubuntu-24.04
+            cxx: clang++-18
+            flags: "-DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17"
+          - name: GCC, Debug
+            os: ubuntu-24.04
+            cxx: g++-14
+            flags: "-DCMAKE_BUILD_TYPE=Debug"
+          - name: GCC, constexpr
+            os: ubuntu-24.04
+            cxx: g++-14
+            flags: "-DCMAKE_BUILD_TYPE=Release -DTEST_CONSTEXPR=ON"
+          - name: MSVC, Unicode test files
+            os: windows-2022
+            flags: "-DDOWNLOAD_UNICODE_TEST_FILES=ON"
+    env:
+        CXX: ${{matrix.cxx}}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download the single header
+        uses: actions/download-artifact@v4
+        with:
+          name: single-header
+          path: test
+      - name: CMake
+        run: cmake -S test -B build -DTEST_SINGLE_INCLUDE=ON ${{matrix.flags}}
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Run tests
+        run: |
+          cd build
+          ctest --verbose --output-on-failure --build-config Release
+
+  # Two .cpp files of one program include the single header (it must link)
+  # and every UNI_ALGO_DISABLE_* define works with it
+  Check:
+    name: Single header in a program (${{matrix.cxx}})
+    needs: Generate
+    runs-on: ${{matrix.os}}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cxx: g++-14
+            os: ubuntu-24.04
+          - cxx: clang++-18
+            os: ubuntu-24.04
+          - cxx: g++-10
+            os: ubuntu-22.04
+          - cxx: clang++-13
+            os: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download the single header
+        uses: actions/download-artifact@v4
+        with:
+          name: single-header
+          path: single_include
+      - name: Two .cpp files
+        run: |
+          for std in 17 20; do
+            echo "C++$std"
+            ${{matrix.cxx}} -std=c++$std -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow \
+              -O1 -I single_include test/single_include/main.cpp test/single_include/other.cpp -o two_files
+            ./two_files
+          done
+      - name: Disabled modules
+        run: |
+          for module in NONE CASE NORM PROP SCRIPT SEGMENT_GRAPHEME SEGMENT_WORD SEGMENT_SENTENCE \
+                        SEGMENT_LINE_BREAK COLLATE NFKC_NFKD FULL_CASE SYSTEM_LOCALE SIMD; do
+            echo "UNI_ALGO_DISABLE_$module"
+            ${{matrix.cxx}} -std=c++17 -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow \
+              -O1 -DTEST_SINGLE_INCLUDE -I single_include -DUNI_ALGO_DISABLE_$module test/config/disabled_modules.cpp -o disabled_modules
+            ./disabled_modules
+          done
+
+  Check-MSVC:
+    name: Single header in a program (MSVC)
+    needs: Generate
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download the single header
+        uses: actions/download-artifact@v4
+        with:
+          name: single-header
+          path: single_include
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Two .cpp files
+        shell: cmd
+        run: |
+          cl /nologo /std:c++17 /utf-8 /W4 /WX /EHsc /O2 /I single_include test\single_include\main.cpp test\single_include\other.cpp /Fe:two_files.exe || exit /b 1
+          two_files.exe || exit /b 1
+
+  # On a published release, or when started by hand with a tag: attach the files to the release
+  Release:
+    name: Single header release
+    needs: [Generate, Test, Check, Check-MSVC]
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{github.event_name == 'release' && github.event.release.tag_name || inputs.tag}}
+      GH_TOKEN: ${{github.token}}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download the single header
+        uses: actions/download-artifact@v4
+        with:
+          name: single-header
+          path: single_include
+      - name: Check that the files belong to the tag
+        run: |
+          # The library sources here must be the same as in the tag
+          git diff --exit-code "refs/tags/$TAG" HEAD -- include LICENSE.md
+          # And the version in the header must be the version of the tag
+          head -n 1 single_include/uni_algo.h | grep -F "uni-algo ${TAG#v} ("
+          head -n 1 single_include/uni_algo_ext.h | grep -F "uni-algo ${TAG#v} ("
+      - name: Attach to the release
+        run: gh release upload "$TAG" single_include/uni_algo.h single_include/uni_algo_ext.h --clobber --repo "$GITHUB_REPOSITORY"

@@ -121,6 +121,23 @@ The header-only version can also be used in `constexpr` code (C++20).
 
 </details>
 
+<details><summary><b>Single header</b></summary>
+
+Download `uni_algo.h` from the [latest release](https://github.com/jhtrace/uni-algo/releases/latest)
+and include it. There is nothing else to compile or link:
+
+```sh
+curl -LO https://github.com/jhtrace/uni-algo/releases/latest/download/uni_algo.h
+g++ -std=c++17 main.cpp   # main.cpp has #include "uni_algo.h"
+```
+
+It is the header-only version of the library in one file, generated from `include/` for every release
+by [tools/single_include.py](tools/single_include.py) and tested in CI with the whole test suite.
+`uni_algo_ext.h` also has the extensions (`uni_algo/ext`). The file is about 2.7 MB, mostly Unicode data,
+so in a bigger project with many `.cpp` files one of the ways above builds faster.
+
+</details>
+
 <details><summary><b>Without a build system</b></summary>
 
 Add `include/` to your include path and compile `src/data.cpp` (the Unicode data tables) together with your code:

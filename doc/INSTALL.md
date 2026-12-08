@@ -4,9 +4,30 @@ The quickest way is CMake FetchContent, shown first in the [README](../README.md
 
 <details><summary><b>Single include</b></summary><p>
 
-See this repository: https://github.com/uni-algo/uni-algo-single-include
+Every release has two single header files attached: `uni_algo.h` (everything in `uni_algo/all.h`)
+and `uni_algo_ext.h` (the same plus the extensions in `uni_algo/ext`). Use one of them.
+The latest ones: https://github.com/jhtrace/uni-algo/releases/latest/download/uni_algo.h
+and https://github.com/jhtrace/uni-algo/releases/latest/download/uni_algo_ext.h
 
-Note: that repository is part of the original project and still contains version 1.2.0 (Unicode 15.1.0).
+Put the file in your project and `#include "uni_algo.h"`. It is the header-only version
+of the library (it defines `UNI_ALGO_STATIC_DATA`), so there is nothing to compile or link,
+`una::locale::system()` is not available, and the library can be used in `constexpr` code with C++20.
+The defines from `uni_algo/config.h` work with it too: define them before the `#include`,
+for example `UNI_ALGO_DISABLE_NORM` to leave out the Normalization module and its data.
+The license notices are at the end of the file.
+
+The files are made from the sources by [tools/single_include.py](../tools/single_include.py):
+
+```
+python3 tools/single_include.py --output-dir single_include
+```
+
+CI runs the whole test suite with the single header on every change
+(see [.github/workflows/single-include.yml](../.github/workflows/single-include.yml)),
+and the same workflow attaches the files to a release when it is published.
+
+Note: the single header of the original project (https://github.com/uni-algo/uni-algo-single-include)
+still contains version 1.2.0 (Unicode 15.1.0).
 
 </p></details>
 

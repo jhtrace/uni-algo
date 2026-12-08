@@ -2,6 +2,9 @@
 Only the most important stuff is listed here.<br>
 See commit history between tags for details.
 
+## Unreleased
+- Single header version: `uni_algo.h` and `uni_algo_ext.h` are generated from the sources by `tools/single_include.py` and attached to every release, starting with 1.7.0. They are the header-only version in one file and work with the defines from `uni_algo/config.h`, including `UNI_ALGO_DISABLE_*`. CI runs the whole test suite with them, links a program with two `.cpp` files that include them and checks every `UNI_ALGO_DISABLE_*` define. See [doc/INSTALL.md](doc/INSTALL.md).
+
 ## [v1.7.0](https://github.com/jhtrace/uni-algo/tree/v1.7.0) (2026-12-03)
 - Fixed linking to the installed library without CMake (only the include directory and the library file): the Unicode data compiled into the library now has the same type in every program, so a program built without `NDEBUG` can link to a Release build of the library and the other way around. Before, the safe layer (on when `NDEBUG` is not defined) changed the type of the data, which MSVC reports as unresolved symbols (LNK2019) and other compilers did not check. The data uses safe arrays only in the header-only version now, see [doc/SAFE_LAYER.md](doc/SAFE_LAYER.md).
 - When the library is built as a shared library, `cmake --install` installs a `config.h` that defines `UNI_ALGO_DLL_IMPORT`, so programs that do not use CMake can link to the DLL on Windows without defining it themselves. CMake users already got it from the `uni-algo::uni-algo` target.
